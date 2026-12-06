@@ -7,24 +7,17 @@
     "web:build": "vite build --config web/vite.config.ts",
     "lint": "eslint",
     "typecheck": "tsc --noEmit && tsc --noEmit -p web/tsconfig.json",
+    "check:conflicts": "bash scripts/check-conflicts.sh",
     "screenshots": "tsx scripts/screenshots/capture.ts",
     "screenshots:diff": "tsx scripts/screenshots/diff.ts",
     "agent:start": "tsx agent/main.ts",
-    "db:migrate": "tsx --env-file .env.local db/migrate.ts",
-    "db:seed": "tsx --env-file .env.local db/seed.ts",
-    "db:backfill": "tsx --env-file .env.local db/backfill-okf.ts",
-    "db:generate": "drizzle-kit generate",
-    "db:studio": "drizzle-kit studio",
-    "okf:export": "tsx --env-file .env.local scripts/okf/export-okf.ts",
     "fixtures": "tsx scripts/gen-fixtures.ts",
     "fixtures:screenshots-pg": "bash scripts/screenshots/pg.sh"
   },
   "dependencies": {
     "cheerio": "^1.2.0",
     "dotenv": "^17.4.2",
-    "drizzle-orm": "^0.43.1",
     "grammy": "^1.43.0",
-    "postgres": "^3.4.4",
     "zod": "^3.24.0"
   },
   "devDependencies": {
@@ -32,7 +25,6 @@
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^20",
     "@types/pngjs": "^6.0.5",
-    "drizzle-kit": "^0.30.0",
     "eslint": "^9",
     "pixelmatch": "^8.0.0",
     "playwright": "1.65.2",
@@ -41,6 +33,7 @@
     "tsx": "^4.19.3",
     "typescript": "^5",
     "typescript-eslint": "^8.74.0",
-    "vite": "^8.4.1"
+    "vite": "^8.4.1",
+    "wrangler": "4.171.0"
   }
 }

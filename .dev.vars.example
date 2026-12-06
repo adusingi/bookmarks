@@ -1,0 +1,19 @@
+# Local secrets for `pnpm exec wrangler dev`. Copy to .dev.vars (gitignored)
+# and fill in what you need. In production, set each one with
+# `pnpm exec wrangler secret put <NAME>` instead (README.md, "Self-host").
+
+# The owner: the only address that gets a magic link or passes Google.
+OWNER_EMAIL=you@example.com
+
+# Sign-in. With ZEPTOMAIL_SEND_MAIL_TOKEN unset, the magic link is written
+# to the Worker log and ADMIN_PASSWORD (12+ characters) works on /login.
+ZEPTOMAIL_SEND_MAIL_TOKEN=
+ADMIN_PASSWORD=
+# Both set: "Continue with Google" (redirect URI <origin>/login/google/callback).
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# Optional enrichment. No AI key: every new bookmark goes to category `other`.
+ANTHROPIC_API_KEY=
+OPENAI_API_KEY=
+SUPADATA_API_KEY=

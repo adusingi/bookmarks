@@ -1,22 +1,5 @@
 # dependencies
 /node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
 
 # misc
 .DS_Store
@@ -25,33 +8,27 @@
 
 # debug
 npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
 .pnpm-debug.log*
 
-# env files
+# local secrets: wrangler dev reads .dev.vars (template: .dev.vars.example)
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
 .env
-.env.local
-.env.*.local
+.env.*
 
-# vercel
-.vercel
+# wrangler state (local D1, dev logs) and dry-run output
+.wrangler/
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
-# OKF bundle — generated projection of the DB (regenerate with `pnpm okf:export`)
+# OKF bundle — exported from the Worker (GET /api/v1/export/okf), not committed
 /knowledge/
 
-# Python
-agent/__pycache__/
-agent/.venv/
+# agent/ (removed in ticket 04)
 agent/.env
-**/__pycache__/
-*.pyc
-*.pyo
 
-# Rust
+# Rust and the web build
 /target/
 /web/dist/

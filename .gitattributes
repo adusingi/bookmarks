@@ -12,6 +12,3 @@ docs/SELF_HOSTED_V1_ISSUES.md       export-ignore
 docs/SELF_HOSTED_V1_PRD.md          export-ignore
 docs/TASKS.md                       export-ignore
 docs/V1_FINALIZATION_INPUTS.md      export-ignore
-docs/deploy/delivery-checklist.md   export-ignore
-docs/deploy/delivery-package.md     export-ignore
-docs/deploy/release-verification.md export-ignore

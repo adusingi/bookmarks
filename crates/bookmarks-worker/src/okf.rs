@@ -1,5 +1,5 @@
-//! The OKF v0.1 export: the same files as `pnpm okf:export`
-//! (`scripts/okf/bundle.ts`), from D1, as JSON files or a zip.
+//! The OKF v0.1 export: the same files as the retired `pnpm okf:export`
+//! (Postgres, removed in ticket 08), from D1, as JSON files or a zip.
 
 use bookmarks_core::{
     PopulatedCategory, RenderCategory, RenderLink, link_file_name, render_category_index,

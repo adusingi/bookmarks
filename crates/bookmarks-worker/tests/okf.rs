@@ -1,4 +1,4 @@
-//! `GET /api/v1/export/okf` holds the same files as `pnpm okf:export` of
+//! `GET /api/v1/export/okf` holds the same files as the retired `pnpm okf:export` of
 //! the same rows (fixtures/okf-bundle.json).
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]

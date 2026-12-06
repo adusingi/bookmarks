@@ -1,68 +1,54 @@
 # PLANNING.md — Bookmarks
 *Architecture, phases, and delivery direction*
-*Last updated: 2026-06-05*
+*Last updated: 2026-12-06*
 
 ---
 
 ## Project Overview
 
-**Bookmarks** is an open-source self-hosted application for collecting links through Telegram and publishing them on a themed public board.
+**Bookmarks** is an open-source app for the links one person saves while reading.
+It publishes them on a themed public board, and the owner's AI agents can search,
+read and save them.
 
-The codebase already contains:
+The active plan is the Rust migration in [`rust-agent/map.md`](rust-agent/map.md)
+(decisions D1–D8, tickets 00–10). This file gives the direction; the map and its
+tickets give the detail.
 
-- a public Next.js board
-- a resource/category API
-- admin editing
-- Telegram-based ingestion
-- PostgreSQL-backed storage
+The current planning focus:
 
-The current planning focus is:
-
-- remove commercial and internal-only repo material
-- keep the public board polished and themeable
-- preserve separate human and machine auth
-- keep AI categorization provider-agnostic
-- document reliable self-hosted deployment paths
+- finish the move from Next.js + Postgres + Telegram bot (Dokploy) to one Rust
+  Cloudflare Worker + D1, without data loss (D3, D6)
+- make Bookmarks usable by agents through REST, MCP and UTCP from one tool registry (D4, D7)
+- keep human and agent auth separate and owner-only for writes (D5)
+- capture without Telegram: bookmarklet and iOS Shortcut (D8)
+- keep the public board and its themes exactly as they look today (D2)
 
 ---
 
 ## Architecture Overview
 
-### Current target architecture
-
 ```text
-Telegram
-   ↓
-Bot Runtime (TypeScript / Node.js)
-   │ fetch metadata
-   │ optional rich social/video enrichment
-   │ optional AI provider categorization
-   │ fallback to "other" when no AI key is configured
-   │ POST /api/resources (BOARD_API_SECRET)
-   ↓
-Board App (Next.js)
-   │ public site
-   │ token-based multi-theme UI
-   │ admin login + session auth
-   │ GET /api/resources
-   │ GET /api/categories
-   │ machine-protected write routes
-   ↓
-PostgreSQL
+Bookmarklet (/save)   iOS Shortcut          AI agents
+ session + CSRF        Bearer token          MCP (OAuth) · UTCP · REST
+        \                  |                     /
+         ▼                 ▼                    ▼
+   ┌─────────────── Bookmarks Worker (Rust, workers-rs) ───────────────┐
+   │ pages (askama) · /api/v1 · legacy GET API · /mcp · /utcp · OAuth  │
+   │ bookmarks-tools registry → bookmarks-core rules                    │
+   │ enrichment: page head · Supadata · AI category (optional → other)  │
+   └───────────────────────────────┬───────────────────────────────────┘
+                                   ▼
+                              D1 (bookmarks)
 ```
 
 ### Human vs machine auth
 
 ```text
-Admin user
-   ↓ login with ADMIN_PASSWORD
-Session cookie
-   ↓
-Admin UI + admin mutations
+Owner (browser) → magic link to OWNER_EMAIL / Google / ADMIN_PASSWORD fallback
+                → session cookie (HttpOnly) + CSRF token → /admin, /save, writes
 
-Bot runtime
-   ↓ x-api-key: BOARD_API_SECRET
-Write API routes
+Scripts, Shortcut → personal access token (bkm_…, read|write, hashed)  → /api/v1, /utcp
+MCP clients       → OAuth 2.1 (PKCE, audience-bound tokens)            → /mcp
 ```
 
 ---
@@ -71,69 +57,60 @@ Write API routes
 
 | Layer | Choice | Rationale |
 |---|---|---|
-| **Web framework** | Next.js 16 (App Router) | One app for UI and API routes |
-| **Language** | TypeScript strict | Shared language across app and bot |
-| **Database** | PostgreSQL 16 | Simple and proven for self-hosted deployments |
-| **ORM** | Drizzle ORM | Lightweight and typed |
-| **Styling** | Token-based editorial UI with built-in theme palettes | Supports a distinctive but maintainable UI |
-| **Bot runtime** | TypeScript / Node.js | Aligned with the web stack |
-| **Metadata fetch** | HTTP fetch + HTML parsing | Cheap default path before optional enrichment |
-| **AI provider layer** | Provider abstraction over operator-owned keys | Avoids hard dependency on one vendor |
-| **Deployment** | Docker Compose plus standalone app/bot paths | Covers the common self-hosted setup modes |
+| **Runtime** | Cloudflare Workers, Rust (workers-rs → wasm32) | Zero ops, global, free plan fits a personal app |
+| **Database** | Cloudflare D1 (SQLite) | Bound to the Worker; backups via export and Time Travel |
+| **Core logic** | `bookmarks-core` (pure Rust, native + wasm32) | One source of truth for Worker, CLI and tests |
+| **API description** | `bookmarks-tools` registry (schemars) | REST, OpenAPI, MCP, UTCP, A2A and `llms.txt` cannot drift |
+| **HTML** | askama templates, server-rendered | Simple and fast; no SPA, no WASM in the browser |
+| **Browser code** | vanilla TypeScript (strict) + Tailwind 4, Vite | Small bundle for filters, themes, weather, admin forms |
+| **Email** | ZeptoMail HTTP API | The shared sender for mobayilo.com apps |
+| **AI provider layer** | Anthropic, OpenAI or none | No hard dependency on one vendor |
+| **CI/CD** | GitHub Actions (pinned SHAs) → `wrangler deploy` | Same method as world-time |
 
 ---
 
 ## Key Architectural Decisions
 
-### Why open source?
-The repo is easier to maintain and collaborate on when public-facing docs, workflows, and structure reflect the actual open-source intent rather than an internal sales process.
+### Why Cloudflare only?
+One Worker and one database replace three containers and a server. Self-hosters
+deploy to their own account with `wrangler`. Docker, Postgres and the Node bot are gone.
 
-### Why self-hosted first?
-The current architecture already fits self-hosting cleanly and avoids the complexity of a hosted multi-tenant product.
+### Why Rust and one tool registry?
+Agents, people and the CLI must see the same tools with the same rules. The registry
+generates every surface and drift tests prove they agree.
 
-### Why separate admin auth from bot auth?
-`ADMIN_PASSWORD` works well for humans. `BOARD_API_SECRET` remains appropriate for machine-to-machine writes. Keeping them separate reduces confusion and limits secret exposure.
+### Why separate human sessions from agent tokens?
+A person signs in with email; an agent gets a scoped, revocable token. A leaked token
+cannot sign in to the admin, and a session cannot be used from another site (CSRF).
+`BOARD_API_SECRET` and `x-api-key` are retired.
 
-### Why Telegram only in the current release?
-Telegram matches the current ingestion shape and keeps the product narrow enough to maintain well.
+### Why a bookmarklet and a Shortcut instead of Telegram?
+Copying a link into a chat while reading is poor UX. The bookmarklet uses the page's
+own title and description; the Shortcut is the share sheet on iOS.
+
+### Why keep the legacy GET API?
+Readers and links exist in the wild (D6). The old routes return the same JSON, and
+news.infiniwa.com answers 301 to bookmarks.mobayilo.com with the same path.
 
 ### Why provider-agnostic AI categorization?
-The project should not be tied to one AI vendor. Operators should be able to choose their provider or run without one.
-
-### Why keep metadata enrichment optional?
-Default metadata extraction keeps setup simple and cost-free. Optional enrichment improves quality without becoming a hard dependency.
-
-### Why keep Docker Compose?
-It remains the clearest path for a single-server deployment with the board, bot, and database together.
+Operators choose their provider or run without one; without a key the category is `other`.
 
 ---
 
-## Current Planning Phases
+## Phases
 
-### Phase 1 — Open-source cleanup
-**Goal:** Make the repository public-ready and remove commercial/internal-only artifacts.
+### Done — migration tickets 00–03, 05–07
+Rename to Bookmarks; core crate with golden fixtures; Worker + D1 + registry + REST;
+askama UI matching the old screenshots; owner auth; personal tokens and OAuth; MCP,
+UTCP, A2A card and `llms.txt`.
 
-Included:
-- rewrite repo docs for open-source positioning
-- remove delivery and paid-workflow docs
-- remove repo-private deployment automation
-- add basic contribution guidance
+### Now — 04 capture and 08 CI + cutover
+Bookmarklet, `/save`, iOS Shortcut; Telegram removed. CI and deploy workflows,
+Docker/Postgres/Drizzle removed, then the owner-gated cutover (RUNBOOK "Cutover"):
+production Postgres → D1 with checksums, DNS, 301, 14-day soak with rollback ready.
 
-### Phase 2 — Ingestion hardening
-**Goal:** Keep ingestion reliable with or without optional providers.
-
-Included:
-- no-provider fallback to `other`
-- provider abstraction for AI categorization
-- optional rich metadata enrichment path
-
-### Phase 3 — UX and operability
-**Goal:** Improve the board experience and deployment ergonomics without widening scope.
-
-Included:
-- theme system refinement
-- docs quality improvements
-- deployment verification improvements
+### Next — 09 distribution + metrics, 10 CLI
+MCP Registry entry and usage metrics; the `bookmarks` CLI on the same registry.
 
 ---
 
@@ -141,7 +118,9 @@ Included:
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| Docs drift from code | Medium | Medium | Keep README, PRD, planning, and runbook aligned |
-| AI provider abstraction grows too broad too early | Medium | Medium | Keep the interface narrow and support only needed providers |
-| Optional enrichment becomes a hard dependency accidentally | Medium | High | Keep fallback behavior covered and documented |
-| Public repo exposes internal-only assumptions | Medium | Medium | Remove sales, delivery, and private deployment material |
+| Data loss in the Postgres → D1 move | Low | High | Importer keeps every value; row counts + checksums on both sides; Dokploy kept for 14 days |
+| CPU limit on the free plan | Medium | Medium | Head-only parse, 512 KiB cap; watch CPU time in Observability after the cutover |
+| Magic-link email fails | Low | High | Google sign-in; `ADMIN_PASSWORD` fallback; RUNBOOK recovery |
+| MCP auth spec changes | Medium | Medium | Follow the current revision; keep the older handshake; test with real clients |
+| A migration breaks a rollback | Low | High | Migrations only add; previews run on their own Worker and D1 first |
+| Docs drift from code | Medium | Medium | README, RUNBOOK, ARCHITECTURE and the crate READMEs change with the code |
