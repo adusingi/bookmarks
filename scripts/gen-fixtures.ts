@@ -173,22 +173,10 @@ function enrichment() {
   write("enrichment.json", { cases });
 }
 
-/** The WMO table is private to a Next route file, so read it from source. */
-function weather() {
-  const source = readFileSync(join(ROOT, "app", "api", "weather", "route.ts"), "utf8");
-  const table = source.match(/const WMO[^=]*=\s*(\{[\s\S]*?\n\});/);
-  const fallback = source.match(/\?\?\s*(\{ label: "[^"]+", icon: "[^"]+" \})/);
-  if (!table || !fallback) {
-    throw new Error("WMO table or fallback not found in app/api/weather/route.ts");
-  }
-  const wmo = new Function(`return ${table[1]};`)() as Record<number, { label: string; icon: string }>;
-  const dflt = new Function(`return ${fallback[1]};`)() as { label: string; icon: string };
-  const cases = [];
-  for (let code = -1; code <= 100; code++) {
-    cases.push({ code, ...(wmo[code] ?? dflt) });
-  }
-  write("weather.json", { cases });
-}
+// fixtures/weather.json (the WMO code table) came from the Next.js route
+// app/api/weather/route.ts, removed in ticket 03. It is frozen now: the
+// Rust Worker's table is tested against it (see git history for the
+// generator).
 
 slugs();
 concepts();
@@ -196,4 +184,3 @@ render();
 metadata();
 categoryReplies();
 enrichment();
-weather();

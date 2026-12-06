@@ -50,7 +50,7 @@ cannot read is an error with its line number, never a skipped row.
 ## Tests
 
 `tests/roundtrip.rs` uses the fixture database made by
-`pnpm fixtures:legacy` (`fixtures/pg/dump.sql` and `export.json`: Japanese,
+the retired `pnpm fixtures:legacy` (frozen since ticket 03; `fixtures/pg/dump.sql` and `export.json`: Japanese,
 accented and emoji titles, tags with quotes and commas, a description with
 tabs, newlines and backslashes, microsecond and `+05:30` timestamps, a
 deleted row, a renamed row, a `mailto:` row). It proves that the dump and

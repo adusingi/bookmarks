@@ -1,24 +1,27 @@
+// ESLint for the TypeScript that remains after Next.js was removed
+// (ticket 03): the browser script (web/), the screenshot and fixture
+// scripts, the Postgres tools (db/) and the Telegram bot (agent/, removed
+// in ticket 04).
+import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
+import tseslint from "typescript-eslint";
 
-const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
-  // Override default ignores of eslint-config-next.
+export default defineConfig([
   globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-    // Agent worktrees and Rust build output are not part of this app.
+    "node_modules/**",
+    "web/dist/**",
+    // Agent worktrees and Rust build output are not part of the TS code.
     ".claude/**",
     "target/**",
     // worker-build output and wrangler state of the Rust Worker.
     "crates/*/build/**",
     "crates/*/.wrangler/**",
   ]),
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  {
+    // TypeScript checks names itself (typescript-eslint's advice).
+    files: ["**/*.ts", "**/*.mts"],
+    rules: { "no-undef": "off" },
+  },
 ]);
-
-export default eslintConfig;

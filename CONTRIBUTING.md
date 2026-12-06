@@ -18,7 +18,8 @@ Use the smallest relevant checks for your change. Common commands:
 ```bash
 pnpm lint
 pnpm build
-pnpm exec tsc --noEmit
+pnpm typecheck
+cargo test --workspace
 ```
 
 If your change affects ingestion or deployment, include the relevant manual verification notes in your pull request.

@@ -12,7 +12,7 @@ import type { RenderCategory, RenderLink } from "../../lib/okf/render";
 /**
  * The pure part of `pnpm okf:export`: the OKF-native `resources` rows →
  * bundle files. `scripts/okf/export-okf.ts` writes them to `knowledge/`;
- * `scripts/gen-legacy-fixtures.ts` snapshots them for the Rust Worker's
+ * fixtures/okf-bundle.json (a frozen snapshot) checks the Rust Worker's
  * `GET /api/v1/export/okf` (ticket 02).
  */
 
