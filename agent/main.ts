@@ -44,11 +44,11 @@ async function main(): Promise<void> {
   }
 
   const bot = buildBot(token);
-  console.info("Curator Board bot starting — polling…");
+  console.info("Bookmarks bot starting — polling…");
   await bot.start({
     allowed_updates: ["message"],
     onStart: () => {
-      console.info("Curator Board bot polling.");
+      console.info("Bookmarks bot polling.");
     },
   });
 }

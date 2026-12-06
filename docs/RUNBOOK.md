@@ -1,7 +1,7 @@
-# RUNBOOK — Curator Board
+# RUNBOOK — Bookmarks
 *Last updated: 2026-06-05*
 
-Operational notes for the current Curator Board codebase.
+Operational notes for the current Bookmarks codebase.
 
 ## Current Runtime Shape
 

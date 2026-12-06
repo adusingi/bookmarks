@@ -1,4 +1,4 @@
-# PRD.md — Curator Board
+# PRD.md — Bookmarks
 *Product Requirements Document*
 *Last updated: 2026-06-05*
 
@@ -6,11 +6,11 @@
 
 ## 1. Product Vision
 
-**Curator Board** is an open-source link-collection app for people who want to capture links privately through Telegram, classify them automatically, and publish them on their own clean web board.
+**Bookmarks** is an open-source link-collection app for people who want to capture links privately through Telegram, classify them automatically, and publish them on their own clean web board.
 
 > "Own your curated link board — capture fast, publish clean, host it yourself."
 
-Curator Board is maintained as an open-source self-hosted project rather than a commercial delivery package.
+Bookmarks is maintained as an open-source self-hosted project rather than a commercial delivery package.
 
 ---
 

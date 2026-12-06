@@ -4,7 +4,6 @@
 AGENTS.md                           export-ignore
 docs/adr/                           export-ignore
 docs/ARCHITECTURE.md                export-ignore
-docs/curator-board-test-guide.md    export-ignore
 docs/HANDOFF.md                     export-ignore
 docs/PLANNING.md                    export-ignore
 docs/PRD.md                         export-ignore

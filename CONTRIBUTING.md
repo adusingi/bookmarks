@@ -1,4 +1,4 @@
-# Contributing to Curator Board
+# Contributing to Bookmarks
 
 ## Development workflow
 
