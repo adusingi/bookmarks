@@ -25,7 +25,7 @@ fn pretty(value: &serde_json::Value) -> String {
 pub fn claude_code(mcp_url: &str) -> Snippet {
     Snippet {
         id: "snippet-claude-code",
-        label: "Claude Code",
+        label: "Command",
         text: format!("claude mcp add --transport http {SERVER_NAME} {mcp_url}"),
         scroll: true,
     }

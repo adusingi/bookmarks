@@ -24,12 +24,22 @@ pub const PATH: &str = "/agents";
 pub struct ToolRow {
     /// The tool name (`search_bookmarks`).
     pub name: &'static str,
-    /// The first sentence of the tool's description.
-    pub summary: String,
+    /// The first sentence of the tool's description, split at its
+    /// `code spans`.
+    pub summary: Vec<Part>,
     /// True when only the owner may call it.
     pub write: bool,
     /// The REST route (`GET /api/v1/search`).
     pub route: String,
+}
+
+/// A run of text; `code` for a `code span` of the description.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Part {
+    /// True inside backticks.
+    pub code: bool,
+    /// The text, without the backticks.
+    pub text: String,
 }
 
 /// A client's copy-paste snippet.
@@ -114,7 +124,7 @@ pub fn page(origin: &str) -> AgentsPage {
 fn row(t: &ToolDef) -> ToolRow {
     ToolRow {
         name: t.name,
-        summary: first_sentence(t.description),
+        summary: code_spans(&first_sentence(t.description)),
         write: t.scope == Scope::Write,
         route: format!("{} {}", t.rest.method.as_str(), t.rest.path),
     }
@@ -130,6 +140,18 @@ fn first_sentence(text: &str) -> String {
     text[..end].trim().to_owned()
 }
 
+/// Split `text` at backticks: odd runs are code spans.
+fn code_spans(text: &str) -> Vec<Part> {
+    text.split('`')
+        .enumerate()
+        .filter(|(_, t)| !t.is_empty())
+        .map(|(i, t)| Part {
+            code: i % 2 == 1,
+            text: t.to_owned(),
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -139,6 +161,22 @@ mod tests {
         assert_eq!(first_sentence("One. Two. Three"), "One.");
         assert_eq!(first_sentence("Only one."), "Only one.");
         assert_eq!(first_sentence("No stop"), "No stop");
+    }
+
+    #[test]
+    fn backticks_become_code_spans() {
+        let parts = code_spans("By `id` or `slug`.");
+        let got: Vec<_> = parts.iter().map(|p| (p.code, p.text.as_str())).collect();
+        assert_eq!(
+            got,
+            [
+                (false, "By "),
+                (true, "id"),
+                (false, " or "),
+                (true, "slug"),
+                (false, ".")
+            ]
+        );
     }
 
     #[test]

@@ -42,7 +42,7 @@
 <p class="agents-lead">The MCP server is <code class="capture-wrap">{{ mcp_url }}</code>. Every client below gets the same {{ tools.len() }} tools:</p>
 <ul class="agents-tools">
 {%- for t in tools %}
-<li class="agents-tool"><code class="agents-tool-name">{{ t.name }}</code><span class="agents-tool-text">{{ t.summary }}<span class="agents-tool-route">{{ t.route }}</span></span>{% if t.write %}<span class="agents-chip agents-chip-owner">owner</span>{% else %}<span class="agents-chip">public</span>{% endif %}</li>
+<li class="agents-tool"><code class="agents-tool-name">{{ t.name }}</code><span class="agents-tool-text">{% for p in t.summary %}{% if p.code %}<code>{{ p.text }}</code>{% else %}{{ p.text }}{% endif %}{% endfor %}<span class="agents-tool-route">{{ t.route }}</span></span>{% if t.write %}<span class="agents-chip agents-chip-owner">owner</span>{% else %}<span class="agents-chip">public</span>{% endif %}</li>
 {%- endfor %}
 </ul>
 <p class="tokens-hint">Owner tools need the owner’s permission: MCP clients ask the owner to sign in here once (OAuth); other clients send a personal access token.</p>
@@ -86,7 +86,7 @@
 </section>
 <section class="admin-section" id="rest" aria-labelledby="rest-title">
 <h2 class="admin-section-title" id="rest-title">REST and OpenAPI</h2>
-<p class="agents-lead">Plain JSON over HTTPS: <code>{ "success": true, "data": … }</code>. The full description is <a class="text-link" href="{{ openapi_path }}">{{ openapi_path }}</a>; a short guide for language models is <a class="text-link" href="{{ llms_path }}">{{ llms_path }}</a>. About 60 calls a minute per client.</p>
+<p class="agents-lead">Plain JSON over HTTPS: <code class="capture-wrap">{ "success": true, "data": … }</code>. The full description is <a class="text-link" href="{{ openapi_path }}">{{ openapi_path }}</a>; a short guide for language models is <a class="text-link" href="{{ llms_path }}">{{ llms_path }}</a>. About 60 calls a minute per client.</p>
 {%- call code(curl_read) %}{% endcall %}
 {%- call code(curl_write) %}{% endcall %}
 </section>

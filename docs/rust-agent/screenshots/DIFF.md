@@ -1,8 +1,8 @@
 ---
 type: Research
 title: "Ticket 03 — screenshot diff: Next.js (before) vs Worker (after)"
-description: Pixel diff of 125 screenshot pairs of the board and the admin, every theme at 1440, 768 and 375 px, with the reason for every non-zero difference; plus Lighthouse and bundle size, and the ticket 04 shots (capture, save, admin cards).
-timestamp: 2026-12-06T14:20:00+09:00
+description: Pixel diff of 125 screenshot pairs of the board and the admin, every theme at 1440, 768 and 375 px, with the reason for every non-zero difference; plus Lighthouse and bundle size, the ticket 04 shots (capture, save, admin cards) and the ticket 09 page /agents.
+timestamp: 2026-12-06T18:00:00+09:00
 ---
 
 # Ticket 03 — screenshot diff
@@ -87,6 +87,27 @@ same helpers as `capture.ts`, now in [`shared.ts`](/scripts/screenshots/shared.t
 - The local Worker has no AI key, so the prefilled shots show "Other" with
   the note "No AI provider is configured"; the AI-suggested state is
   covered by `tests/capture.rs`.
+
+## Ticket 09 — "Use with your AI" page (2026-12-06)
+
+Shot with [`capture-agents.ts`](/scripts/screenshots/capture-agents.ts)
+(`pnpm screenshots:agents <base-url> <out-dir>`; same helpers as
+`capture.ts`; public pages, no sign-in) on `wrangler dev` with the fixture
+data (`fixtures/pg/dump.sql` through `pg-to-d1`). New page, no "before":
+
+- `agents-<theme>-<width>` (viewport) and `agents-full-<theme>-<width>`
+  (full page) at 1440/768/375 px in `mobayilo` (dark) and
+  `solarized-light` (light).
+- `board-footer-<theme>-<width>` (full page): the board's footer has a
+  third link, "use with your AI" (a small robot icon; on phones the
+  icons only, like the other two). This is the only change to the board;
+  its earlier shots differ from today's by that footer row.
+- The script fails when any element is wider than the viewport (code boxes
+  scroll inside themselves); it found none at any width or theme.
+- Checked by eye and fixed on the way: backticks of the tool descriptions
+  now render as code; "← Board" stays beside the eyebrow on phones; the
+  contents row lines up with the header's text below 880 px; short code
+  (flags, names) no longer breaks across lines.
 
 ## Lighthouse (accessibility, `/`, mobile, Lighthouse latest)
 
