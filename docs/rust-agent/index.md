@@ -3,7 +3,7 @@ okf_version: "0.1"
 type: Index
 title: Bookmarks — Rust Worker + agent-ready
 description: Bundle for moving curator-board (renamed Bookmarks) to one Rust Cloudflare Worker on D1 that people and AI agents can use (REST, UTCP, MCP, A2A card, CLI).
-timestamp: 2026-12-06T10:36:31+09:00
+timestamp: 2026-12-06T13:45:00+09:00
 ---
 
 # Bookmarks — Rust Worker + agent-ready
@@ -21,5 +21,6 @@ timestamp: 2026-12-06T10:36:31+09:00
   - [08 — CI, data move and cutover](/docs/rust-agent/tickets/08-ci-cutover.md)
   - [09 — Distribution and usage metrics](/docs/rust-agent/tickets/09-distribution-metrics.md)
   - [10 — The bookmarks CLI](/docs/rust-agent/tickets/10-cli.md)
+- [Ticket 03 screenshot diff](/docs/rust-agent/screenshots/DIFF.md)
 - [CTO brief](/docs/rust-agent-migration-prompt.md)
 - [Log](/docs/rust-agent/log.md)
