@@ -2,7 +2,7 @@
 type: Research
 title: "Ticket 03 — screenshot diff: Next.js (before) vs Worker (after)"
 description: Pixel diff of 125 screenshot pairs of the board and the admin, every theme at 1440, 768 and 375 px, with the reason for every non-zero difference; plus Lighthouse and bundle size, the ticket 04 shots (capture, save, admin cards) and the ticket 09 page /agents.
-timestamp: 2026-12-06T18:00:00+09:00
+timestamp: 2026-12-06T15:20:00+09:00
 ---
 
 # Ticket 03 — screenshot diff

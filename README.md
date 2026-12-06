@@ -50,9 +50,30 @@ curl -X POST "$B/api/v1/bookmarks" -H "Authorization: Bearer bkm_…" \
   -H 'content-type: application/json' -d '{"url":"https://developers.cloudflare.com/d1/"}'
 ```
 
-In Claude (web and desktop): Settings → Connectors → Add custom connector →
-`https://<your domain>/mcp`. More examples (OAuth with curl, every route, error
-codes): [`crates/bookmarks-worker/README.md`](crates/bookmarks-worker/README.md).
+Step-by-step setup for Claude, ChatGPT, Cursor, VS Code, UTCP, REST and the CLI,
+with this site's own URLs: the page `/agents`
+([bookmarks.mobayilo.com/agents](https://bookmarks.mobayilo.com/agents)), linked
+from the board's footer. More examples (OAuth with curl, every route, error codes):
+[`crates/bookmarks-worker/README.md`](crates/bookmarks-worker/README.md).
+
+### Your own copy: list it or keep it private
+
+A self-hosted copy works with every client above at its own address; `/agents`
+shows that address. Nothing announces it: it is private until you share the URL.
+
+- **Keep it private:** do nothing. The MCP Registry proof route
+  (`/.well-known/mcp-registry-auth`) answers 404 until you set
+  `MCP_REGISTRY_AUTH`, and usage metrics stay in your own Cloudflare account.
+- **List it in the official MCP Registry:** edit `server.json` (a `name` in the
+  namespace of a domain you control, for example `com.example/bookmarks` or
+  `com.example.bookmarks/bookmarks`, and your `/mcp` URL), prove the domain with
+  `mcp-publisher` (DNS, or HTTP through the `MCP_REGISTRY_AUTH` secret) and
+  publish. Steps: [`docs/RUNBOOK.md`](docs/RUNBOOK.md), "Publish to the MCP
+  Registry". Do not publish under `com.mobayilo`: that namespace is this project's.
+- **Usage metrics** (calls per surface and tool, errors, latency; no personal
+  data) go to your account's Analytics Engine; remove the
+  `analytics_engine_datasets` block from `wrangler.jsonc` to turn them off. Queries:
+  RUNBOOK, "Usage metrics".
 
 The old read API (`GET /api/resources`, `/api/categories`) still answers with the
 same JSON as before.
