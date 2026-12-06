@@ -53,7 +53,10 @@ fn pages_need_the_owner_and_keep_the_query() {
         "/login?next=%2Fsave%3Furl%3Dhttps%253A%252F%252Fexample.com%252F%26title%3DA"
     );
     let res = host.call("GET", "/capture");
-    assert_eq!((res.status, location(&res)), (303, "/login?next=%2Fcapture"));
+    assert_eq!(
+        (res.status, location(&res)),
+        (303, "/login?next=%2Fcapture")
+    );
     // A POST without a session is sent to sign in, and nothing is saved.
     let res = host.send(&save_form("", &[("url", PAGE), ("csrf_token", "x")]));
     assert_eq!(res.status, 303);
@@ -84,7 +87,10 @@ fn get_prefills_suggests_and_never_writes() {
     assert!(page.contains("<h1 class=\"admin-heading\">Save link</h1>"));
     assert!(page.contains("value=\"https://example.com/article\""));
     // Collapsed, trimmed and escaped.
-    assert!(page.contains("value=\"A &#60;b&#62;title&#60;/b&#62;\""), "{page}");
+    assert!(
+        page.contains("value=\"A &#60;b&#62;title&#60;/b&#62;\""),
+        "{page}"
+    );
     assert!(page.contains(">About D1</textarea>"));
     assert!(page.contains("<option value=\"technology\" selected>"));
     assert!(page.contains("Suggested by AI."));
@@ -98,12 +104,20 @@ fn get_prefills_suggests_and_never_writes() {
 #[test]
 fn get_without_ai_key_explains_the_fallback() {
     let (host, cookie) = signed_in();
-    let page = body(&get(&host, &cookie, "/save?url=https%3A%2F%2Fexample.com%2F&title=A"));
+    let page = body(&get(
+        &host,
+        &cookie,
+        "/save?url=https%3A%2F%2Fexample.com%2F&title=A",
+    ));
     assert!(page.contains("<option value=\"\">Pick for me</option>"));
     assert!(page.contains("<option value=\"other\" selected>Other</option>"));
     assert!(page.contains("No AI provider is configured; the category is other."));
     // No title: nothing is fetched now, the save reads the page and picks.
-    let page = body(&get(&host, &cookie, "/save?url=https%3A%2F%2Fexample.com%2F"));
+    let page = body(&get(
+        &host,
+        &cookie,
+        "/save?url=https%3A%2F%2Fexample.com%2F",
+    ));
     assert!(page.contains("come from the page when you save"));
     assert!(page.contains("<option value=\"\" selected>Pick for me</option>"));
     assert!(host.fetched_urls().is_empty());
@@ -120,7 +134,11 @@ fn known_url_shows_already_saved_and_updates() {
         &json!({ "url": PAGE, "title": "Stored title", "categorySlug": "japan" }),
     );
     assert_eq!(res.status, 201);
-    let page = body(&get(&host, &cookie, "/save?url=https%3A%2F%2Fexample.com%2Farticle&title=New"));
+    let page = body(&get(
+        &host,
+        &cookie,
+        "/save?url=https%3A%2F%2Fexample.com%2Farticle&title=New",
+    ));
     assert!(page.contains("<h1 class=\"admin-heading\">Already saved</h1>"));
     assert!(page.contains("Saved on 2026-12-06 in Japan."));
     assert!(page.contains("value=\"Stored title\""));
@@ -216,7 +234,11 @@ fn failed_save_keeps_the_form() {
     let csrf = page_csrf(&body(&get(&host, &cookie, "/save")));
     let res = host.send(&save_form(
         &cookie,
-        &[("csrf_token", &csrf), ("url", "javascript:alert(1)"), ("title", "x")],
+        &[
+            ("csrf_token", &csrf),
+            ("url", "javascript:alert(1)"),
+            ("title", "x"),
+        ],
     ));
     assert_eq!(res.status, 400);
     let page = body(&res);
@@ -232,10 +254,17 @@ fn capture_page_has_the_bookmarklet_and_shortcut_steps() {
     assert_eq!(res.status, 200);
     assert_eq!(res.header_value("x-frame-options"), Some("DENY"));
     let page = body(&res);
-    assert!(page.contains("href=\"javascript:(()=&#62;{const d=document"), "{page}");
+    assert!(
+        page.contains("href=\"javascript:(()=&#62;{const d=document"),
+        "{page}"
+    );
     assert!(page.contains("window.open(&#39;https://bookmarks.test/save?url=&#39;"));
     assert!(page.contains("href=\"/admin/tokens\">Create a write token</a>"));
-    assert!(page.contains("<code class=\"capture-wrap\">https://bookmarks.test/api/v1/bookmarks</code>"));
+    assert!(
+        page.contains(
+            "<code class=\"capture-wrap\">https://bookmarks.test/api/v1/bookmarks</code>"
+        )
+    );
     assert!(page.contains("curl -X POST https://bookmarks.test/api/v1/bookmarks"));
     assert!(page.contains("data-icloud-link-pending"));
     // The admin links here.
