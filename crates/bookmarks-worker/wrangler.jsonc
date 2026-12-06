@@ -1,0 +1,51 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // The Rust Worker of Bookmarks (ticket 02 of docs/rust-agent/map.md).
+  // Ticket 02 serves the APIs only: /api/v1 (tool registry) and the legacy
+  // /api/* reads. The HTML pages come with ticket 03, the domain with 08.
+  // Run from this folder: `npx wrangler@latest dev` (see README.md).
+  "name": "bookmarks",
+  "main": "build/index.js",
+  // Newest date the local runtime of wrangler 4.171 supports.
+  "compatibility_date": "2026-12-01",
+  // worker-build compiles the crate to wasm and writes build/index.js.
+  // Watch only the Rust sources (build/ is in this folder too).
+  "build": {
+    "command": "worker-build --release",
+    "watch_dir": ["src", "../bookmarks-core/src", "../bookmarks-tools/src"]
+  },
+  // The database. `wrangler d1 migrations apply bookmarks` runs
+  // ../../migrations (schema + the 12 seeded categories). database_id is a
+  // placeholder until the owner creates the production database
+  // (`wrangler d1 create bookmarks`, ticket 08); local dev ignores it.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bookmarks",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../../migrations"
+    }
+  ],
+  // 60 calls per minute per client IP and Cloudflare location, on /api/v1
+  // and the legacy API. namespace_id is an account-wide positive integer that
+  // no other Worker's limiter may use (world-time uses 1001). The owner
+  // confirms it before the first deploy.
+  "ratelimits": [
+    {
+      "name": "API_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 60, "period": 60 }
+    }
+  ],
+  // Plain settings, empty means unset. Secrets (DEV_OWNER_TOKEN,
+  // ANTHROPIC_API_KEY, OPENAI_API_KEY, SUPADATA_API_KEY) are set with
+  // `wrangler secret put`, or in .dev.vars for local dev; never here.
+  "vars": {
+    "AI_PROVIDER": "",
+    "WEATHER_LAT": "",
+    "WEATHER_LON": ""
+  },
+  // No routes and no public workers.dev URL until the cutover (ticket 08).
+  "workers_dev": false,
+  "observability": { "enabled": true, "head_sampling_rate": 1 }
+}
