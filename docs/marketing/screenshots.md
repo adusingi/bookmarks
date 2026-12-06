@@ -3,19 +3,20 @@ type: Asset List
 title: Screenshots to use
 description: Which screenshot to use where in the launch, with its path; how to shoot them again from the production site.
 tags: [marketing, screenshots]
-timestamp: 2026-12-06T15:11:58+09:00
+timestamp: 2026-12-06T16:13:31+09:00
 ---
 
 # Screenshots to use
 
-The files are lossless WebP in
-[`docs/rust-agent/screenshots/after/`](/docs/rust-agent/screenshots/after/), shot on
-`wrangler dev` with the fixture data (`localhost` URLs on the page). Before posting,
-shoot them again from production so the page shows `bookmarks.mobayilo.com`:
+The launch shots of `/agents` and the board are lossless WebP in
+[`docs/marketing/launch/`](/docs/marketing/launch/), shot from production
+(https://bookmarks.mobayilo.com, real data) on 2026-12-06. The capture and save shots
+(ticket 04) are in [`docs/rust-agent/screenshots/after/`](/docs/rust-agent/screenshots/after/)
+(`wrangler dev`, fixture data). To shoot the launch set again:
 
 ```bash
-pnpm screenshots:agents https://bookmarks.mobayilo.com /tmp/launch-shots
-dwebp /tmp/launch-shots/agents-mobayilo-1440.webp -o agents.png   # X and LinkedIn want PNG or JPEG
+pnpm screenshots:agents https://bookmarks.mobayilo.com docs/marketing/launch
+dwebp docs/marketing/launch/agents-mobayilo-1440.webp -o agents.png   # X and LinkedIn want PNG or JPEG
 ```
 
 | Use | File | Why |
