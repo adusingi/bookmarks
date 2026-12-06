@@ -6,7 +6,7 @@ ticket_type: feature
 status: todo
 blocked_by: [01]
 branch: feat/bookmarks-worker
-timestamp: 2026-12-06T10:36:31+09:00
+timestamp: 2026-12-06T10:41:44+09:00
 ---
 
 # 02 — Rust Worker + D1 + tool registry + REST
@@ -39,7 +39,9 @@ Part of [the map](/docs/rust-agent/map.md).
 - **OKF export**: `GET /api/v1/export/okf` returns a zip with the same files as `pnpm okf:export`.
 - **Importer** `scripts/pg-to-d1/`: reads a `pg_dump --data-only` or a JSON export and writes
   D1 SQL. A test round-trips a fixture dump and proves ids, urls, slugs, tags, categories and
-  `created_at` are identical.
+  `created_at` are identical. Rows that fail the newer core rules (for example a non-http(s)
+  URL, see the `bookmarks-core` README differences) are imported as they are and listed in an
+  import report; the importer never drops or rewrites a row (D6).
 - Rate limit (Workers Rate Limiting binding) on `/api/v1` and the legacy API; a byte/CPU
   budget for metadata parse with a helpful error.
 
