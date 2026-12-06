@@ -2,7 +2,7 @@
 type: Runbook
 title: "RUNBOOK — cutover and rollback"
 description: The one-time move from news.infiniwa.com (Dokploy + Postgres) to bookmarks.mobayilo.com (Worker + D1), with checks, and how to roll back.
-timestamp: 2026-12-06T17:30:00+09:00
+timestamp: 2026-12-06T15:11:58+09:00
 ---
 
 # RUNBOOK — cutover and rollback

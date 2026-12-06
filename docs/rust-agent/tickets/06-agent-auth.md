@@ -6,7 +6,7 @@ ticket_type: feature
 status: done
 blocked_by: [05]
 branch: feat/agent-auth
-timestamp: 2026-12-06T18:10:00+09:00
+timestamp: 2026-12-06T15:11:58+09:00
 ---
 
 # 06 — Agent auth: personal tokens + MCP OAuth

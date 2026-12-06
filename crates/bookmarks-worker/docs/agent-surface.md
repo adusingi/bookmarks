@@ -2,7 +2,7 @@
 type: Reference
 title: "bookmarks-worker — agent surface"
 description: MCP (/mcp), UTCP (/utcp), the A2A agent card, llms.txt and the discovery link tags, all generated from the tool registry.
-timestamp: 2026-12-06T17:30:00+09:00
+timestamp: 2026-12-06T15:11:58+09:00
 ---
 
 # bookmarks-worker — agent surface

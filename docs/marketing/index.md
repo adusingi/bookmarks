@@ -3,7 +3,7 @@ okf_version: "0.1"
 type: Index
 title: Launch kit for Bookmarks
 description: Positioning, registry listing, post drafts (X/Bluesky, LinkedIn, Show HN), a short demo script and the screenshots to use, for the launch of Bookmarks as a service AI assistants can call.
-timestamp: 2026-12-06T15:20:00+09:00
+timestamp: 2026-12-06T15:11:58+09:00
 ---
 
 # Launch kit

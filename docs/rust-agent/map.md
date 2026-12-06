@@ -3,7 +3,7 @@ type: Map
 title: "Map: Bookmarks — Rust Worker + agent-ready"
 description: Why and how curator-board becomes Bookmarks, one Rust Cloudflare Worker with D1 that people and AI agents can use, with decisions, architecture and ticket order.
 tags: [rust, cloudflare-workers, d1, mcp, utcp, a2a, oauth, agents]
-timestamp: 2026-12-06T17:45:00+09:00
+timestamp: 2026-12-06T15:11:58+09:00
 ---
 
 # Map: Bookmarks — Rust Worker + agent-ready

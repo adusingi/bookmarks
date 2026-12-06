@@ -2,7 +2,7 @@
 type: Runbook
 title: "RUNBOOK — usage metrics and MCP Registry"
 description: Analytics Engine queries for calls per surface and tool, and the owner steps to publish Bookmarks to the MCP Registry.
-timestamp: 2026-12-06T17:30:00+09:00
+timestamp: 2026-12-06T15:11:58+09:00
 ---
 
 # RUNBOOK — usage metrics and MCP Registry

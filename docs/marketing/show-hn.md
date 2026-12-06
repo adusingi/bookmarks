@@ -3,7 +3,7 @@ type: Launch Post
 title: Show HN post
 description: Title, URL and first comment for a Show HN launch of Bookmarks.
 tags: [marketing, launch, hacker-news]
-timestamp: 2026-12-06T15:20:00+09:00
+timestamp: 2026-12-06T15:11:58+09:00
 ---
 
 # Show HN

@@ -3,7 +3,7 @@ type: Video Script
 title: Demo script (45 seconds)
 description: A short screen-recorded demo of saving a link with the bookmarklet and asking Claude to find and save bookmarks over MCP.
 tags: [marketing, demo, video]
-timestamp: 2026-12-06T15:20:00+09:00
+timestamp: 2026-12-06T15:11:58+09:00
 ---
 
 # Demo script (45 seconds)

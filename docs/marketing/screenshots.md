@@ -3,7 +3,7 @@ type: Asset List
 title: Screenshots to use
 description: Which screenshot to use where in the launch, with its path; how to shoot them again from the production site.
 tags: [marketing, screenshots]
-timestamp: 2026-12-06T15:20:00+09:00
+timestamp: 2026-12-06T15:11:58+09:00
 ---
 
 # Screenshots to use

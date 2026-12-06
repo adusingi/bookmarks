@@ -3,7 +3,7 @@ type: Listing Copy
 title: Registry and directory listing
 description: The MCP Registry entry (server.json) and the short and long texts for MCP directories that read it or take submissions.
 tags: [marketing, mcp-registry, listing]
-timestamp: 2026-12-06T15:20:00+09:00
+timestamp: 2026-12-06T15:11:58+09:00
 ---
 
 # Registry and directory listing
