@@ -39,15 +39,14 @@
   },
   // The database. `wrangler d1 migrations apply bookmarks` runs migrations/
   // (schema + the 12 seeded categories + auth tables).
-  // OWNER: replace database_id with the id that `wrangler d1 create
-  // bookmarks` prints (docs/RUNBOOK.md, "Cutover", step 1). The zero id is a
-  // placeholder: local dev and `wrangler deploy --dry-run` ignore it, a real
-  // deploy fails with it. Self-hosters put their own id here.
+  // The id of the production database `bookmarks` (created 2026-12-06,
+  // docs/runbook/cutover.md, step 1). Self-hosters put the id that their own
+  // `wrangler d1 create bookmarks` prints here.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "bookmarks",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "5ae6d70b-acd8-4b00-b20e-97ccb59ab0f1",
       "migrations_dir": "migrations"
     }
   ],
