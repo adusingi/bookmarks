@@ -1,9 +1,10 @@
 //! Which surface and tool a request is, from its route and one header.
 //!
 //! - `/api/v1/*`: the tool of the REST route (`openapi` for the OpenAPI
-//!   document). The surface is the `X-Bookmarks-Surface` header when it is
-//!   `utcp`, `cli`, `shortcut` or `ui`; a session call with `X-CSRF-Token`
-//!   (the admin) is `ui`; anything else is `rest`.
+//!   document; the operation id of an [`EXTRA_ROUTES`] route, such as
+//!   `get_token_info`). The surface is the `X-Bookmarks-Surface` header
+//!   when it is `utcp`, `cli`, `shortcut` or `ui`; a session call with
+//!   `X-CSRF-Token` (the admin) is `ui`; anything else is `rest`.
 //! - The old `/api/*` routes: `ui` with the header (the board's weather
 //!   badge and location picker send it), else `legacy`.
 //! - `POST /mcp`: `mcp`; the tool of `tools/call`, or the method name.
@@ -13,6 +14,7 @@
 //!
 //! Everything else (pages, sign-in, OAuth, preflights) is not counted.
 
+use bookmarks_tools::EXTRA_ROUTES;
 use bookmarks_tools::agents::{AGENT_CARD_PATH, LLMS_PATH, MCP_PATH, OPENAPI_PATH, UTCP_PATH};
 use bookmarks_tools::rest::{Route, route};
 use serde::Deserialize;
@@ -38,7 +40,12 @@ pub fn classify(req: &Request) -> Option<Call> {
         } else {
             match route(&req.method, path) {
                 Route::Tool(t, _) => t.name,
-                _ => "unknown",
+                // A documented non-tool route (`GET /api/v1/token` is
+                // `get_token_info`): its OpenAPI operation id.
+                _ => EXTRA_ROUTES
+                    .iter()
+                    .find(|r| r.path == path && r.method == req.method)
+                    .map_or("unknown", |r| r.operation_id),
             }
         };
         return call(api_surface(req), tool);

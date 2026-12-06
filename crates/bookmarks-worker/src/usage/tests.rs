@@ -28,6 +28,9 @@ fn rest_routes_name_their_tool_and_surface() {
     );
     assert_eq!(of(&req("GET", "/api/v1/nope")), Some(("rest", "unknown")));
     assert_eq!(of(&req("OPTIONS", "/api/v1/bookmarks")), None);
+    let status = req("GET", "/api/v1/token").with_header(SURFACE_HEADER, "cli");
+    assert_eq!(of(&status), Some(("cli", "get_token_info")));
+    assert_eq!(of(&req("POST", "/api/v1/token")), Some(("rest", "unknown")));
     for (value, surface) in [
         ("utcp", "utcp"),
         ("CLI", "cli"),

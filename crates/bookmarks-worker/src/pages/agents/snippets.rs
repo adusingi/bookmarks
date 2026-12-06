@@ -11,8 +11,10 @@ use super::Snippet;
 /// How to install the CLI (ticket 10).
 ///
 /// OWNER: until the first CLI release exists this is the build from
-/// source. When GitHub Releases and the Homebrew tap are published
-/// (docs/RUNBOOK.md, "Release the CLI"), replace it with the Homebrew line.
+/// source (the page links the README's "Command line" section for
+/// Homebrew and downloads). When GitHub Releases and the Homebrew tap are
+/// published (docs/RUNBOOK.md, "Release the CLI"), replace it with
+/// `brew install adusingi/tap/bookmarks`.
 const CLI_INSTALL: &str =
     "cargo install --locked --git https://github.com/adusingi/bookmarks bookmarks-cli";
 
@@ -131,7 +133,7 @@ pub fn cli_use(origin: &str) -> Snippet {
         text: format!(
             "export BOOKMARKS_SERVER={origin}\n\
              bookmarks search rust\n\
-             bookmarks login --with-token   # paste a write token from /admin/tokens, then Ctrl-D\n\
+             bookmarks login                # paste a write token from /admin/tokens\n\
              bookmarks save https://example.com/"
         ),
         scroll: true,

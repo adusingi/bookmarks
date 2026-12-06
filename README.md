@@ -78,6 +78,22 @@ shows that address. Nothing announces it: it is private until you share the URL.
 The old read API (`GET /api/resources`, `/api/categories`) still answers with the
 same JSON as before.
 
+## Command line
+
+The `bookmarks` CLI does the same from a terminal or an agent's shell, with
+`--json`, `--dry-run`, stable exit codes and examples in every `--help`:
+
+```bash
+brew install adusingi/tap/bookmarks        # or a binary from GitHub Releases (cli-v*)
+bookmarks login                            # paste a write token from /admin/tokens
+bookmarks save https://developers.cloudflare.com/d1/
+bookmarks search d1 --json
+bookmarks export okf ./knowledge
+```
+
+`BOOKMARKS_TOKEN` (wins over the keychain) and `--server`/`BOOKMARKS_SERVER`
+(self-hosters) work too. Every command: [`crates/bookmarks-cli/README.md`](crates/bookmarks-cli/README.md).
+
 ## Self-host on Cloudflare
 
 You need a Cloudflare account, Rust 1.99+ with the `wasm32-unknown-unknown` target,

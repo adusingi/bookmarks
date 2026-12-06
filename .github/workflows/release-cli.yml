@@ -1,0 +1,155 @@
+# Release the bookmarks CLI (crates/bookmarks-cli) to GitHub Releases.
+#
+# Runs on a pushed tag `cli-v<version>`, where <version> must equal the
+# `version` in crates/bookmarks-cli/Cargo.toml. Owner steps (tagging, the
+# Homebrew tap): docs/RUNBOOK.md, "Release the CLI".
+#
+# 1. `draft`: check the tag against Cargo.toml, run the CLI tests, open a
+#    draft release.
+# 2. `build`: one archive per target (scripts/cli-dist.sh), smoke-tested,
+#    uploaded to the draft with its .sha256.
+# 3. `publish`: SHA256SUMS over every archive, then the draft goes public.
+#
+# Only actions/checkout is a third-party action (pinned to a full SHA);
+# everything else is rustup, cargo and the preinstalled gh CLI.
+name: Release CLI
+
+on:
+  push:
+    tags: ["cli-v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-cli-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  # The toolchain of .github/actions/setup (bump them together).
+  RUST_VERSION: "1.99.1"
+  TAG: ${{ github.ref_name }}
+
+jobs:
+  draft:
+    name: Check the tag and open a draft release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tag matches crates/bookmarks-cli/Cargo.toml
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' crates/bookmarks-cli/Cargo.toml | head -n 1)"
+          if [ "$TAG" != "cli-v$version" ]; then
+            echo "::error::tag $TAG does not match crates/bookmarks-cli/Cargo.toml version $version (want cli-v$version)"
+            exit 1
+          fi
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+      - name: CLI tests
+        run: cargo test --locked -p bookmarks-cli
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${TAG#cli-v}"
+          {
+            echo "The \`bookmarks\` CLI $version: save, search, list and export your Bookmarks from a terminal or an agent."
+            echo
+            echo "Install: \`brew install adusingi/tap/bookmarks\`, or download the archive for your system below,"
+            echo "check it against SHA256SUMS and put \`bookmarks\` on your PATH."
+            echo "Docs: https://github.com/adusingi/bookmarks/blob/$TAG/crates/bookmarks-cli/README.md"
+          } >"$RUNNER_TEMP/notes.md"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG exists; the builds upload into it"
+          else
+            gh release create "$TAG" --draft --verify-tag --title "bookmarks CLI $version" \
+              --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+
+  build:
+    name: Build ${{ matrix.target }}
+    needs: draft
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            runner: macos-15
+            smoke: true
+          # Cross-built on Apple silicon (Xcode links both architectures).
+          - target: x86_64-apple-darwin
+            runner: macos-15
+            smoke: false
+          - target: x86_64-unknown-linux-musl
+            runner: ubuntu-24.04
+            smoke: true
+          - target: aarch64-unknown-linux-musl
+            runner: ubuntu-24.04-arm
+            smoke: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: musl-tools
+        if: contains(matrix.target, 'linux-musl')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - name: Rust toolchain
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --target "$TARGET"
+          rustup default "$RUST_VERSION"
+      - name: Build and package
+        env:
+          TARGET: ${{ matrix.target }}
+        run: bash scripts/cli-dist.sh "$TARGET" dist
+      # A dummy token: the dry run shows it redacted and never reads the keychain.
+      - name: Smoke test
+        if: matrix.smoke
+        env:
+          TARGET: ${{ matrix.target }}
+          BOOKMARKS_TOKEN: bkm_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        run: |
+          mkdir -p "$RUNNER_TEMP/smoke"
+          tar -xzf dist/bookmarks-*-"$TARGET".tar.gz -C "$RUNNER_TEMP/smoke"
+          bin="$(echo "$RUNNER_TEMP"/smoke/bookmarks-*/bookmarks)"
+          "$bin" --version
+          "$bin" save --help | grep -q "Examples:"
+          "$bin" save https://example.com/ --dry-run --json | grep -q '"dryRun":true'
+      - name: Upload to the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ matrix.target }}
+        run: gh release upload "$TAG" dist/bookmarks-*-"$TARGET".tar.gz dist/bookmarks-*-"$TARGET".tar.gz.sha256 --clobber
+
+  publish:
+    name: Checksums and publish
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: SHA256SUMS and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/sums" && cd "$RUNNER_TEMP/sums"
+          gh release download "$TAG" --pattern '*.tar.gz'
+          sha256sum -- *.tar.gz >SHA256SUMS
+          cat SHA256SUMS
+          gh release upload "$TAG" SHA256SUMS --clobber
+          gh release edit "$TAG" --draft=false

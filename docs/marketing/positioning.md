@@ -19,7 +19,7 @@ copy.
 
 | Claim | Proof in the repo |
 |---|---|
-| Open source (see `LICENSE`) | `LICENSE` |
+| Open source, MIT licence | `LICENSE` |
 | One Rust Cloudflare Worker and one D1 database; sized for the Workers free plan | `wrangler.jsonc`, `docs/ARCHITECTURE.md` |
 | MCP (Streamable HTTP) with OAuth 2.1 built in, plus UTCP, REST + OpenAPI 3.1, an A2A card and `llms.txt` | `crates/bookmarks-worker/README.md`, tests `agent_*`, `mcp_*` |
 | All of them generated from one tool registry (10 tools); drift tests keep them equal | `crates/bookmarks-tools`, `tests/agent_drift.rs` |

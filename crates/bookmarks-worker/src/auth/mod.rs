@@ -50,6 +50,7 @@ pub(crate) mod crypto;
 mod email;
 mod forms;
 mod google;
+pub mod introspect;
 pub mod oauth;
 mod owner;
 mod page;
