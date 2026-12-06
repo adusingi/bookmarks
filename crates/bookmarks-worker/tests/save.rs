@@ -166,6 +166,48 @@ fn youtube_uses_oembed() {
 }
 
 #[test]
+fn social_uses_supadata_then_falls_back_to_the_page() {
+    let url = "https://www.tiktok.com/@ferris/video/1";
+    let supadata = "https://api.supadata.ai/v1/metadata?url=https%3A%2F%2Fwww.tiktok.com%2F%40ferris%2Fvideo%2F1";
+
+    let host = TestHost::new();
+    host.set_var("SUPADATA_API_KEY", "sd-test");
+    host.answer(
+        supadata,
+        200,
+        r#"{"title":"Crab dance","description":"A short video."}"#,
+    );
+    let data = save(&host, &json!({ "url": url }));
+    assert_eq!(data["bookmark"]["title"], "Crab dance");
+    assert_eq!(data["bookmark"]["description"], "A short video.");
+    assert_eq!(data["enrichment"]["titleSource"], "metadata_api");
+    let sent = host.fetched.borrow();
+    let call = sent.iter().find(|o| o.url == supadata).unwrap();
+    assert!(
+        call.headers
+            .iter()
+            .any(|(k, v)| *k == "x-api-key" && v == "sd-test")
+    );
+    drop(sent);
+
+    // The metadata service fails: the page's own HTML is used, and the save goes on.
+    let host = TestHost::new();
+    host.set_var("SUPADATA_API_KEY", "sd-test");
+    host.answer(supadata, 500, "{}");
+    host.answer(url, 200, HTML);
+    let data = save(&host, &json!({ "url": url }));
+    assert_eq!(data["bookmark"]["title"], "Écrire en Rust — 東京");
+    assert_eq!(data["enrichment"]["titleSource"], "page");
+
+    // No key: the metadata service is never called.
+    let host = TestHost::new();
+    host.answer(url, 200, HTML);
+    let data = save(&host, &json!({ "url": url }));
+    assert_eq!(data["enrichment"]["titleSource"], "page");
+    assert!(!host.fetched_urls().iter().any(|u| u.contains("supadata")));
+}
+
+#[test]
 fn bad_input_is_refused_before_any_fetch() {
     let host = TestHost::new();
     for body in [
