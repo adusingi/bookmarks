@@ -1,0 +1,23 @@
+[package]
+name = "bookmarks-pg-to-d1"
+version = "0.1.0"
+description = "One-time move of a Bookmarks Postgres database to D1: reads pg_dump --data-only or a JSON export, writes D1 SQL and an import report."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "pg-to-d1"
+path = "src/main.rs"
+
+[dependencies]
+bookmarks-core = { path = "../../crates/bookmarks-core" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+
+[dev-dependencies]
+rusqlite = { version = "0.37", features = ["bundled"] }
+
+[lints]
+workspace = true
