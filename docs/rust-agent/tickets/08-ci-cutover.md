@@ -6,7 +6,7 @@ ticket_type: chore
 status: in-progress
 blocked_by: [03, 04, 07]
 branch: chore/ci-cutover
-timestamp: 2026-12-06T15:34:49+09:00
+timestamp: 2026-12-06T15:48:08+09:00
 ---
 
 # 08 — CI, data move and cutover to bookmarks.mobayilo.com
@@ -39,7 +39,7 @@ Part of [the map](/docs/rust-agent/map.md) (D3, D6).
 
 - [ ] CI green on a PR; deploy workflow dry-run green (local: every CI step passes and
       `wrangler deploy --dry-run` is green; the PR run needs a push)
-- [ ] Production row counts and checksums identical; old URLs answer 301 → new URLs
+- [x] Production row counts and checksums identical (step 4); the 301 from old URLs is dropped by the owner (step 5)
 - [ ] Rollback tested on a preview (DNS back to Dokploy; D1 data exported)
 
 ## Record (local part, branch `chore/ci-cutover`)
@@ -89,3 +89,21 @@ Part of [the map](/docs/rust-agent/map.md) (D3, D6).
   requested for the owner with no ZeptoMail error in `wrangler tail` (inbox check: owner).
   news.infiniwa.com kept answering 200 after the push. Do not save bookmarks on production before
   step 4 (the importer refuses a database with bookmarks).
+- **Step 4 (done):** Dokploy autodeploy turned off; the Telegram bot container
+  (`…-agent-1`, the only writer) stopped; board and Postgres left running. Final export through
+  the Dokploy terminal (rows unchanged since step 2); `before-import.sql` exported; import into
+  production D1. Checksums identical (categories `32f73313…`, resources `1ff02103…`, 12 + 21
+  rows); legacy JSON identical on news.infiniwa.com and the Worker for `/api/categories`,
+  `/api/resources` and filtered/paged variants. Highest bookmark id: **30**. Backups kept in
+  `~/Documents/bookmarks-cutover-2026-12-06/` (owner's machine, not in git).
+- **Step 5 (done, with an owner change):** an old proxied A record `bookmarks.mobayilo.com →
+  157.245.192.178` (the Dokploy server) blocked the custom domain; deleted with the owner's
+  approval; the Worker now serves https://bookmarks.mobayilo.com (custom domain, certificate
+  issued, workers.dev off; `env.preview` has `"routes": []` so it can never take the domain).
+  All checks green; legacy JSON identical to news.infiniwa.com. **Owner decision:** no 301 from
+  news.infiniwa.com — infiniwa.com is on Namecheap DNS, and the owner wants every infiniwa.com
+  resource freed, even if news.infiniwa.com then returns an error. This replaces the 301 part of
+  D6 and of "Done when".
+- **Step 6 (owner):** soak; then stop and remove the Dokploy compose to free infiniwa.com.
+- Note: `BOARD_API_SECRET` of the old app was read into the agent's session by a too-wide env
+  filter; it is retired with the old app (stop the compose, or rotate it if the old app stays).

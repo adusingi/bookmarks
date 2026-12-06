@@ -3,7 +3,7 @@ type: Map
 title: "Map: Bookmarks — Rust Worker + agent-ready"
 description: Why and how curator-board becomes Bookmarks, one Rust Cloudflare Worker with D1 that people and AI agents can use, with decisions, architecture and ticket order.
 tags: [rust, cloudflare-workers, d1, mcp, utcp, a2a, oauth, agents]
-timestamp: 2026-12-06T15:34:49+09:00
+timestamp: 2026-12-06T15:48:08+09:00
 ---
 
 # Map: Bookmarks — Rust Worker + agent-ready
@@ -21,10 +21,11 @@ timestamp: 2026-12-06T15:34:49+09:00
      iOS Shortcut on a real iPhone and its iCloud link (04).
   3. After the cutover: MCP Registry publish and analytics token (09), CLI release + Homebrew
      tap (10), launch posts.
-- Cutover: steps 1 (partly), 2 (local rehearsal, checksums equal) and 3 done — the Worker runs on
-  https://bookmarks.aimabled.workers.dev with production D1 (empty). Next: step 4 (freeze + final
-  import) and step 5 (DNS + 301), each with the owner's approval. See ticket 08 "Cutover progress".
-- Production is still news.infiniwa.com on Dokploy (Next.js + Postgres + Node Telegram bot).
+- Cutover: steps 1–5 done on 2026-12-06. **Bookmarks is live at https://bookmarks.mobayilo.com**
+  (Worker + D1, 21 bookmarks moved, checksums identical). Owner decision: no 301 from
+  news.infiniwa.com (free all infiniwa.com resources). Left: step 6 (soak, then remove the Dokploy
+  compose), the CI API token, and the owner checks below. See ticket 08 "Cutover progress".
+- The old app on news.infiniwa.com (Dokploy) still serves reads, with its bot stopped, until step 6.
 
 ## GitHub issues
 
