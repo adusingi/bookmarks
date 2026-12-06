@@ -55,7 +55,7 @@ If those files disagree, prefer `PRD.md` for product intent, `PLANNING.md` for i
 
 - The canonical deployment is one Cloudflare Worker + D1 (`wrangler.jsonc` at the repo root), deployed by `.github/workflows/deploy.yml`. Do not reintroduce Docker, Postgres, a Node server or a bot.
 - Human sign-in is a magic link to `OWNER_EMAIL` (ZeptoMail HTTP API), Google when its secrets are set, and `ADMIN_PASSWORD` only as the fallback while no email provider is set. It gives a session cookie; cookie writes need the CSRF token. Never WorkOS.
-- Agents and scripts use personal access tokens (hashed in D1, scopes `read`/`write`) or OAuth 2.1 tokens for MCP. A session never stands in for a token and a token never makes or revokes tokens.
+- Agents and scripts use personal access tokens (hashed in D1, scopes `read`/`write`) or OAuth 2.1 tokens for MCP. `/mcp` ignores the session cookie, and a token can never make or revoke tokens or sign in to the admin pages.
 - Never expose a token or secret to the browser: no token in HTML, JavaScript, `localStorage` or URLs, except the one-time display of a new personal token to the signed-in owner.
 - Secrets go in `wrangler secret put` (or `.dev.vars` locally), never in `wrangler.jsonc`.
 - D1 migrations are additive: production applies them before the new code, and preview versions share the production database.
