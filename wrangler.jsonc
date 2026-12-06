@@ -54,7 +54,8 @@
   // Rate Limiting bindings. namespace_id is a positive integer that the
   // Cloudflare account picks; no two Workers' limiters in one account may
   // share it. Taken in the owner's account: 1001 (world-time). Bookmarks
-  // uses 1002 and 1003. Self-hosters pick any free integers in their own
+  // uses 1002 and 1003 (production) and 1004 and 1005 (env.preview, below),
+  // so preview traffic never counts against production. Self-hosters pick any free integers in their own
   // account (the defaults work in a fresh account).
   "ratelimits": [
     // 60 calls per minute per client IP and Cloudflare location: /api/v1,
@@ -88,10 +89,53 @@
   //   "routes": [{ "pattern": "bookmarks.mobayilo.com", "custom_domain": true }]
   // and set "workers_dev" back to false. Wrangler treats this config as the
   // source of truth: a deploy without the route removes the domain.
-  // Version URLs stay on: `wrangler versions upload` on development
-  // (deploy.yml) gives development-bookmarks.<subdomain>.workers.dev. Both
-  // are set explicitly: their defaults change once `routes` exist.
+  // Previews are the separate Worker in env.preview, so production has no
+  // Version URLs. Both are set explicitly: their defaults change once
+  // `routes` exist.
   "workers_dev": false,
-  "preview_urls": true,
-  "observability": { "enabled": true, "head_sampling_rate": 1 }
+  "preview_urls": false,
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+
+  // The preview: a separate Worker `bookmarks-preview` with its own D1
+  // database, rate limiters and secrets, so a preview never reads or writes
+  // production data. deploy.yml deploys `development` here (`--env preview`);
+  // URL: https://bookmarks-preview.<subdomain>.workers.dev.
+  // Bindings and vars are not inherited by an environment, so they are all
+  // repeated here; build, assets, main and the flags are inherited.
+  // Secrets: `pnpm exec wrangler secret put <NAME> --env preview`.
+  "env": {
+    "preview": {
+      "name": "bookmarks-preview",
+      // OWNER: replace database_id with the id that `wrangler d1 create
+      // bookmarks-preview` prints (docs/RUNBOOK.md, "Cutover", step 1).
+      // Placeholder: `--dry-run` ignores it, a real deploy fails with it.
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "bookmarks-preview",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "ratelimits": [
+        {
+          "name": "API_RATE_LIMITER",
+          "namespace_id": "1004",
+          "simple": { "limit": 60, "period": 60 }
+        },
+        {
+          "name": "AUTH_RATE_LIMITER",
+          "namespace_id": "1005",
+          "simple": { "limit": 5, "period": 60 }
+        }
+      ],
+      "vars": {
+        "AI_PROVIDER": "",
+        "WEATHER_LAT": "",
+        "WEATHER_LON": ""
+      },
+      "workers_dev": true,
+      "preview_urls": false
+    }
+  }
 }

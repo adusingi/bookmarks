@@ -143,7 +143,8 @@ access token. Telegram capture is removed.
 - Ids are `INTEGER PRIMARY KEY AUTOINCREMENT`, so imported ids stay and deleted ids
   are not reused.
 - Search uses the fold columns with `instr()` (Unicode-aware; SQLite `LIKE` folds only ASCII).
-- Migrations are additive (see RUNBOOK): production applies them before the new code.
+- Migrations only add (see RUNBOOK): they run before the new code, so a rollback stays safe.
+- The preview Worker `bookmarks-preview` has its own database `bookmarks-preview`.
 
 The old Postgres database (production until the cutover) moves once with
 `scripts/pg-to-d1`: every id, url, slug, date, category and tag is kept, proven by
@@ -169,11 +170,12 @@ row counts and checksums on both sides.
   bindings (`API_RATE_LIMITER` 60/min, `AUTH_RATE_LIMITER` 5/min). Domain
   bookmarks.mobayilo.com (custom domain); news.infiniwa.com answers 301 to the same
   path and query. Self-hosters deploy the same config to their own account.
-- **CI** (`.github/workflows/ci.yml`): fmt, clippy (native + wasm32), tests, lint,
-  typecheck, web build without warnings, `wrangler deploy --dry-run`. Every action is
+- **CI** (`.github/workflows/ci.yml`): no merge-conflict markers, fmt, clippy (native + wasm32), tests, lint,
+  typecheck, web build without warnings, `wrangler deploy --dry-run` (production and preview). Every action is
   pinned to a commit SHA; `contents: read`.
 - **Deploy** (`deploy.yml`): `main` → D1 migrations + `wrangler deploy`;
-  `development` → a preview version (Version URL, production bindings).
+  `development` → the separate preview Worker `bookmarks-preview` (`--env preview`:
+  own D1, rate limiters and secrets; never production data).
 - **Branches:** work on `feat/*`/`fix/*`/`chore/*` → `development` → `main`.
 - **Operations:** [`RUNBOOK.md`](RUNBOOK.md) (cutover, rollback, recovery).
 

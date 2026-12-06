@@ -483,5 +483,5 @@ pnpm web:build && pnpm typecheck && pnpm lint
 cargo test -p bookmarks-worker
 cargo clippy -p bookmarks-worker --all-targets -- -D warnings
 cargo clippy -p bookmarks-worker --target wasm32-unknown-unknown -- -D warnings
-pnpm exec wrangler deploy --dry-run --outdir /tmp/bookmarks-worker   # web build + worker-build --release
+pnpm exec wrangler deploy --dry-run --env= --outdir /tmp/bookmarks-worker   # web build + worker-build --release
 ```

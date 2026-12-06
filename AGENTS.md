@@ -58,7 +58,9 @@ If those files disagree, prefer `PRD.md` for product intent, `PLANNING.md` for i
 - Agents and scripts use personal access tokens (hashed in D1, scopes `read`/`write`) or OAuth 2.1 tokens for MCP. `/mcp` ignores the session cookie, and a token can never make or revoke tokens or sign in to the admin pages.
 - Never expose a token or secret to the browser: no token in HTML, JavaScript, `localStorage` or URLs, except the one-time display of a new personal token to the signed-in owner.
 - Secrets go in `wrangler secret put` (or `.dev.vars` locally), never in `wrangler.jsonc`.
-- D1 migrations are additive: production applies them before the new code, and preview versions share the production database.
+- D1 migrations only add (tables, columns, indexes): they run before the new code, and the code from before them must keep working, so a Worker rollback stays safe.
+- Previews never touch production data: `development` deploys the separate Worker `bookmarks-preview` (`--env preview`) with its own D1, rate limiters and secrets.
+- Never commit merge-conflict markers; `pnpm check:conflicts` (also in CI) catches them.
 - Keep AI categorization provider-agnostic. Without a key the category is `other`.
 - Optional enrichment failures must not block a save.
 

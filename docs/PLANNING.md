@@ -122,5 +122,5 @@ MCP Registry entry and usage metrics; the `bookmarks` CLI on the same registry.
 | CPU limit on the free plan | Medium | Medium | Head-only parse, 512 KiB cap; watch CPU time in Observability after the cutover |
 | Magic-link email fails | Low | High | Google sign-in; `ADMIN_PASSWORD` fallback; RUNBOOK recovery |
 | MCP auth spec changes | Medium | Medium | Follow the current revision; keep the older handshake; test with real clients |
-| Preview versions share the production D1 | Medium | Medium | Additive migrations only; previews are for checks, not test data |
+| A migration breaks a rollback | Low | High | Migrations only add; previews run on their own Worker and D1 first |
 | Docs drift from code | Medium | Medium | README, RUNBOOK, ARCHITECTURE and the crate READMEs change with the code |

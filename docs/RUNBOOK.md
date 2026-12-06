@@ -2,7 +2,7 @@
 type: Runbook
 title: RUNBOOK — Bookmarks
 description: Operational notes for Bookmarks on Cloudflare (one Rust Worker + D1) — local setup, checks, CI and deploy, the one-time cutover from Dokploy, rollback, Postgres → D1 for self-hosters, owner login recovery and revoking agent access.
-timestamp: 2026-12-06T14:40:00+09:00
+timestamp: 2026-12-06T15:10:00+09:00
 ---
 
 # RUNBOOK — Bookmarks
@@ -50,7 +50,9 @@ cargo clippy --locked -p bookmarks-core -p bookmarks-tools -p bookmarks-worker \
   --target wasm32-unknown-unknown -- -D warnings
 cargo test --locked --workspace
 pnpm lint && pnpm typecheck && pnpm web:build     # the build must print no warning
-pnpm exec wrangler deploy --dry-run --outdir /tmp/bookmarks-worker
+pnpm exec wrangler deploy --dry-run --env= --outdir /tmp/bookmarks-worker          # production
+pnpm exec wrangler deploy --dry-run --env=preview --outdir /tmp/bookmarks-preview  # preview
+pnpm check:conflicts                             # no merge-conflict markers
 actionlint                                       # after editing .github/
 scripts/pg-to-d1/dry-run.sh                      # Postgres → D1 move, locally
 ```
@@ -64,24 +66,29 @@ pnpm exec wrangler d1 export bookmarks --remote --output bookmarks-$(date +%Y%m%
 pnpm exec wrangler d1 time-travel info bookmarks                                         # restore points
 ```
 
-New migrations go in `migrations/` (`NNNN_name.sql`) and must be additive: the
-code on `main` must still work after the migration, because `deploy.yml` applies
-it before the new code, and preview versions share the production database.
+New migrations go in `migrations/` (`NNNN_name.sql`) and must only add (tables,
+columns, indexes): `deploy.yml` applies them before the new code, and the code from
+before a migration must keep working, so a Worker rollback stays safe.
+
+The preview has its own database: use `bookmarks-preview` with `--env preview` in the
+commands above (for example `pnpm exec wrangler d1 migrations list bookmarks-preview --remote --env preview`).
 
 ## CI and deploy (GitHub Actions)
 
 | Event | Workflow | What runs |
 |---|---|---|
-| Pull request, push to a feature branch | `ci.yml` | fmt, clippy (native + wasm32), test, lint, typecheck, web build (no warnings), `wrangler deploy --dry-run` |
-| Push to `development` | `deploy.yml` | the CI checks, then `wrangler versions upload --preview-alias development` |
-| Push to `main` | `deploy.yml` | the CI checks, then `wrangler d1 migrations apply --remote` and `wrangler deploy` |
+| Pull request, push to a feature branch | `ci.yml` | no conflict markers (`pnpm check:conflicts`), fmt, clippy (native + wasm32), test, lint, typecheck, web build (no warnings), `wrangler deploy --dry-run` for production and preview |
+| Push to `development` | `deploy.yml` | the CI checks, then `d1 migrations apply bookmarks-preview --remote --env preview` and `wrangler deploy --env preview` |
+| Push to `main` | `deploy.yml` | the CI checks, then `d1 migrations apply bookmarks --remote` and `wrangler deploy` |
 
-- The preview is a Version URL, `https://development-bookmarks.<subdomain>.workers.dev`.
-  It does not change production, but it uses the production bindings: it reads and
-  writes the production D1.
+- The preview is a separate Worker, `bookmarks-preview`
+  (`https://bookmarks-preview.<subdomain>.workers.dev`), with its own D1
+  `bookmarks-preview`, its own rate limiters (namespace ids 1004, 1005) and its own
+  secrets (`pnpm exec wrangler secret put <NAME> --env preview`). It never reads or
+  writes production data; test writes, tokens and OAuth there.
 - Repository secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. The deploy job
   stops with an error while they are missing or while `wrangler.jsonc` has the
-  placeholder D1 id. The jobs use the GitHub environments `production` and `preview`
+  placeholder D1 id of its environment. The jobs use the GitHub environments `production` and `preview`
   (created on the first run; add protection rules there if you want them).
 - Every action is pinned to a commit SHA. Tool versions are pinned in
   `.github/actions/setup/action.yml` (Rust 1.99.1, worker-build 0.9.0,
@@ -89,7 +96,8 @@ it before the new code, and preview versions share the production database.
 - Release: `git push origin development`, then
   `git switch main && git merge --ff-only development && git push origin main`.
 - Manual deploy from a logged-in machine (`pnpm exec wrangler login`):
-  `pnpm exec wrangler d1 migrations apply bookmarks --remote && pnpm exec wrangler deploy`.
+  `pnpm exec wrangler d1 migrations apply bookmarks --remote && pnpm exec wrangler deploy --env=`
+  (`--env=` is the production top level; `--env preview` the preview).
 
 ## Cutover: news.infiniwa.com (Dokploy) → bookmarks.mobayilo.com (owner, one time)
 
@@ -98,24 +106,30 @@ host.infiniwa.com, domain news.infiniwa.com. Do the steps in order; each one is 
 to stop after. Until step 5, readers still use Dokploy. Before you start, run the
 local rehearsal: `scripts/pg-to-d1/dry-run.sh` must end with `OK`.
 
-**1. Token, secrets, database.**
+**1. Token, secrets, both databases.**
 ```bash
 pnpm exec wrangler login
-pnpm exec wrangler d1 create bookmarks         # copy database_id into wrangler.jsonc, commit on development
+pnpm exec wrangler d1 create bookmarks           # its database_id → top-level d1_databases in wrangler.jsonc
+pnpm exec wrangler d1 create bookmarks-preview   # its database_id → env.preview.d1_databases
+# commit both ids on development
 pnpm exec wrangler d1 migrations apply bookmarks --remote
-gh secret set CLOUDFLARE_API_TOKEN             # dashboard → API Tokens → "Edit Cloudflare Workers"
-                                               # + Account › D1 › Edit + Zone › Workers Routes › Edit (mobayilo.com)
+pnpm exec wrangler d1 migrations apply bookmarks-preview --remote --env preview
+gh secret set CLOUDFLARE_API_TOKEN               # dashboard → API Tokens → "Edit Cloudflare Workers"
+                                                 # + Account › D1 › Edit + Zone › Workers Routes › Edit (mobayilo.com)
 gh secret set CLOUDFLARE_ACCOUNT_ID
 for s in OWNER_EMAIL ZEPTOMAIL_SEND_MAIL_TOKEN ANTHROPIC_API_KEY SUPADATA_API_KEY; do
-  pnpm exec wrangler secret put "$s"           # answer yes if it offers to create the Worker
-done                                           # optional: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, OPENAI_API_KEY
+  pnpm exec wrangler secret put "$s"             # production; answer yes if it offers to create the Worker
+  pnpm exec wrangler secret put "$s" --env preview   # the preview Worker bookmarks-preview
+done                                             # optional: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, OPENAI_API_KEY
 ```
-Confirm that no other Worker in the account uses rate-limit `namespace_id` 1002 or
-1003 (world-time uses 1001); else pick free numbers in `wrangler.jsonc`.
-Check: `pnpm exec wrangler d1 execute bookmarks --remote --command "SELECT count(*) FROM categories"` → 12;
-`pnpm exec wrangler secret list` shows the names.
+Confirm that no other Worker in the account uses rate-limit `namespace_id` 1002–1005
+(world-time uses 1001); else pick free numbers in `wrangler.jsonc`. For Google on the
+preview, add `https://bookmarks-preview.<subdomain>.workers.dev/login/google/callback`.
+Check: `pnpm exec wrangler d1 execute bookmarks --remote --command "SELECT count(*) FROM categories"` → 12
+(the same for `bookmarks-preview --env preview`); `pnpm exec wrangler secret list` and
+`pnpm exec wrangler secret list --env preview` show the names.
 
-**2. Export production and rehearse into a preview D1.** On host.infiniwa.com
+**2. Export production and rehearse into a throwaway D1.** On host.infiniwa.com
 (`<pg>` = the Postgres container, `docker ps --format '{{.Names}}' | grep postgres`;
 `<user>`/`<db>` = `POSTGRES_USER`/`POSTGRES_DB` of the Dokploy compose, probably `curator_board`):
 ```bash
@@ -126,12 +140,16 @@ Copy both files to your machine, then:
 ```bash
 scripts/pg-to-d1/dry-run.sh prod.sql           # local: must end with OK
 cargo run -p bookmarks-pg-to-d1 -- prod.sql --out import.sql --report import-report.md
-pnpm exec wrangler d1 create bookmarks-preview
-for f in migrations/*.sql; do pnpm exec wrangler d1 execute bookmarks-preview --remote --file "$f"; done
-pnpm exec wrangler d1 execute bookmarks-preview --remote --file import.sql
+pnpm exec wrangler d1 create bookmarks-rehearsal       # not in wrangler.jsonc; deleted below
+for f in migrations/*.sql; do pnpm exec wrangler d1 execute bookmarks-rehearsal --remote --file "$f"; done
+pnpm exec wrangler d1 execute bookmarks-rehearsal --remote --file import.sql
 scripts/pg-to-d1/checksum.sh pg-json prod-rows.json
-D1_DATABASE=bookmarks-preview scripts/pg-to-d1/checksum.sh d1 --remote
+D1_DATABASE=bookmarks-rehearsal scripts/pg-to-d1/checksum.sh d1 --remote
+pnpm exec wrangler d1 export bookmarks-rehearsal --remote --output rehearsal.sql   # rollback rehearsal (below)
+pnpm exec wrangler d1 delete bookmarks-rehearsal
 ```
+The rehearsal uses its own database, so production data never reaches the preview
+Worker (whose database `bookmarks-preview` holds only test data).
 Check: the two outputs are identical (row counts and sha256 of
 (id, url, slug, created_at) and of the categories). Read `import-report.md`: every
 row is imported; the listed rows only break today's stricter rules.
@@ -142,7 +160,9 @@ Check: both Actions runs are green; with `W=https://bookmarks.<subdomain>.worker
 `curl -s $W/api/categories | jq ".data | length"` → 12; `$W/` and `$W/login` load; the magic
 link arrives from `noreply@mobayilo.com`; `curl -s $W/mcp -H 'content-type: application/json'
 -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | jq '.result.tools | length'` → 10.
-Save no bookmark yet: the import in step 4 needs a database without bookmarks.
+Test writes (save, edit, tokens, MCP OAuth) on the preview Worker, not here: the
+import in step 4 runs once, on a production database without bookmarks (it refuses
+one that has them). Signing in here is fine.
 
 **4. Freeze writes, final export, import.** In Dokploy stop the `agent` service (the
 Telegram bot, the only writer) and make no admin edits. The board keeps serving reads.
@@ -180,8 +200,8 @@ Check: `curl -sI 'https://news.infiniwa.com/?category=japan'` → `301` and
 its volume. Keep `prod-final.sql` and `before-import.sql` safe. Daily: Workers
 Observability (errors, CPU time per request against the 10 ms free-plan limit).
 After 14 quiet days the owner removes the Dokploy service and its volume and revokes
-the Telegram bot token (BotFather). Then remove `bookmarks-preview`
-(`pnpm exec wrangler d1 delete bookmarks-preview`).
+the Telegram bot token (BotFather). The preview Worker and its database stay; they
+serve every `development` push from now on.
 
 ## Rollback
 
@@ -203,10 +223,13 @@ the Telegram bot token (BotFather). Then remove `bookmarks-preview`
      (or Worker → Settings → Domains & Routes → remove; then commit the config
      change, so CI does not add it again).
   6. Save the URLs from step 2 again through the Telegram bot.
-- **Rehearse it** before step 5, on `bookmarks-preview`: export it
-  (`wrangler d1 export bookmarks-preview --remote --output preview.sql`), restore the
-  file into a local D1 and compare checksums (`dry-run.sh` does this locally in its
-  step 5), and toggle a Redirect Rule on a test hostname (on, `curl -sI` → 301; off → origin).
+- **Rehearse it** before step 5: restore the D1 export from step 2 into an empty local
+  D1 and compare it with production Postgres (`dry-run.sh` does the same with local data):
+  ```bash
+  pnpm exec wrangler d1 execute bookmarks --local --persist-to /tmp/rehearsal --file rehearsal.sql
+  scripts/pg-to-d1/checksum.sh d1 --local --persist-to /tmp/rehearsal   # = checksum.sh pg-json prod-rows.json
+  ```
+  Then toggle a Redirect Rule on a test hostname (on: `curl -sI` → 301; off: the origin answers).
 
 ## Postgres → D1 for self-hosters
 

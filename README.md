@@ -78,9 +78,12 @@ pnpm exec wrangler secret put ZEPTOMAIL_SEND_MAIL_TOKEN
 # optional: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ADMIN_PASSWORD,
 #           ANTHROPIC_API_KEY or OPENAI_API_KEY, SUPADATA_API_KEY
 
-# 3. Deploy (builds the web assets and the Worker)
-pnpm exec wrangler deploy
+# 3. Deploy (builds the web assets and the Worker; --env= is the top level)
+pnpm exec wrangler deploy --env=
 ```
+
+`wrangler.jsonc` also defines `env.preview` (the maintainer's preview Worker with its
+own database); you can ignore it or delete it.
 
 Then add your domain: `"routes": [{ "pattern": "bookmarks.example.com", "custom_domain": true }]`
 in `wrangler.jsonc` and deploy again (or set `"workers_dev": true` to use
@@ -122,11 +125,12 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 pnpm lint && pnpm typecheck && pnpm web:build
-pnpm exec wrangler deploy --dry-run --outdir /tmp/bookmarks-worker
+pnpm exec wrangler deploy --dry-run --env= --outdir /tmp/bookmarks-worker
+pnpm check:conflicts
 ```
 
-Pushes to `development` upload a preview version; pushes to `main` apply the D1
-migrations and deploy (GitHub Actions, [docs/RUNBOOK.md](docs/RUNBOOK.md)).
+Pushes to `development` deploy the preview Worker `bookmarks-preview` (its own D1,
+`--env preview`); pushes to `main` apply the D1 migrations and deploy production (GitHub Actions, [docs/RUNBOOK.md](docs/RUNBOOK.md)).
 
 ## Repository
 

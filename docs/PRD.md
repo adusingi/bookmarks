@@ -77,7 +77,8 @@ account; the maintainer's install is bookmarks.mobayilo.com.
 
 ### 4.7 Deployment
 - Self-host on Cloudflare: create D1, apply migrations, set secrets, `wrangler deploy`.
-- CI checks every change; `main` deploys production, `development` a preview version.
+- CI checks every change; `main` deploys production, `development` a separate preview
+  Worker with its own database.
 
 ---
 

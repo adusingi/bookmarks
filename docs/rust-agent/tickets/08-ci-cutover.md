@@ -6,7 +6,7 @@ ticket_type: chore
 status: in-progress
 blocked_by: [03, 04, 07]
 branch: chore/ci-cutover
-timestamp: 2026-12-06T14:40:00+09:00
+timestamp: 2026-12-06T15:10:00+09:00
 ---
 
 # 08 — CI, data move and cutover to bookmarks.mobayilo.com
@@ -57,7 +57,11 @@ Part of [the map](/docs/rust-agent/map.md) (D3, D6).
   `dry-run.sh` (throwaway Postgres → `pg_dump --data-only` → importer → local D1 →
   checksums → D1 export restored). Fixtures: 14 categories / 10 bookmarks, screenshot
   seed: 13 / 20; both equal on every side; a 1 µs change in one `created_at` is caught.
-- Decisions: development previews use the production bindings, so migrations must be
-  additive (written in `deploy.yml`, RUNBOOK, AGENTS.md); deploy jobs fail early on the
-  placeholder D1 id; the news.infiniwa.com 301 is a Cloudflare Redirect Rule (no code),
+- Decisions (after the CTO review): previews are the separate Worker `bookmarks-preview`
+  (`env.preview` in `wrangler.jsonc`: own D1 `bookmarks-preview`, rate-limit ids 1004/1005,
+  own secrets) and never touch production data; the step-2 rehearsal uses a throwaway
+  `bookmarks-rehearsal` D1 so production data never reaches the preview either;
+  migrations only add (rollback safety); CI fails on merge-conflict markers
+  (`scripts/check-conflicts.sh`, `pnpm check:conflicts`); deploy jobs fail early on the
+  placeholder D1 id of their environment; the news.infiniwa.com 301 is a Cloudflare Redirect Rule (no code),
   which needs the `infiniwa.com` zone on Cloudflare.
