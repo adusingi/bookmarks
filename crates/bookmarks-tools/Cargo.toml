@@ -1,0 +1,22 @@
+[package]
+name = "bookmarks-tools"
+version = "0.1.0"
+description = "The Bookmarks tool registry: every agent-facing tool once (name, description, schemas, scope, REST binding), shared by the Worker and the CLI."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait = "0.1"
+bookmarks-core = { path = "../bookmarks-core" }
+schemars = { version = "1.2.3", default-features = false, features = ["derive", "std"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["raw_value"] }
+percent-encoding = "2"
+
+[dev-dependencies]
+pollster = "0.4"
+
+[lints]
+workspace = true

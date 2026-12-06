@@ -1,0 +1,82 @@
+{
+  "generator": "scripts/gen-legacy-fixtures.ts",
+  "generatedAt": "2026-12-06T01:02:03.456Z",
+  "files": [
+    {
+      "path": "index.md",
+      "content": "# Bookmarks — Knowledge Bundle\n\nOKF v0.1 bundle of curated links from the Bookmarks database. One markdown file per link, grouped into a folder per category.\n\n_Generated 2026-12-06T01:02:03.456Z — 10 links across 7 categories._\n\n## Categories\n\n- [Cooking & Food](/cooking/index.md) — 1 link\n- [Other](/other/index.md) — 3 links\n- [Tools & Products](/tools/index.md) — 1 link\n- [Technology](/technology/index.md) — 2 links\n- [Philosophy & Culture](/philosophy/index.md) — 1 link\n- [Japan](/japan/index.md) — 1 link\n- [Africa](/africa/index.md) — 1 link\n"
+    },
+    {
+      "path": "cooking/ramen-at-home-34a764c.md",
+      "content": "---\ntype: Link\ntitle: \"Ramen at home (ラーメン)\"\ndescription: \"Broth, tare, noodles: 100% homemade_style\"\nresource: \"https://cooking.example.com/ramen\"\ncategory: \"cooking\"\ntags: [\"cooking\"]\nslug: \"ramen-at-home-34a764c\"\ntimestamp: 2026-03-07T07:07:07.070Z\n---\n\n# Ramen at home (ラーメン)\n\n<https://cooking.example.com/ramen>\n\nBroth, tare, noodles: 100% homemade_style\n\n**Category:** [Cooking & Food](/cooking/index.md)\n"
+    },
+    {
+      "path": "cooking/index.md",
+      "content": "# Cooking & Food\n\n1 link in this category.\n\n- [Ramen at home (ラーメン)](/cooking/ramen-at-home-34a764c.md) — <https://cooking.example.com/ramen>\n\n[← All categories](/index.md)\n"
+    },
+    {
+      "path": "other/uber-gro-e-stra-e-2e0ba82.md",
+      "content": "---\ntype: Link\ntitle: \"ÜBER Große Straße\"\ndescription: \"Groß und klein\"\nresource: \"https://de.example.org/strasse\"\ncategory: \"other\"\ntags: [\"other\"]\nslug: \"uber-gro-e-stra-e-2e0ba82\"\ntimestamp: 2026-03-05T23:59:59.999Z\n---\n\n# ÜBER Große Straße\n\n<https://de.example.org/strasse>\n\nGroß und klein\n\n**Category:** [Other](/other/index.md)\n"
+    },
+    {
+      "path": "other/a-video-0424974.md",
+      "content": "---\ntype: Link\ntitle: \"A renamed video\"\ndescription: \"YouTube video by Someone\"\nresource: \"https://www.youtube.com/watch?v=dQw4w9WgXcQ\"\ncategory: \"other\"\ntags: [\"other\"]\nslug: \"a-video-0424974\"\ntimestamp: 2026-03-05T19:32:03.400Z\n---\n\n# A renamed video\n\n<https://www.youtube.com/watch?v=dQw4w9WgXcQ>\n\nYouTube video by Someone\n\n**Category:** [Other](/other/index.md)\n"
+    },
+    {
+      "path": "other/email-me-2b922b8.md",
+      "content": "---\ntype: Link\ntitle: \"Email me\"\ndescription: \"A row the newer core rules reject (non-http URL)\"\nresource: \"mailto:someone@example.com\"\ncategory: \"other\"\ntags: [\"other\"]\nslug: \"email-me-2b922b8\"\ntimestamp: 2026-01-15T12:00:00.000Z\n---\n\n# Email me\n\n<mailto:someone@example.com>\n\nA row the newer core rules reject (non-http URL)\n\n**Category:** [Other](/other/index.md)\n"
+    },
+    {
+      "path": "other/index.md",
+      "content": "# Other\n\n3 links in this category.\n\n- [ÜBER Große Straße](/other/uber-gro-e-stra-e-2e0ba82.md) — <https://de.example.org/strasse>\n- [A renamed video](/other/a-video-0424974.md) — <https://www.youtube.com/watch?v=dQw4w9WgXcQ>\n- [Email me](/other/email-me-2b922b8.md) — <mailto:someone@example.com>\n\n[← All categories](/index.md)\n"
+    },
+    {
+      "path": "tools/launch-notes-2011252.md",
+      "content": "---\ntype: Link\ntitle: \"🚀 Launch notes\"\ndescription: \"Ünïcödé ＦＵＬＬＷＩＤＴＨ text\"\nresource: \"https://launch.example.com/notes?utm=1#top\"\ncategory: \"tools\"\ntags: [\"tools\"]\nslug: \"launch-notes-2011252\"\ntimestamp: 2026-03-04T06:07:08.090Z\n---\n\n# 🚀 Launch notes\n\n<https://launch.example.com/notes?utm=1#top>\n\nÜnïcödé ＦＵＬＬＷＩＤＴＨ text\n\n**Category:** [Tools & Products](/tools/index.md)\n"
+    },
+    {
+      "path": "tools/index.md",
+      "content": "# Tools & Products\n\n1 link in this category.\n\n- [🚀 Launch notes](/tools/launch-notes-2011252.md) — <https://launch.example.com/notes?utm=1#top>\n\n[← All categories](/index.md)\n"
+    },
+    {
+      "path": "technology/cloudflare-d1-docs-c76520f.md",
+      "content": "---\ntype: Link\ntitle: \"Cloudflare D1 docs\"\nresource: \"https://developers.cloudflare.com/d1/\"\ncategory: \"technology\"\ntags: [\"technology\"]\nslug: \"cloudflare-d1-docs-c76520f\"\ntimestamp: 2026-03-03T00:00:00.000Z\n---\n\n# Cloudflare D1 docs\n\n<https://developers.cloudflare.com/d1/>\n\n**Category:** [Technology](/technology/index.md)\n"
+    },
+    {
+      "path": "technology/rust-the-book-f4441b1.md",
+      "content": "---\ntype: Link\ntitle: \"Rust — The Book\"\ndescription: \"Tabs here, a new line, a backslash C:\\\\path and a 'quote' \\\"double\\\"\"\nresource: \"https://doc.rust-lang.org/book/\"\ncategory: \"technology\"\ntags: [\"technology\", \"rust lang\", \"with \\\"quote\\\"\", \"comma, here\", \"{braces}\"]\nslug: \"rust-the-book-f4441b1\"\ntimestamp: 2026-02-28T14:59:59.500Z\n---\n\n# Rust — The Book\n\n<https://doc.rust-lang.org/book/>\n\nTabs\there, a new\nline, a backslash C:\\path and a 'quote' \"double\"\n\n**Category:** [Technology](/technology/index.md)\n"
+    },
+    {
+      "path": "technology/index.md",
+      "content": "# Technology\n\n2 links in this category.\n\n- [Cloudflare D1 docs](/technology/cloudflare-d1-docs-c76520f.md) — <https://developers.cloudflare.com/d1/>\n- [Rust — The Book](/technology/rust-the-book-f4441b1.md) — <https://doc.rust-lang.org/book/>\n\n[← All categories](/index.md)\n"
+    },
+    {
+      "path": "philosophy/cafe-creme-l-ete-a-paris-7929524.md",
+      "content": "---\ntype: Link\ntitle: \"Café Crème: L'Été à Paris\"\ndescription: \"Une journée à Montréal — ÉTÉ\"\nresource: \"https://example.fr/cafe\"\ncategory: \"philosophy\"\ntags: [\"philosophy\"]\nslug: \"cafe-creme-l-ete-a-paris-7929524\"\ntimestamp: 2026-03-02T08:00:00.999Z\n---\n\n# Café Crème: L'Été à Paris\n\n<https://example.fr/cafe>\n\nUne journée à Montréal — ÉTÉ\n\n**Category:** [Philosophy & Culture](/philosophy/index.md)\n"
+    },
+    {
+      "path": "philosophy/index.md",
+      "content": "# Philosophy & Culture\n\n1 link in this category.\n\n- [Café Crème: L'Été à Paris](/philosophy/cafe-creme-l-ete-a-paris-7929524.md) — <https://example.fr/cafe>\n\n[← All categories](/index.md)\n"
+    },
+    {
+      "path": "japan/link-6c162bc.md",
+      "content": "---\ntype: Link\ntitle: \"東京の天気予報 — 週間\"\ndescription: \"今日は晴れ。明日は雨。東京都の天気\"\nresource: \"https://tenki.jp/forecast/3/16/\"\ncategory: \"japan\"\ntags: [\"japan\"]\nslug: \"link-6c162bc\"\ntimestamp: 2026-03-01T10:20:30.123Z\n---\n\n# 東京の天気予報 — 週間\n\n<https://tenki.jp/forecast/3/16/>\n\n今日は晴れ。明日は雨。東京都の天気\n\n**Category:** [Japan](/japan/index.md)\n"
+    },
+    {
+      "path": "japan/index.md",
+      "content": "# Japan\n\n1 link in this category.\n\n- [東京の天気予報 — 週間](/japan/link-6c162bc.md) — <https://tenki.jp/forecast/3/16/>\n\n[← All categories](/index.md)\n"
+    },
+    {
+      "path": "africa/africa-tech-roundup-a496914.md",
+      "content": "---\ntype: Link\ntitle: \"Africa tech roundup\"\nresource: \"https://news.example.com/africa\"\ncategory: \"africa\"\ntags: [\"africa\"]\nslug: \"africa-tech-roundup-a496914\"\ntimestamp: 2025-12-31T23:59:59.999Z\n---\n\n# Africa tech roundup\n\n<https://news.example.com/africa>\n\n**Category:** [Africa](/africa/index.md)\n"
+    },
+    {
+      "path": "africa/index.md",
+      "content": "# Africa\n\n1 link in this category.\n\n- [Africa tech roundup](/africa/africa-tech-roundup-a496914.md) — <https://news.example.com/africa>\n\n[← All categories](/index.md)\n"
+    },
+    {
+      "path": "log.md",
+      "content": "# Change Log\n- 2026-12-06T01:02:03.456Z — Exported 10 links across 7 categories from the Bookmarks database.\n"
+    }
+  ]
+}

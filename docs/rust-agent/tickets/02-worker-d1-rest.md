@@ -3,10 +3,10 @@ type: Ticket
 title: "02 — Rust Worker + D1 + tool registry + REST"
 description: A workers-rs Worker on D1 with the tool registry, /api/v1 + OpenAPI, the legacy GET API with identical JSON, server-side enrichment and the Postgres → D1 importer.
 ticket_type: feature
-status: todo
+status: done
 blocked_by: [01]
 branch: feat/bookmarks-worker
-timestamp: 2026-12-06T10:41:44+09:00
+timestamp: 2026-12-06T11:30:00+09:00
 ---
 
 # 02 — Rust Worker + D1 + tool registry + REST
@@ -47,9 +47,26 @@ Part of [the map](/docs/rust-agent/map.md).
 
 ## Done when
 
-- [ ] `wrangler dev` + local D1: every `/api/v1` route has a test and a curl example in the crate README
-- [ ] Legacy GET JSON matches today's app for the same data (snapshot test against fixtures from the Next.js API)
-- [ ] Importer round-trip test green on a dump with non-ASCII titles and microsecond timestamps
-- [ ] Save with no AI key → category `other`; save with an unreachable URL still saves
-- [ ] CPU per save and per list measured on `wrangler dev`; Worker size measured
-- [ ] `cargo` checks green; no file over 300 lines without a reason
+- [x] `wrangler dev` + local D1: every `/api/v1` route has a test and a curl example in the crate README
+- [x] Legacy GET JSON matches today's app for the same data (snapshot test against fixtures from the Next.js API)
+- [x] Importer round-trip test green on a dump with non-ASCII titles and microsecond timestamps
+- [x] Save with no AI key → category `other`; save with an unreachable URL still saves
+- [x] CPU per save and per list measured on `wrangler dev`; Worker size measured — `wrangler dev` has no CPU counter, so the README gives request wall times (an upper bound for routes without outbound calls) plus the native parse time; real CPU time is to be read in Workers Observability after the first deploy (ticket 08)
+- [x] `cargo` checks green; no file over 300 lines without a reason
+
+## Result
+
+Done on `feat/bookmarks-worker`. Decisions are in the crate READMEs:
+[`bookmarks-worker`](/crates/bookmarks-worker/README.md) (routes, curl, decisions,
+measurements), [`bookmarks-tools`](/crates/bookmarks-tools/README.md) (tool shapes, drift
+test), [`bookmarks-core`](/crates/bookmarks-core/README.md) (search decision, timestamps),
+[`pg-to-d1`](/scripts/pg-to-d1/README.md) (import and report).
+
+- Search: fold columns (NFKC + Unicode lower case) and `instr()`; not `LIKE`+`lower()`
+  (ASCII only in D1) and not FTS5 (no 1–2 kanji queries, no `d1 export`).
+- Model id: `claude-haiku-5-5`, thinking disabled; OpenAI `gpt-4.1-mini`.
+- Fixtures: `pnpm fixtures:legacy` (scratch Postgres 18, builtin C.UTF-8, Asia/Tokyo) writes
+  `fixtures/legacy-api.json` (31 cases), `fixtures/okf-bundle.json` and `fixtures/pg/`.
+- Follow-ups for later tickets: production `database_id` and the rate-limit
+  `namespace_id` (08); refuse unknown JSON fields in tool inputs (07, needs a change to the
+  flattened `UpdateBookmarkInput`); read real CPU time after the first deploy (08).

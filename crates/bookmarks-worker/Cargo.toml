@@ -1,0 +1,40 @@
+[package]
+name = "bookmarks-worker"
+version = "0.1.0"
+description = "The Cloudflare Worker of Bookmarks: D1 storage, the /api/v1 REST API from the tool registry, and the legacy API."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+# cdylib: the Worker (built by worker-build); rlib: native `cargo test`.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+async-trait = "0.1"
+bookmarks-core = { path = "../bookmarks-core" }
+bookmarks-tools = { path = "../bookmarks-tools" }
+crc32fast = { version = "1.5", default-features = false }
+futures-util = { version = "0.3", default-features = false }
+serde = { version = "1.0.229", features = ["derive"] }
+# float_roundtrip: upstream coordinates and temperatures must parse to the
+# exact f64 JavaScript saw, so the legacy JSON is byte-identical.
+serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
+subtle = { version = "2.6", default-features = false }
+unicode-normalization = { version = "0.1.26", default-features = false }
+url = "2.5.9"
+
+# The Workers runtime glue only exists on wasm32; everything else is plain
+# Rust, tested natively with `cargo test`.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+worker = { version = "0.9", features = ["d1"] }
+
+[dev-dependencies]
+bookmarks-pg-to-d1 = { path = "../../scripts/pg-to-d1" }
+pollster = "0.4"
+rusqlite = { version = "0.37", features = ["bundled"] }
+zip = { version = "2", default-features = false }
+
+[lints]
+workspace = true

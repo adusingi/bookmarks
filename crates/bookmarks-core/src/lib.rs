@@ -12,7 +12,9 @@ pub mod js;
 pub mod limits;
 mod metadata;
 mod render;
+mod search;
 mod slug;
+mod timestamp;
 mod types;
 mod url_rules;
 mod weather;
@@ -28,7 +30,9 @@ pub use render::{
     PopulatedCategory, RenderCategory, RenderLink, link_file_name, render_category_index,
     render_link_concept, render_root_index,
 };
+pub use search::search_fold;
 pub use slug::{concept_slug, slugify};
+pub use timestamp::{format_micros, normalize_timestamp, parse_micros, to_js_iso};
 pub use types::{
     Bookmark, BookmarkPatch, Category, CategoryInput, CategoryRef, NewBookmark,
     validate_category_slug,

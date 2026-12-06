@@ -1,0 +1,24 @@
+//! Top-level routing. Ticket 02 serves the APIs only; ticket 03 adds the
+//! HTML pages and static assets.
+
+use crate::host::Host;
+use crate::http::{Request, Response};
+use crate::{api, legacy};
+
+/// Answer `req`.
+pub async fn handle(host: &dyn Host, req: &Request) -> Response {
+    let path = req.url.path();
+    if path == api::PREFIX || path.starts_with("/api/v1/") {
+        return api::handle(host, req).await;
+    }
+    if legacy::is_legacy(path) {
+        // A rate-limiter failure lets the call through (the host logged it).
+        if !host.rate_limit(req.client_ip()).await.unwrap_or(true) {
+            return legacy::old_error(429, "Too many requests").header("retry-after", "60");
+        }
+        return legacy::handle(host, req).await;
+    }
+    Response::empty(404)
+        .header("content-type", "text/plain; charset=utf-8")
+        .with_body(b"Not found. The API is described at /api/v1/openapi.json\n".to_vec())
+}

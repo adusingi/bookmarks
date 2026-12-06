@@ -96,6 +96,7 @@
 Plan: [`docs/rust-agent/map.md`](rust-agent/map.md) (OKF bundle, tickets 00–10). Ticket status lives in each ticket's frontmatter.
 
 - [x] Plan bundle written and merged into `development`
+- [x] 02 worker + D1 (branch `feat/bookmarks-worker`). Follow-ups: production D1 `database_id` and rate-limit `namespace_id` (08); refuse unknown JSON fields in tool inputs (07); read real CPU time in Workers Observability after the first deploy (08)
 - [ ] 00 rename · 01 core · 02 worker + D1 · 03 UI · 04 capture · 05 human auth · 06 agent auth · 07 agent surface · 08 cutover · 09 distribution · 10 CLI
 
 ---

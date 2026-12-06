@@ -70,6 +70,9 @@ pub enum Error {
         /// The limit.
         max: usize,
     },
+    /// A time is not RFC 3339 or Postgres `timestamptz` text.
+    #[error("createdAt is not a valid timestamp")]
+    InvalidTimestamp,
     /// A tag is empty.
     #[error("tag {index} must not be empty")]
     TagEmpty {
@@ -95,6 +98,7 @@ impl Error {
             Self::CategoryNameEmpty => "category_name_empty",
             Self::CategoryNameTooLong { .. } => "category_name_too_long",
             Self::TagEmpty { .. } => "tag_empty",
+            Self::InvalidTimestamp => "invalid_timestamp",
         }
     }
 
@@ -113,6 +117,7 @@ impl Error {
             Self::DescriptionTooLong { .. } => "description".to_owned(),
             Self::CategoryNameEmpty | Self::CategoryNameTooLong { .. } => "name".to_owned(),
             Self::TagEmpty { index } => format!("tags.{index}"),
+            Self::InvalidTimestamp => "createdAt".to_owned(),
         }
     }
 }

@@ -60,6 +60,15 @@ pub struct BookmarkPatch { title: Option, description: Option<Option>, category_
 pub struct CategoryInput { name, slug }                 // + validate()
 pub fn validate_category_slug(field: &'static str, slug: &str) -> Result<(), Error>;
 
+// Search fold (D1 search, ticket 02): NFKC, then Unicode lower case
+pub fn search_fold(text: &str) -> String;
+
+// created_at text (D1 stores one canonical form, ticket 02)
+pub fn parse_micros(text: &str) -> Result<i64, Error>;   // RFC 3339 or Postgres text → µs since epoch
+pub fn format_micros(micros: i64) -> String;             // "YYYY-MM-DDTHH:MM:SS.ffffffZ"
+pub fn normalize_timestamp(text: &str) -> Result<String, Error>; // parse + format
+pub fn to_js_iso(text: &str) -> String;                  // JS Date#toISOString(): ms, cut not rounded
+
 // JS string semantics, public for the Worker: bookmarks_core::js::{utf16_len, js_trim, json_quote, ...}
 // Limits: bookmarks_core::limits::*
 ```
@@ -98,6 +107,7 @@ camelCase JSON path of the input (the same path zod gave).
 | `category_name_empty` | `name` | Empty |
 | `category_name_too_long` | `name` | Over `MAX_CATEGORY_NAME_LEN` |
 | `tag_empty` | `tags.N` | Tag N is empty |
+| `invalid_timestamp` | `createdAt` | Not RFC 3339 / Postgres timestamp text, or sub-microsecond digits that are not zero |
 
 Validation returns the first error, in zod's field order (title, description,
 resource, categorySlug, tags).
@@ -142,3 +152,23 @@ byte for byte, except the rows named below. These are the intended differences:
 Kept on purpose (parity, not bugs worth a slug or data change): a title of
 only spaces is valid (zod `min(1)` did not trim), and `oneLine` cuts at 159
 UTF-16 units plus `…`.
+
+## Search (decision for D1, ticket 02)
+
+D1 is SQLite without ICU: `lower()` and `LIKE` fold ASCII only, so
+`café` would not find `CAFÉ`. FTS5 was the other option, but its `unicode61`
+tokenizer cannot find a word inside Japanese text (no spaces), the
+`trigram` tokenizer needs at least 3 characters (a 1- or 2-kanji query like
+`東京` finds nothing), and `wrangler d1 export` cannot export virtual tables.
+
+So the Worker stores `title_fold` and `description_fold` (`search_fold`:
+NFKC, then Unicode lower case) next to each row, folds the query the same
+way, and matches with `instr(fold, ?) > 0`. Tested with Japanese (1 and 2
+kanji, katakana), accents in both cases, `ü`, full-width letters, and `%`/`_`
+(`crates/bookmarks-worker/tests/api.rs`, and the legacy snapshot cases).
+A bookmark list is small (one owner), so a scan is fine; revisit with FTS if
+it reaches tens of thousands of rows.
+
+Differences from Postgres `ILIKE`: `%` and `_` in the query are plain
+characters (ILIKE treated them as wildcards); NFKC makes full-width letters
+match ASCII. `ß` vs `ss` does not match in either.
