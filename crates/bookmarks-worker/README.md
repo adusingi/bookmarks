@@ -20,21 +20,36 @@ The Cloudflare Worker of Bookmarks (ticket 02 of
   authorization server for MCP clients, `/admin/tokens`. See
   [Agent auth](#agent-auth-ticket-06).
 
+<<<<<<< HEAD
+- HTML pages (ticket 03): the board `/` and the admin `/admin`, askama
+  templates with the old Next.js markup, plus the browser assets from
+  [`web/`](../../web) on Workers Static Assets. See
+  [Pages and assets](#pages-and-assets-ticket-03).
+
+The MCP server comes with ticket 07; the domain and the data move with
+ticket 08.
+=======
 - Agent surface (ticket 07): `/mcp` (MCP, Streamable HTTP), `/utcp`
   (UTCP manual), `/.well-known/agent-card.json` (A2A) and `/llms.txt`,
   all generated from the registry. See [Agent surface](#agent-surface-ticket-07).
 
 HTML pages come with ticket 03; the domain and the data move with ticket 08.
+>>>>>>> development
 
 ## Layout
 
 | Module | Job |
 |---|---|
+<<<<<<< HEAD
+| `router` | `/api/v1` → `api`, legacy paths → rate limit → `legacy`, `/login*` and `/logout` → `auth`, `/.well-known/oauth-*` and `/oauth/*` → `auth::oauth`, `/admin/tokens*` → `auth::admin`, `/` and `/admin` → `pages`, else 404 |
+=======
 | `router` | `/api/v1` → `api`, legacy paths → rate limit → `legacy`, `/login*` and `/logout` → `auth`, `/.well-known/oauth-*` and `/oauth/*` → `auth::oauth`, `/admin/tokens*` → `auth::admin`, `/mcp` → `mcp`, `/utcp` + agent card + `/llms.txt` → `agents`, else 404 |
 | `mcp/` | the MCP server: transport, Origin check, CORS, rate limit, auth (`mod.rs`), era and header rules (`era.rs`), methods (`methods.rs`), JSON-RPC errors (`rpc.rs`) |
 | `agents` | serves the UTCP manual, the A2A card and `llms.txt` (built by `bookmarks_tools::agents`) |
+>>>>>>> development
 | `api` | registry dispatch: CORS, rate limit, owner auth, body cap, envelope, 201/405/zip |
 | `auth/` | `OwnerAuth` (the only write gate), sessions, CSRF, the sign-in routes, ZeptoMail, Google; `pat` (personal tokens), `oauth/` (the OAuth server), `admin` (`/admin/tokens`) |
+| `pages/` | the HTML pages: `board` (`/`), `admin` (`/admin`, behind `auth::page_owner`), `format` (dates, short URLs), `theme` (the pre-paint script) |
 | `backend/` | the `Backend` trait of the registry over `store/` and `enrich/` |
 | `store/` | the SQL (D1 dialect, `?1` parameters) |
 | `enrich/` | page/Supadata/YouTube metadata and the AI category pick |
@@ -47,13 +62,37 @@ Everything except `glue/` is plain Rust, tested natively: `tests/common`
 implements `Host` over SQLite (`rusqlite`) running the same migrations and
 SQL, with canned upstream answers.
 
+## Pages and assets (ticket 03)
+
+- `templates/base.html`: the head (fonts preload, `/assets/app.css`, the
+  inline theme script from `pages::theme`, `/assets/app.js`). Every page
+  extends it: `board.html` (+ `footer.html`), `admin.html`, and the auth
+  pages `login.html`, `tokens.html`, `consent.html`.
+- The board works without JavaScript: filters are submit buttons of a GET
+  form (`/?category=<slug>`, `/?more=1`). With JavaScript they filter in
+  place (`hidden`) like the old React page.
+- `/admin` needs the owner's session (`auth::page_owner`, else `303
+  /login?next=%2Fadmin`); it renders the session's CSRF token in
+  `<meta name="csrf-token">`; the admin script sends it as `X-CSRF-Token`
+  with the cookie to `/api/v1`. Sign-out is a form `POST /logout`.
+- Assets: `pnpm web:build` (Vite 8, `web/vite.config.ts`) writes
+  `web/dist/assets/app.{js,css}` (fixed names), `web/dist/fonts/*` and
+  `favicon.ico`. `wrangler.jsonc` `assets.directory` serves them before
+  the Worker runs; the wrangler `build` command runs the web build first.
+- Screenshots and the pixel diff against the old app:
+  [`docs/rust-agent/screenshots/DIFF.md`](../../docs/rust-agent/screenshots/DIFF.md)
+  (`pnpm screenshots <base-url> <out-dir> worker`, `pnpm screenshots:diff`;
+  lossless WebP, needs `cwebp`/`dwebp`).
+- `/admin/tokens` (ticket 06) uses the admin's look; below 900 px its token
+  and app tables become stacked cards (`data-label` on each cell).
+
 ## Run locally
 
 ```sh
 cd crates/bookmarks-worker
 printf 'OWNER_EMAIL=you@example.com\nADMIN_PASSWORD=<12+ characters>\n' > .dev.vars   # gitignored
 npx wrangler@latest d1 migrations apply bookmarks --local
-npx wrangler@latest dev            # builds with worker-build, serves :8787
+npx wrangler@latest dev            # pnpm web:build + worker-build, serves :8787
 ```
 
 Optional: load the fixture data (or a real export) with the importer:
@@ -370,7 +409,7 @@ The card (A2A 1.0, `a2a.proto` JSON names) has an empty
 `oauth` authorization code + PKCE with the AS metadata URL) and
 `securityRequirements` on each write skill.
 
-### Discovery `<link>` tags for the board HTML (ticket 03 adds them)
+### Discovery `<link>` tags (in `templates/base.html`, every page; tested in `tests/pages.rs`)
 
 ```html
 <link rel="alternate" type="text/plain" title="Guide for AI agents" href="/llms.txt">
@@ -447,6 +486,7 @@ after the first deploy (ticket 08).
 ## Checks
 
 ```sh
+pnpm web:build && pnpm typecheck && pnpm lint
 cargo test -p bookmarks-worker
 cargo clippy -p bookmarks-worker --all-targets -- -D warnings
 cargo clippy -p bookmarks-worker --target wasm32-unknown-unknown -- -D warnings
