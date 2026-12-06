@@ -116,3 +116,4 @@ Plan: [`docs/rust-agent/map.md`](rust-agent/map.md) (OKF bundle, tickets 00–10
 - [ ] WhatsApp ingestion evaluation
 - [ ] Multi-user admin accounts
 - [ ] Hosted version evaluation
+- [ ] Owner, 2026-12-06: create a Cloudflare API token ("Edit Cloudflare Workers" + Account › D1 › Edit + Zone › Workers Routes › Edit on mobayilo.com) and `gh secret set CLOUDFLARE_API_TOKEN`, so pushes to `main` deploy by themselves (ticket 08 follow-up)
