@@ -13,16 +13,21 @@ Follow [README.md](./README.md) for day-to-day development or [docs/RUNBOOK.md](
 
 ## Verification
 
-Use the smallest relevant checks for your change. Common commands:
+Use the smallest relevant checks for your change first. The full list (the
+same checks CI runs) is in [docs/RUNBOOK.md, "Checks"](./docs/RUNBOOK.md#checks-the-same-as-ci).
+The common ones:
 
 ```bash
-pnpm lint
-pnpm build
-pnpm typecheck
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
+pnpm lint && pnpm typecheck && pnpm web:build
+pnpm check:conflicts
 ```
 
-If your change affects ingestion or deployment, include the relevant manual verification notes in your pull request.
+If your change affects saving, sign-in, the agent surfaces (`/mcp`, `/utcp`,
+OAuth) or deployment, include the manual verification notes (for example a
+run against `pnpm exec wrangler dev` with a local D1) in your pull request.
 
 ## Pull requests
 

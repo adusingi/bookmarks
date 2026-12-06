@@ -6,7 +6,7 @@ ticket_type: feature
 status: done
 blocked_by: [05]
 branch: feat/agent-auth
-timestamp: 2026-12-06T18:00:00+09:00
+timestamp: 2026-12-06T18:10:00+09:00
 ---
 
 # 06 — Agent auth: personal tokens + MCP OAuth
@@ -31,7 +31,7 @@ Part of [the map](/docs/rust-agent/map.md) (D5).
 ## Done when
 
 - [x] Tests: wrong/expired/revoked token refused; read token cannot write; PKCE and redirect URI checks; refresh rotation (`tests/agent_pat.rs`, `agent_oauth.rs`, `agent_oauth_checks.rs`, `agent_cimd.rs`: also single-use codes, reuse revokes the family, audience mismatch, CIMD checks)
-- [ ] Claude (custom connector) and MCP Inspector complete the OAuth flow against `wrangler dev` or a preview URL — not yet: both connect to an MCP endpoint, and `/mcp` is ticket 07; Claude also needs a public URL (08). The whole flow (register → consent with a session → token → refresh → reuse) was driven with curl against `wrangler dev` with local D1.
+- [x] MCP Inspector completes the OAuth flow against `wrangler dev` (2026-12-06, see "Inspector result" below). Claude (custom connector) stays for the owner: it needs a public URL (08). Before `/mcp` existed, the whole flow (register → consent with a session → token → refresh → reuse) was driven with curl against `wrangler dev` with local D1.
 - [x] Tokens never appear in logs or analytics (no log line takes a token, code or secret; tests assert the log; tokens travel only in headers and bodies, never in URLs, except the authorization code in the client's redirect URL, as OAuth requires)
 - [x] `cargo` checks green
 
@@ -64,3 +64,39 @@ Part of [the map](/docs/rust-agent/map.md) (D5).
   long authorize URLs survive the login round trip.
 - **CORS** is open on the metadata, register, token and revoke endpoints
   (browser clients); never on `/oauth/authorize` or `/admin/tokens`.
+
+## Inspector result (2026-12-06)
+
+MCP Inspector **2.18.0** web UI (`npx @modelcontextprotocol/inspector`,
+client port 6290, proxy session token printed at start-up), driven by
+Playwright (Chromium, headless) against `wrangler dev` 4.171.0 on
+`http://127.0.0.1:8810` with a fresh local D1 (migrations applied),
+`OWNER_EMAIL` and `ADMIN_PASSWORD` set and no ZeptoMail token. Server
+added by hand: transport `streamable-http`, URL `http://127.0.0.1:8810/mcp`,
+protocol era Legacy (the Inspector default, `2025-11-25` handshake).
+
+| Step | Result |
+|---|---|
+| Connect, `initialize`, `tools/list` (10 tools) without a token | pass |
+| `search_bookmarks` (`q=example`) without a token | pass (public tool, empty list) |
+| `save_bookmark` without a token → 401 + `WWW-Authenticate` | pass: the Inspector starts OAuth itself (2.18.0 has no separate "auth" button; the 401 starts the flow) |
+| `GET /.well-known/oauth-protected-resource/mcp`, `GET /.well-known/oauth-authorization-server` | pass (200) |
+| `POST /oauth/register` (DCR, redirect `http://127.0.0.1:6290/oauth/callback`) | pass (201) |
+| `GET /oauth/authorize` (PKCE S256, `resource=<origin>/mcp`, `scope=read write`) → `/login` | pass (303) |
+| Sign in on `/login` with the password → back to the consent page | pass |
+| Consent page (client id, "registered itself", redirect host `127.0.0.1`, loopback warning) → Allow | pass (303 to the Inspector callback with `code`, `state`, `iss`) |
+| `POST /oauth/token` from the Inspector, then reconnect with the bearer token | pass ("Authorization complete") |
+| `save_bookmark` with the OAuth token | pass (`created: true`, category `other`, no AI key) |
+| `search_bookmarks` (`q=inspector`) finds it | pass (`total: 1`) |
+
+No interoperability bug in the server: no Worker change was needed. The
+Inspector's `GET /mcp` (notification stream) gets 405, which the
+Streamable HTTP transport allows, and the Inspector goes on. No token,
+code or secret appeared in the `wrangler dev` log. One Inspector finding,
+not a bug: its "Schema portability" panel warns on nullable fields written
+as `type: ["string", "null"]` (legal JSON Schema); a follow-up is in
+`docs/TASKS.md`.
+
+Screenshots: `docs/rust-agent/screenshots/after/inspector-oauth-connected.webp`
+(connected, tools listed, search result), `inspector-oauth-consent.webp`
+(the consent page), `inspector-oauth-save.webp` (the save result).
