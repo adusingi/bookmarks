@@ -31,6 +31,12 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Another server on the port would answer instead of ours (and refuse our token).
+if curl -s -o /dev/null "http://localhost:$PORT/"; then
+  echo "port $PORT is in use; pick another: PORT=8800 bash scripts/cli-e2e.sh" >&2
+  exit 1
+fi
+
 # bkm_ + 43 URL-safe characters, like /admin/tokens makes; D1 keeps the SHA-256.
 TOKEN="bkm_$(openssl rand -base64 48 | tr '+/' '-_' | tr -d '=\n' | cut -c1-43)"
 HASH="$(printf '%s' "$TOKEN" | shasum -a 256 | cut -d' ' -f1)"
