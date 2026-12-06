@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{#- The save window (ticket 04): opened by the bookmarklet with
+    ?url=&title=&description=. A plain form POST with the session's CSRF
+    token: works without JavaScript. web/src/capture.ts closes the window
+    after a save. Styles: web/src/styles/capture.css. -#}
+{% block title %}{% if saved.is_some() %}Saved{% else %}Save link{% endif %} · Bookmarks{% endblock %}
+{% block meta %}
+<meta name="referrer" content="same-origin">
+<meta name="robots" content="noindex">
+<meta name="csrf-token" content="{{ csrf_token }}">
+{%- endblock %}
+{% block body %}
+<main class="admin-page save-page">
+<div class="admin-header">
+<h1 class="admin-heading">{% if let Some(s) = saved %}{% if s.created %}Saved{% else %}Updated{% endif %}{% else if existing.is_some() %}Already saved{% else %}Save link{% endif %}</h1>
+<a class="admin-btn admin-nav-link" href="/admin">Admin</a>
+</div>
+{%- if let Some(s) = saved %}
+<section class="admin-section save-done" data-save-done aria-labelledby="save-done-title">
+<h2 class="admin-section-title" id="save-done-title">{% if s.created %}Saved to Bookmarks{% else %}Bookmark updated{% endif %}</h2>
+<p class="save-done-title">{{ s.title }}</p>
+<p class="save-done-meta"><span class="save-chip">{{ s.category }}</span><a class="admin-link" href="{{ s.url }}" target="_blank" rel="noreferrer">{{ s.url }}</a></p>
+<p class="save-close-note" role="status" data-close-note>You can close this window now.</p>
+<div class="save-actions"><a class="admin-btn admin-nav-link" href="/">Back to the board</a></div>
+</section>
+{%- else %}
+{%- if let Some(e) = existing %}
+<p class="admin-notice" role="status">Saved on {{ e.date }} in {{ e.category }}. Change the fields and press Update to edit it.</p>
+{%- endif %}
+{%- if let Some(text) = error %}
+<p class="admin-error" role="alert">{{ text }}</p>
+{%- endif %}
+<form class="admin-section save-form" method="post" action="/save">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label class="admin-label" for="save-url"><span>URL</span><input class="admin-input" id="save-url" name="url" type="url" required value="{{ url }}" placeholder="https://…" autocomplete="off"></label>
+<label class="admin-label" for="save-title"><span>Title</span><input class="admin-input" id="save-title" name="title" maxlength="500" value="{{ title }}" placeholder="Read from the page when empty" autocomplete="off"></label>
+<label class="admin-label" for="save-description"><span>Description</span><textarea class="admin-input save-textarea" id="save-description" name="description" maxlength="1000" rows="4" placeholder="Optional">{{ description }}</textarea></label>
+<label class="admin-label" for="save-category"><span>Category</span><select class="admin-select save-select" id="save-category" name="category">
+<option value=""{% if selected.is_empty() %} selected{% endif %}>Pick for me</option>
+{%- for c in categories %}
+<option value="{{ c.slug }}"{% if c.slug == selected %} selected{% endif %}>{{ c.name }}</option>
+{%- endfor %}
+</select></label>
+{%- if let Some(text) = hint %}
+<p class="save-hint">{{ text }}</p>
+{%- endif %}
+<div class="save-actions"><button class="admin-btn admin-btn-primary" type="submit">{% if existing.is_some() %}Update{% else %}Save{% endif %}</button></div>
+</form>
+{%- endif %}
+</main>
+{% endblock %}

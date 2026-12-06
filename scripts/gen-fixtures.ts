@@ -18,7 +18,7 @@ import {
   extractSlug,
   parseHtmlMetadata,
   truncateDescription,
-} from "../agent/parser";
+} from "./fixtures/legacy-parser";
 import {
   CONCEPT_CASES,
   HTML_EXTRA,

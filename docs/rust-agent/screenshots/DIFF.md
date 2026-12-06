@@ -1,8 +1,8 @@
 ---
 type: Research
 title: "Ticket 03 — screenshot diff: Next.js (before) vs Worker (after)"
-description: Pixel diff of 125 screenshot pairs of the board and the admin, every theme at 1440, 768 and 375 px, with the reason for every non-zero difference; plus Lighthouse and bundle size.
-timestamp: 2026-12-06T14:30:00+09:00
+description: Pixel diff of 125 screenshot pairs of the board and the admin, every theme at 1440, 768 and 375 px, with the reason for every non-zero difference; plus Lighthouse and bundle size, and the ticket 04 shots (capture, save, admin cards).
+timestamp: 2026-12-06T14:20:00+09:00
 ---
 
 # Ticket 03 — screenshot diff
@@ -50,10 +50,13 @@ explained:
    "mobayilo" after hydration (`suppressHydrationWarning`) while the page
    used the stored theme; the Worker's script shows the stored theme's name
    ("nord"…). The pixels are that label.
-3. **Admin, 0.01–0.4 % at 1440/768 and 2–9 % at 375 px**: new on purpose.
+3. **Admin, 0.01–0.4 % at 1440/768 and 3–19 % at 375 px**: new on purpose.
    The header has an "Agent access" link to `/admin/tokens` (ticket 06,
-   asked by the CTO). At 375 px the heading wraps to two lines, so the page
-   below moves down 8 px (the full-page 375 shot is 8 px taller).
+   asked by the CTO) and a "Capture" link to `/capture` (ticket 04). At
+   1440 px those two buttons are the only difference. Below 900 px the
+   links table is a list of stacked cards since ticket 04 (see below), so
+   the full-page 768 and 375 shots are taller, and at 375 px the header
+   buttons wrap under the heading.
 
 Old-app bug found on the way (not in the table, the capture works around
 it): Next.js rendered the weather badge's clock on the server; when the
@@ -61,6 +64,29 @@ browser's minute or time zone differed, React's hydration error re-rendered
 `<html>` and reset `data-theme` to the default. Readers outside the
 server's time zone lost their theme on every load. The Worker has no
 hydration, so the theme always sticks.
+
+## Ticket 04 — capture pages and admin cards (2026-12-06)
+
+The admin after-shots (`admin-*`, every theme and width) were taken again
+with [`capture-save.ts`](/scripts/screenshots/capture-save.ts) (same data,
+same helpers as `capture.ts`, now in [`shared.ts`](/scripts/screenshots/shared.ts)):
+
+- **CTO review of ticket 03 fixed**: at 375 px the links table was 615 px
+  wide (the old full-page shot is 615 px wide: the page scrolled
+  sideways). Below 900 px each link is now a card of "label  value" lines
+  (`data-label` cells, like `/admin/tokens`): ID, URL (one line, cut with
+  "…"), title, category, then Save/Del. The 375 px full-page shot is 375 px
+  wide. At 1440 px only the new "Capture" button differs from before
+  (0.01–0.08 %).
+- New pages, no "before": `capture-<theme>-<width>` (viewport) and
+  `capture-full-…` (full page, manual-bookmark code open);
+  `save-empty-…`, `save-prefilled-…`, `save-existing-…` ("Already saved",
+  a link of the seed data) and `save-done-…` (after pressing Save), at
+  1440/768/375 px and at the bookmarklet window's own size (560 × 720), in
+  `mobayilo` (dark) and `solarized-light` (light).
+- The local Worker has no AI key, so the prefilled shots show "Other" with
+  the note "No AI provider is configured"; the AI-suggested state is
+  covered by `tests/capture.rs`.
 
 ## Lighthouse (accessibility, `/`, mobile, Lighthouse latest)
 
@@ -81,39 +107,39 @@ hydration, so the theme always sticks.
 
 | Screenshot | Size | Different pixels | % |
 |---|---|---:|---:|
-| admin-catppuccin-1440.webp | 1440×900 | 469 | 0.036 % |
-| admin-catppuccin-375.webp | 375×812 | 27748 | 9.113 % |
-| admin-catppuccin-768.webp | 768×1024 | 3320 | 0.422 % |
-| admin-catppuccin-latte-1440.webp | 1440×900 | 451 | 0.035 % |
-| admin-catppuccin-latte-375.webp | 375×812 | 20923 | 6.871 % |
-| admin-catppuccin-latte-768.webp | 768×1024 | 484 | 0.062 % |
-| admin-full-mobayilo-1440.webp | 1440×2570 | 548 | 0.015 % |
-| admin-full-mobayilo-375.webp | 615×2570 vs 615×2578 | — | size differs |
-| admin-full-mobayilo-768.webp | 768×2570 | 550 | 0.028 % |
-| admin-gruvbox-1440.webp | 1440×900 | 471 | 0.036 % |
-| admin-gruvbox-375.webp | 375×812 | 23382 | 7.679 % |
-| admin-gruvbox-768.webp | 768×1024 | 605 | 0.077 % |
-| admin-mobayilo-1440.webp | 1440×900 | 548 | 0.042 % |
-| admin-mobayilo-375.webp | 375×812 | 7999 | 2.627 % |
-| admin-mobayilo-768.webp | 768×1024 | 550 | 0.070 % |
-| admin-nord-1440.webp | 1440×900 | 172 | 0.013 % |
-| admin-nord-375.webp | 375×812 | 7386 | 2.426 % |
-| admin-nord-768.webp | 768×1024 | 237 | 0.030 % |
-| admin-osaka-jade-1440.webp | 1440×900 | 457 | 0.035 % |
-| admin-osaka-jade-375.webp | 375×812 | 18937 | 6.219 % |
-| admin-osaka-jade-768.webp | 768×1024 | 531 | 0.068 % |
-| admin-rose-pine-dawn-1440.webp | 1440×900 | 449 | 0.035 % |
-| admin-rose-pine-dawn-375.webp | 375×812 | 18909 | 6.210 % |
-| admin-rose-pine-dawn-768.webp | 768×1024 | 273 | 0.035 % |
-| admin-solarized-light-1440.webp | 1440×900 | 468 | 0.036 % |
-| admin-solarized-light-375.webp | 375×812 | 20898 | 6.863 % |
-| admin-solarized-light-768.webp | 768×1024 | 507 | 0.064 % |
-| admin-tokyo-night-1440.webp | 1440×900 | 470 | 0.036 % |
-| admin-tokyo-night-375.webp | 375×812 | 20082 | 6.595 % |
-| admin-tokyo-night-768.webp | 768×1024 | 551 | 0.070 % |
-| admin-vesper-1440.webp | 1440×900 | 464 | 0.036 % |
-| admin-vesper-375.webp | 375×812 | 19870 | 6.525 % |
-| admin-vesper-768.webp | 768×1024 | 211 | 0.027 % |
+| admin-catppuccin-1440.webp | 1440×900 | 810 | 0.063 % |
+| admin-catppuccin-375.webp | 375×812 | 56421 | 18.529 % |
+| admin-catppuccin-768.webp | 768×1024 | 5808 | 0.739 % |
+| admin-catppuccin-latte-1440.webp | 1440×900 | 785 | 0.061 % |
+| admin-catppuccin-latte-375.webp | 375×812 | 24006 | 7.884 % |
+| admin-catppuccin-latte-768.webp | 768×1024 | 836 | 0.106 % |
+| admin-full-mobayilo-1440.webp | 1440×2570 | 981 | 0.027 % |
+| admin-full-mobayilo-375.webp | 615×2570 vs 375×5230 | — | size differs |
+| admin-full-mobayilo-768.webp | 768×2570 vs 768×5193 | — | size differs |
+| admin-gruvbox-1440.webp | 1440×900 | 813 | 0.063 % |
+| admin-gruvbox-375.webp | 375×812 | 42551 | 13.974 % |
+| admin-gruvbox-768.webp | 768×1024 | 989 | 0.126 % |
+| admin-mobayilo-1440.webp | 1440×900 | 981 | 0.076 % |
+| admin-mobayilo-375.webp | 375×812 | 11209 | 3.681 % |
+| admin-mobayilo-768.webp | 768×1024 | 927 | 0.118 % |
+| admin-nord-1440.webp | 1440×900 | 292 | 0.023 % |
+| admin-nord-375.webp | 375×812 | 8542 | 2.805 % |
+| admin-nord-768.webp | 768×1024 | 418 | 0.053 % |
+| admin-osaka-jade-1440.webp | 1440×900 | 792 | 0.061 % |
+| admin-osaka-jade-375.webp | 375×812 | 22141 | 7.271 % |
+| admin-osaka-jade-768.webp | 768×1024 | 837 | 0.106 % |
+| admin-rose-pine-dawn-1440.webp | 1440×900 | 781 | 0.060 % |
+| admin-rose-pine-dawn-375.webp | 375×812 | 21788 | 7.155 % |
+| admin-rose-pine-dawn-768.webp | 768×1024 | 411 | 0.052 % |
+| admin-solarized-light-1440.webp | 1440×900 | 806 | 0.062 % |
+| admin-solarized-light-375.webp | 375×812 | 23347 | 7.667 % |
+| admin-solarized-light-768.webp | 768×1024 | 882 | 0.112 % |
+| admin-tokyo-night-1440.webp | 1440×900 | 853 | 0.066 % |
+| admin-tokyo-night-375.webp | 375×812 | 25124 | 8.251 % |
+| admin-tokyo-night-768.webp | 768×1024 | 891 | 0.113 % |
+| admin-vesper-1440.webp | 1440×900 | 801 | 0.062 % |
+| admin-vesper-375.webp | 375×812 | 22551 | 7.406 % |
+| admin-vesper-768.webp | 768×1024 | 361 | 0.046 % |
 | board-catppuccin-1440.webp | 1440×900 | 17 | 0.001 % |
 | board-catppuccin-375.webp | 375×812 | 0 | 0.000 % |
 | board-catppuccin-768.webp | 768×1024 | 17 | 0.002 % |
