@@ -4,7 +4,7 @@ Bookmarks is an open-source link curation app for collecting links through Teleg
 
 The repository currently includes:
 
-- a Next.js public board
+- a public board and admin rendered by a Rust Cloudflare Worker (`crates/bookmarks-worker`, D1)
 - REST API routes for resources and categories
 - a session-based admin UI
 - PostgreSQL persistence via Drizzle
@@ -25,8 +25,8 @@ The public board ships with a built-in multi-theme interface.
 
 ## Current Stack
 
-- `app/` — Next.js 16 App Router UI and API routes
-- `components/` — React UI components
+- `crates/bookmarks-worker/` — the Rust Worker: pages (askama), `/api/v1`, legacy API, auth (see its README)
+- `web/` — the browser assets of the pages (Vite, Tailwind, vanilla TypeScript)
 - `lib/` + `db/` — Drizzle schema, migrations, seed scripts, and database access
 - `agent/` — TypeScript Telegram bot runtime
 - `docker-compose.prod.yml` — production compose for `postgres`, `board`, and `agent`
@@ -92,11 +92,17 @@ pnpm db:seed
 
 ### 5. Run the web app
 
+The board now runs in the Rust Worker on D1 (migration in progress, see
+[`docs/rust-agent/map.md`](docs/rust-agent/map.md)). Follow
+[`crates/bookmarks-worker/README.md`](crates/bookmarks-worker/README.md#run-locally):
+
 ```bash
-pnpm dev
+cd crates/bookmarks-worker
+npx wrangler@latest d1 migrations apply bookmarks --local
+npx wrangler@latest dev
 ```
 
-Board URL: [http://localhost:3000](http://localhost:3000)
+Board URL: [http://localhost:8787](http://localhost:8787)
 
 ### 6. Run the Telegram bot
 
@@ -126,10 +132,9 @@ Optional:
 ## Common Commands
 
 ```bash
-pnpm dev
-pnpm build
-pnpm start
+pnpm build        # web/ assets (Vite)
 pnpm lint
+pnpm typecheck
 pnpm db:migrate
 pnpm db:seed
 pnpm db:generate

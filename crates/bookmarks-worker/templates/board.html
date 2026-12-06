@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{#- The public board: the markup and class names of the old Next.js page
+    (app/page.tsx + components/ResourceList.tsx), so the same CSS applies.
+    No whitespace between inline elements: it would render as spaces. -#}
+{% block body %}
+<div class="board-page"><div class="board-shell">
+<header class="board-header">
+<div class="board-header-top">
+<div class="board-eyebrow">Bookmarks</div>
+{%- if fixed_weather %}
+<span class="weather-badge" data-weather="fixed"><span class="weather-time"></span></span>
+{%- else %}
+<button type="button" class="weather-badge-btn" title="Set location" data-weather="picker"><span class="weather-badge"><span class="weather-time"></span></span></button>
+{%- endif %}
+</div>
+<h1 class="board-title">{{ board_title }}</h1>
+<p class="board-summary">{{ summary }}</p>
+</header>
+<div class="board-layout">
+<button type="button" class="sidebar-toggle" aria-expanded="true" aria-controls="board-filters"><span class="sidebar-toggle-bars" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"></path></svg></span><span class="sidebar-toggle-label">{{ active_label }}</span></button>
+<aside class="board-sidebar" id="board-filters" data-open="true">
+<p class="board-sidebar-label">Filters</p>
+<div class="filter-list">
+<button type="submit" form="board-filter" name="category" value="" class="filter-button" data-filter="" data-active="{{ active.is_none() }}"><span>All links</span><span class="filter-count">{{ links.len() }}</span></button>
+{%- for f in filters %}
+<button type="submit" form="board-filter" name="category" value="{{ self.submit_value(f) }}" class="filter-button" data-filter="{{ f.slug }}" data-active="{{ f.active }}"{% if f.hidden %} hidden{% endif %}><span>{{ f.name }}</span><span class="filter-count">{{ f.count }}</span></button>
+{%- endfor %}
+{%- if more_count > 0 %}
+<button type="submit" form="board-filter" name="more" value="1" class="filter-button filter-button--more" data-filter-more><span>+{{ more_count }} more</span></button>
+{%- endif %}
+</div>
+</aside>
+<main class="board-main">
+{%- if links.is_empty() %}
+<p class="link-empty">No links yet.</p>
+{%- else %}
+<div class="link-list">
+{%- for l in links %}
+<article class="link-card" data-category="{{ l.slug }}"{% if l.hidden %} hidden{% endif %}><div class="link-content"><div class="link-row"><a href="{{ l.url }}" target="_blank" rel="noopener noreferrer" class="link-title">{{ l.title }}</a><div class="link-meta"><span class="link-category">{{ l.category }}</span><time datetime="{{ l.created_at }}">{{ l.date }}</time><span>·</span><button type="button" class="share-button">share</button></div></div></div></article>
+{%- endfor %}
+</div>
+{%- endif %}
+</main>
+</div>
+{% include "footer.html" %}
+</div></div>
+<form id="board-filter" method="get" action="/">
+{%- if let Some(slug) = active %}<input type="hidden" name="category" value="{{ slug }}">{% endif %}
+{%- if self.expanded() %}<input type="hidden" name="more" value="1">{% endif -%}
+</form>
+{% endblock %}

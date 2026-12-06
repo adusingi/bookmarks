@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{#- The admin: the markup and class names of the old AdminDashboard.
+    web/src/admin/ makes the buttons call /api/v1 (session cookie +
+    X-CSRF-Token from the meta tag). -#}
+{% block meta %}
+<meta name="csrf-token" content="{{ csrf_token }}">
+<meta name="robots" content="noindex">
+{%- endblock %}
+{% block body %}
+<div class="admin-page" data-admin>
+<div class="admin-header">
+<h1 class="admin-heading">Admin — <span data-link-count>{{ links.len() }}</span> links</h1>
+<div class="admin-header-actions"><a class="admin-btn admin-nav-link" href="/admin/tokens">Agent access</a><form class="admin-signout" method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="admin-btn" data-action="logout">Sign out</button></form></div>
+</div>
+<section class="admin-section" data-section="create-category">
+<h2 class="admin-section-title">Create category</h2>
+<div class="admin-form-row">
+<label class="admin-label"><span>Name</span><input class="admin-input" name="name" autocomplete="off"></label>
+<label class="admin-label"><span>Slug</span><input class="admin-input" name="slug" autocomplete="off"></label>
+<button type="button" class="admin-btn admin-btn-primary" data-action="create-category">Add</button>
+</div>
+</section>
+<section class="admin-section" data-section="edit-categories">
+<h2 class="admin-section-title">Edit categories</h2>
+<div class="admin-category-list">
+{%- for c in categories %}
+<div class="admin-category-row" data-id="{{ c.id }}">
+<label class="admin-label"><span>Name</span><input class="admin-input" name="name" value="{{ c.name }}" autocomplete="off"></label>
+<label class="admin-label"><span>Slug</span><input class="admin-input" name="slug" value="{{ c.slug }}" autocomplete="off"></label>
+<button type="button" class="admin-btn" data-action="save-category">Save</button>
+</div>
+{%- endfor %}
+</div>
+</section>
+<section class="admin-section" data-section="links">
+<h2 class="admin-section-title">Links</h2>
+<table class="admin-table">
+<thead><tr><th>ID</th><th>URL</th><th>Title</th><th>Category</th><th></th></tr></thead>
+<tbody>
+{%- for l in links %}
+<tr data-id="{{ l.id }}">
+<td class="admin-td-muted">{{ l.id }}</td>
+<td><a href="{{ l.url }}" target="_blank" rel="noreferrer" class="admin-link" title="{{ l.url }}">{{ l.short_url }}…</a></td>
+<td><input class="admin-input admin-input-sm" name="title" value="{{ l.title }}" aria-label="Title of link {{ l.id }}" autocomplete="off"></td>
+<td><select class="admin-select" name="category" aria-label="Category of link {{ l.id }}">
+{%- for c in categories %}<option value="{{ c.slug }}"{% if c.slug == l.category_slug %} selected{% endif %}>{{ c.name }}</option>{% endfor -%}
+</select></td>
+<td class="admin-td-actions"><button type="button" class="admin-btn admin-btn-sm" data-action="save-link">Save</button><button type="button" class="admin-btn admin-btn-sm admin-btn-danger" data-action="delete-link">Del</button></td>
+</tr>
+{%- endfor %}
+</tbody>
+</table>
+</section>
+</div>
+{% endblock %}

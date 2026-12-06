@@ -1,10 +1,12 @@
-//! Top-level routing. Ticket 02 serves the APIs; ticket 05 the sign-in
-//! routes; ticket 06 OAuth and `/admin/tokens`; ticket 07 the agent surface;
-//! ticket 03 adds the HTML pages and static assets.
+//! Top-level routing: the APIs, the sign-in routes (ticket 05), OAuth and
+//! `/admin/tokens` (ticket 06), the agent surface (ticket 07), then the HTML
+//! pages (ticket 03). Static assets (CSS, script, fonts) never reach the
+//! Worker: Workers Static Assets serves every path that is a file in
+//! `web/dist` first.
 
 use crate::host::Host;
 use crate::http::{Request, Response};
-use crate::{agents, api, auth, legacy, mcp};
+use crate::{agents, api, auth, legacy, mcp, pages};
 
 /// Answer `req`.
 pub async fn handle(host: &dyn Host, req: &Request) -> Response {
@@ -36,6 +38,10 @@ pub async fn handle(host: &dyn Host, req: &Request) -> Response {
     }
     if agents::is_document_path(path) {
         return agents::handle(host, req).await;
+    }
+    // Pages (ticket 03): `/` and `/admin`.
+    if let Some(res) = pages::handle(host, req).await {
+        return res;
     }
     Response::empty(404)
         .header("content-type", "text/plain; charset=utf-8")

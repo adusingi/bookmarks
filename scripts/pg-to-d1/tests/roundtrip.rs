@@ -1,4 +1,4 @@
-//! Round trip: the fixture database (`pnpm fixtures:legacy`) as pg_dump and
+//! Round trip: the fixture database (frozen in fixtures/pg/) as pg_dump and
 //! as JSON → D1 SQL → SQLite with the D1 migrations → every value back.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]

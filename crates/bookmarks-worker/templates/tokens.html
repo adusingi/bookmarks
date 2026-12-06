@@ -1,129 +1,106 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <meta name="robots" content="noindex">
-  <meta name="csrf-token" content="{{ csrf }}">
-  <title>Agent access · Bookmarks</title>
-</head>
-<body>
-  <main class="board-page tokens-page">
-    <div class="board-shell">
-      <header class="board-header">
-        <p class="board-eyebrow">Bookmarks admin</p>
-        <h1 class="board-title">Agent access</h1>
-        <p class="board-summary">Personal access tokens for scripts, the CLI and the iOS Shortcut, and the AI apps you connected over OAuth (MCP).</p>
-      </header>
-
-      {% if let Some(text) = notice %}
-      <p class="auth-notice" role="status">{{ text }}</p>
-      {% endif %}
-      {% if let Some(text) = error %}
-      <p class="auth-error" role="alert">{{ text }}</p>
-      {% endif %}
-      {% if let Some(token) = new_token %}
-      <section class="tokens-new" aria-label="New token">
-        <label class="auth-label" for="new-token">Your new token</label>
-        <input class="auth-input" id="new-token" type="text" readonly value="{{ token }}">
-        <p class="board-summary">Send it as <code>Authorization: Bearer &lt;token&gt;</code>.</p>
-      </section>
-      {% endif %}
-
-      <section aria-labelledby="pat-title">
-        <h2 id="pat-title">Personal access tokens</h2>
-        <form class="auth-form" method="post" action="/admin/tokens">
-          <input type="hidden" name="csrf_token" value="{{ csrf }}">
-          <label class="auth-label" for="name">Name</label>
-          <input class="auth-input" id="name" name="name" maxlength="80" required placeholder="iPhone Shortcut">
-          <label class="auth-label" for="scope">Scope</label>
-          <select class="auth-input" id="scope" name="scope">
-            <option value="write">write (read, save, edit, delete)</option>
-            <option value="read">read only</option>
-          </select>
-          <label class="auth-label" for="expires_days">Expires</label>
-          <select class="auth-input" id="expires_days" name="expires_days">
-            <option value="30">in 30 days</option>
-            <option value="90" selected>in 90 days</option>
-            <option value="365">in 1 year</option>
-            <option value="never">never</option>
-          </select>
-          <button class="auth-button" type="submit">Create token</button>
-        </form>
-
-        {% if tokens.is_empty() %}
-        <p class="board-summary">No tokens yet.</p>
-        {% else %}
-        <table class="tokens-table">
-          <thead><tr><th>Name</th><th>Token</th><th>Scope</th><th>Created</th><th>Expires</th><th>Last used</th><th>Status</th><th></th></tr></thead>
-          <tbody>
-            {% for t in tokens %}
-            <tr>
-              <td>{{ t.name }}</td>
-              <td><code>{{ t.hint }}…</code></td>
-              <td>{{ t.scope }}</td>
-              <td>{{ t.created }}</td>
-              <td>{{ t.expires }}</td>
-              <td>{{ t.last_used }}</td>
-              <td>{{ t.status }}</td>
-              <td>{% if t.live %}
-                <form method="post" action="/admin/tokens/revoke">
-                  <input type="hidden" name="csrf_token" value="{{ csrf }}">
-                  <input type="hidden" name="kind" value="token">
-                  <input type="hidden" name="id" value="{{ t.id }}">
-                  <button class="auth-button" type="submit">Revoke</button>
-                </form>{% endif %}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-        {% endif %}
-      </section>
-
-      <section aria-labelledby="grant-title">
-        <h2 id="grant-title">Connected apps (OAuth)</h2>
-        {% if grants.is_empty() %}
-        <p class="board-summary">No connected apps.</p>
-        {% else %}
-        <table class="tokens-table">
-          <thead><tr><th>App</th><th>Client id</th><th>Scope</th><th>Resource</th><th>Connected</th><th>Last used</th><th></th></tr></thead>
-          <tbody>
-            {% for g in grants %}
-            <tr>
-              <td>{{ g.client_name }}</td>
-              <td><code>{{ g.client_id }}</code></td>
-              <td>{{ g.scope }}</td>
-              <td><code>{{ g.resource }}</code></td>
-              <td>{{ g.created }}</td>
-              <td>{{ g.last_used }}</td>
-              <td>
-                <form method="post" action="/admin/tokens/revoke">
-                  <input type="hidden" name="csrf_token" value="{{ csrf }}">
-                  <input type="hidden" name="kind" value="grant">
-                  <input type="hidden" name="id" value="{{ g.id }}">
-                  <button class="auth-button" type="submit">Revoke</button>
-                </form>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-        {% endif %}
-      </section>
-
-      <section aria-labelledby="all-title">
-        <h2 id="all-title">Revoke everything</h2>
-        <p class="board-summary">Ends every token and every connected app at once. Your browser stays signed in.</p>
-        <form method="post" action="/admin/tokens/revoke">
-          <input type="hidden" name="csrf_token" value="{{ csrf }}">
-          <input type="hidden" name="kind" value="all">
-          <button class="auth-button" type="submit">Revoke all agent access</button>
-        </form>
-      </section>
-
-      <p class="board-summary"><a href="/admin">Back to the admin</a></p>
-    </div>
-  </main>
-</body>
-</html>
+{% extends "base.html" %}
+{#- Agent access (ticket 06): personal access tokens and OAuth grants, in
+    the admin's look (ticket 03). Plain forms: works without JavaScript. -#}
+{% block title %}Agent access · Bookmarks{% endblock %}
+{% block meta %}
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="csrf-token" content="{{ csrf }}">
+{%- endblock %}
+{% block body %}
+<main class="admin-page tokens-page">
+<div class="admin-header">
+<h1 class="admin-heading">Agent access</h1>
+<a class="admin-btn admin-nav-link" href="/admin">← Admin</a>
+</div>
+<p class="tokens-intro">Personal access tokens for scripts, the CLI and the iOS Shortcut, and the AI apps you connected over OAuth (MCP).</p>
+{%- if let Some(text) = notice %}
+<p class="admin-notice" role="status">{{ text }}</p>
+{%- endif %}
+{%- if let Some(text) = error %}
+<p class="admin-error" role="alert">{{ text }}</p>
+{%- endif %}
+{%- if let Some(token) = new_token %}
+<section class="admin-section tokens-new" aria-label="New token">
+<h2 class="admin-section-title">Your new token</h2>
+<label class="admin-label"><span>Token</span><input class="admin-input tokens-secret" id="new-token" type="text" readonly value="{{ token }}"></label>
+<p class="tokens-hint">Send it as <code>Authorization: Bearer &lt;token&gt;</code>.</p>
+</section>
+{%- endif %}
+<section class="admin-section" aria-labelledby="pat-title">
+<h2 class="admin-section-title" id="pat-title">Personal access tokens</h2>
+<form class="tokens-form" method="post" action="/admin/tokens">
+<input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label class="admin-label" for="name"><span>Name</span><input class="admin-input" id="name" name="name" maxlength="80" required placeholder="iPhone Shortcut"></label>
+<label class="admin-label" for="scope"><span>Scope</span><select class="admin-select tokens-select" id="scope" name="scope">
+<option value="write">write (read, save, edit, delete)</option>
+<option value="read">read only</option>
+</select></label>
+<label class="admin-label" for="expires_days"><span>Expires</span><select class="admin-select tokens-select" id="expires_days" name="expires_days">
+<option value="30">in 30 days</option>
+<option value="90" selected>in 90 days</option>
+<option value="365">in 1 year</option>
+<option value="never">never</option>
+</select></label>
+<button class="admin-btn admin-btn-primary" type="submit">Create token</button>
+</form>
+{%- if tokens.is_empty() %}
+<p class="tokens-empty">No tokens yet.</p>
+{%- else %}
+<div class="tokens-scroll">
+<table class="admin-table tokens-table">
+<thead><tr><th>Name</th><th>Token</th><th>Scope</th><th>Created</th><th>Expires</th><th>Last used</th><th>Status</th><th></th></tr></thead>
+<tbody>
+{%- for t in tokens %}
+<tr>
+<td data-label="Name">{{ t.name }}</td>
+<td data-label="Token"><code>{{ t.hint }}…</code></td>
+<td data-label="Scope">{{ t.scope }}</td>
+<td data-label="Created" class="admin-td-muted">{{ t.created }}</td>
+<td data-label="Expires" class="admin-td-muted">{{ t.expires }}</td>
+<td data-label="Last used" class="admin-td-muted">{{ t.last_used }}</td>
+<td data-label="Status">{{ t.status }}</td>
+<td class="tokens-actions">{% if t.live %}<form method="post" action="/admin/tokens/revoke"><input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="kind" value="token"><input type="hidden" name="id" value="{{ t.id }}"><button class="admin-btn admin-btn-sm admin-btn-danger" type="submit">Revoke</button></form>{% endif %}</td>
+</tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+{%- endif %}
+</section>
+<section class="admin-section" aria-labelledby="grant-title">
+<h2 class="admin-section-title" id="grant-title">Connected apps (OAuth)</h2>
+{%- if grants.is_empty() %}
+<p class="tokens-empty">No connected apps.</p>
+{%- else %}
+<div class="tokens-scroll">
+<table class="admin-table tokens-table">
+<thead><tr><th>App</th><th>Client id</th><th>Scope</th><th>Resource</th><th>Connected</th><th>Last used</th><th></th></tr></thead>
+<tbody>
+{%- for g in grants %}
+<tr>
+<td data-label="App">{{ g.client_name }}</td>
+<td data-label="Client id"><code>{{ g.client_id }}</code></td>
+<td data-label="Scope">{{ g.scope }}</td>
+<td data-label="Resource"><code>{{ g.resource }}</code></td>
+<td data-label="Connected" class="admin-td-muted">{{ g.created }}</td>
+<td data-label="Last used" class="admin-td-muted">{{ g.last_used }}</td>
+<td class="tokens-actions"><form method="post" action="/admin/tokens/revoke"><input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="kind" value="grant"><input type="hidden" name="id" value="{{ g.id }}"><button class="admin-btn admin-btn-sm admin-btn-danger" type="submit">Revoke</button></form></td>
+</tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+{%- endif %}
+</section>
+<section class="admin-section" aria-labelledby="all-title">
+<h2 class="admin-section-title" id="all-title">Revoke everything</h2>
+<p class="tokens-hint">Ends every token and every connected app at once. Your browser stays signed in.</p>
+<form method="post" action="/admin/tokens/revoke">
+<input type="hidden" name="csrf_token" value="{{ csrf }}">
+<input type="hidden" name="kind" value="all">
+<button class="admin-btn admin-btn-danger" type="submit">Revoke all agent access</button>
+</form>
+</section>
+</main>
+{% endblock %}

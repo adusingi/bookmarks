@@ -6,7 +6,7 @@ ticket_type: feature
 status: done
 blocked_by: [02, 06]
 branch: feat/agent-surface
-timestamp: 2026-12-06T13:35:00+09:00
+timestamp: 2026-12-06T14:40:00+09:00
 ---
 
 # 07 — Agent surface: UTCP, MCP, agent card, llms.txt
@@ -52,8 +52,8 @@ Part of [the map](/docs/rust-agent/map.md) (D4, D7).
   search, save, update, get, export, unknown field 400, no token refused).
   The scripts stayed in a scratch folder (world-time keeps similar ones in
   `scripts/agent-smoke/`; ticket 08 can add them to CI).
-- Not done here: the discovery `<link>` tags in the board HTML (ticket 03
-  owns the templates; the exact tags are in the worker README for the CTO).
+- The discovery `<link>` tags were added to the shared page head by ticket 03
+  (`templates/base.html`, tested in `tests/pages.rs`).
 
 ### Decisions
 

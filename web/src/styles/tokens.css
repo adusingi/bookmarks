@@ -1,0 +1,155 @@
+/* ── Agent access (/admin/tokens, ticket 06) ───────────────────────────────
+   The admin's page, sections, inputs, buttons and table (admin.css), plus
+   the few parts only this page has; and the admin header's links. */
+
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-nav-link {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.tokens-intro {
+  max-width: 760px;
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.tokens-hint,
+.tokens-empty {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.tokens-hint + form {
+  margin-top: 14px;
+}
+
+.tokens-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 18px;
+}
+
+.tokens-select {
+  width: 100%;
+  padding: 8px 10px;
+}
+
+.tokens-secret {
+  color: var(--accent-strong);
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.tokens-scroll {
+  overflow-x: auto;
+}
+
+.tokens-table code,
+.tokens-hint code {
+  font-family: var(--font-mono);
+  color: var(--foreground);
+}
+
+/* Dates stay on one line; long ids and URLs wrap instead of widening. */
+.tokens-table td.admin-td-muted {
+  white-space: nowrap;
+}
+
+.tokens-table code {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.tokens-actions {
+  text-align: right;
+}
+
+/* Tablets: the name gets its own line, scope and expiry share one, then the
+   button. Phones: one field per line. */
+@media (max-width: 900px) {
+  .tokens-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tokens-form > label:first-of-type,
+  .tokens-form > button {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .tokens-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Below 900 px each row is a card of "label  value" lines, so no column is
+   ever cut off. The labels come from the cells' data-label. */
+@media (max-width: 900px) {
+  .tokens-table,
+  .tokens-table tbody,
+  .tokens-table tr,
+  .tokens-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .tokens-table thead {
+    display: none;
+  }
+
+  .tokens-table tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tokens-table tr:last-child {
+    border-bottom: none;
+  }
+
+  .tokens-table td,
+  .tokens-table tr:last-child td {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 12px;
+    padding: 3px 0;
+    border: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .tokens-table td::before {
+    content: attr(data-label);
+    color: var(--muted-soft);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1.9;
+  }
+
+  .tokens-table td.tokens-actions {
+    display: block;
+    padding-top: 8px;
+    text-align: left;
+  }
+
+  .tokens-table td.tokens-actions::before {
+    content: none;
+  }
+
+  .tokens-table td.tokens-actions:empty {
+    display: none;
+  }
+}

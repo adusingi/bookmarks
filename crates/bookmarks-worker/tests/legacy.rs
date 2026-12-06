@@ -1,6 +1,6 @@
 //! The legacy API answers byte for byte like the Next.js routes did
-//! (fixtures/legacy-api.json, made by `pnpm fixtures:legacy` from the same
-//! rows and the same upstream answers).
+//! (fixtures/legacy-api.json, recorded from the Next.js routes for the same
+//! rows and upstream answers; frozen since ticket 03 removed Next.js).
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 

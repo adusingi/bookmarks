@@ -54,3 +54,4 @@ agent/.env
 
 # Rust
 /target/
+/web/dist/

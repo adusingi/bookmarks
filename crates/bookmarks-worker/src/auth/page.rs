@@ -123,8 +123,16 @@ mod tests {
         let mut page = LoginPage::new("tok".into(), "/admin?a=\"<b>");
         page.error = Some("<script>".into());
         let body = String::from_utf8(page.respond(200).body).unwrap();
-        assert!(!body.contains("<script>"));
-        assert!(body.contains("&#60;script&#62;"), "{body}");
+        // The page's own scripts (theme, app.js) aside, nothing is raw.
+        assert!(!body.contains("role=\"alert\"><script>"));
+        assert!(
+            body.contains("role=\"alert\">&#60;script&#62;</p>"),
+            "{body}"
+        );
+        assert!(
+            body.contains("value=\"/admin?a=&#34;&#60;b&#62;\""),
+            "{body}"
+        );
         assert!(body.contains("name=\"csrf_token\" value=\"tok\""));
     }
 }
