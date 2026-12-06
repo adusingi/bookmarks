@@ -15,6 +15,9 @@ const eslintConfig = defineConfig([
     // Agent worktrees and Rust build output are not part of this app.
     ".claude/**",
     "target/**",
+    // worker-build output and wrangler state of the Rust Worker.
+    "crates/*/build/**",
+    "crates/*/.wrangler/**",
   ]),
 ]);
 
