@@ -3,20 +3,24 @@ type: Map
 title: "Map: Bookmarks — Rust Worker + agent-ready"
 description: Why and how curator-board becomes Bookmarks, one Rust Cloudflare Worker with D1 that people and AI agents can use, with decisions, architecture and ticket order.
 tags: [rust, cloudflare-workers, d1, mcp, utcp, a2a, oauth, agents]
-timestamp: 2026-12-06T16:30:00+09:00
+timestamp: 2026-12-06T17:45:00+09:00
 ---
 
 # Map: Bookmarks — Rust Worker + agent-ready
 
 ## Status (2026-12-06)
 
-- Tickets 00–07 are done and merged into `development`. Ticket 08's local part (CI, deploy
-  workflows, separate `preview` environment, old stack removed, RUNBOOK cutover/rollback,
-  data-move dry run) is merged; its six owner-gated steps are open (RUNBOOK "Cutover").
-- Tickets 09 and 10: the local part runs now; publishing (MCP Registry, CLI releases,
-  Homebrew) waits for the owner and the cutover.
-- Owner checks still open: magic link in a real inbox (05), Claude custom connector (06/07,
-  needs a public URL), iOS Shortcut on a real iPhone and its iCloud link (04).
+- All local work is done and merged into `development`: tickets 00–07 are done; the local
+  parts of 08 (CI, deploy, `preview` env, old stack removed, cutover/rollback runbook, data-move
+  dry run), 09 (usage metrics, `server.json`, `/agents`, launch kit) and 10 (`bookmarks` CLI,
+  `GET /api/v1/token`, release workflow, Homebrew template) are merged.
+- What is left needs the owner (08, 09 and 10 stay `in-progress`):
+  1. Cutover, [docs/runbook/cutover.md](/docs/runbook/cutover.md): D1 + secrets, production
+     export and dry run, push `development` → `main`, final import, DNS + 301, soak.
+  2. Checks: magic link in a real inbox (05); Claude custom connector over OAuth (06/07);
+     iOS Shortcut on a real iPhone and its iCloud link (04).
+  3. After the cutover: MCP Registry publish and analytics token (09), CLI release + Homebrew
+     tap (10), launch posts.
 - Production is still news.infiniwa.com on Dokploy (Next.js + Postgres + Node Telegram bot).
 
 ## GitHub issues
