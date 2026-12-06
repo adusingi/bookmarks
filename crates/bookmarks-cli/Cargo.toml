@@ -1,0 +1,40 @@
+[package]
+name = "bookmarks-cli"
+version = "0.1.0"
+description = "The bookmarks CLI: save, search, list and export your Bookmarks from a terminal or an agent."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository = "https://github.com/adusingi/bookmarks"
+homepage = "https://bookmarks.mobayilo.com"
+readme = "README.md"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "bookmarks"
+path = "src/main.rs"
+
+[dependencies]
+bookmarks-tools = { path = "../bookmarks-tools" }
+# Builder API: the commands are made at run time from the registry.
+clap = { version = "4.6", features = ["wrap_help", "env", "string"] }
+# The token store: macOS Keychain, Windows Credential Manager, and the
+# Secret Service on Linux over zbus (pure Rust, no libdbus).
+keyring = "4.2"
+percent-encoding = "2"
+# rustls (aws-lc-rs) with the platform's certificate verifier: no OpenSSL.
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "rustls", "http2"] }
+# The hidden token prompt of `bookmarks login` (on a terminal only).
+rpassword = "7.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+
+[dev-dependencies]
+# tests/live.rs reads the Worker's OKF zip.
+zip = { version = "2", default-features = false }
+
+[lints]
+workspace = true
