@@ -2,9 +2,9 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 
-export const ADMIN_SESSION_COOKIE = "bookmark_admin_session";
+export const ADMIN_SESSION_COOKIE = "bookmarks_admin_session";
 
-const ADMIN_SESSION_SCOPE = "bookmark-admin-session";
+const ADMIN_SESSION_SCOPE = "bookmarks-admin-session";
 const ADMIN_SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 14;
 
 function getAdminPassword(): string | null {

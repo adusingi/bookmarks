@@ -6,7 +6,7 @@ ticket_type: feature
 status: todo
 blocked_by: [05]
 branch: feat/agent-auth
-timestamp: 2026-12-06T10:16:05+09:00
+timestamp: 2026-12-06T10:36:31+09:00
 ---
 
 # 06 — Agent auth: personal tokens + MCP OAuth

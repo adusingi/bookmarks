@@ -1,12 +1,12 @@
 ---
 type: Ticket
 title: "07 — Agent surface: UTCP, MCP, agent card, llms.txt"
-description: Make bookmark callable and discoverable by agents through UTCP, MCP (Streamable HTTP), an A2A agent card and llms.txt, all generated from the tool registry.
+description: Make Bookmarks callable and discoverable by agents through UTCP, MCP (Streamable HTTP), an A2A agent card and llms.txt, all generated from the tool registry.
 ticket_type: feature
 status: todo
 blocked_by: [02, 06]
 branch: feat/agent-surface
-timestamp: 2026-12-06T10:16:05+09:00
+timestamp: 2026-12-06T10:36:31+09:00
 ---
 
 # 07 — Agent surface: UTCP, MCP, agent card, llms.txt

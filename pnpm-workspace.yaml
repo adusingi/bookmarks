@@ -1,3 +1,6 @@
-onlyBuiltDependencies:
-  - sharp
-  - unrs-resolver
+# pnpm 11+ reads build-script approvals from allowBuilds (onlyBuiltDependencies is ignored).
+# sharp is not used (no next/image) and its prebuilt check fails here; esbuild ships prebuilt binaries.
+allowBuilds:
+  unrs-resolver: true
+  sharp: false
+  esbuild: false
