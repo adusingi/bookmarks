@@ -69,7 +69,7 @@ def action(ident: str, params: dict) -> dict:
 def build() -> dict:
     site, token, urls, first, post = (new_id() for _ in range(5))
     data, bookmark, title, error, message = (new_id() for _ in range(5))
-    group = new_id()
+    group, has_link = new_id(), new_id()
 
     def get_key(uid: str, source: str, source_name: str, key: str) -> dict:
         return action("getvalueforkey", {
@@ -91,6 +91,15 @@ def build() -> dict:
             "UUID": first,
             "WFItemSpecifier": "First Item",
             "WFInput": attachment(output(urls, "URLs")),
+        }),
+        # No link (run from the editor, or the clipboard holds no URL): stop
+        # with a clear message instead of sending an empty url.
+        action("conditional", {
+            "GroupingIdentifier": has_link,
+            "WFControlFlowMode": 0,
+            "WFCondition": 100,  # has any value
+            "WFInput": {"Type": "Variable",
+                        "Variable": attachment(output(first, "Item from List"))},
         }),
         action("downloadurl", {
             "UUID": post,
@@ -125,6 +134,12 @@ def build() -> dict:
             "Text": text(["Not saved: ", output(message, "Dictionary Value")]),
         }),
         action("conditional", {"GroupingIdentifier": group, "WFControlFlowMode": 2}),
+        action("conditional", {"GroupingIdentifier": has_link, "WFControlFlowMode": 1}),
+        action("showresult", {
+            "Text": text(["No link found. Share a page from Safari or X with "
+                          "Save to Bookmarks, or copy a link first."]),
+        }),
+        action("conditional", {"GroupingIdentifier": has_link, "WFControlFlowMode": 2}),
     ]
 
     return {
