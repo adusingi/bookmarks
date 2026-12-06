@@ -18,6 +18,7 @@ mod backend;
 mod catalog;
 mod def;
 mod error;
+mod extra;
 mod openapi;
 pub mod rest;
 mod schema;
@@ -33,6 +34,7 @@ pub use def::{
     ToolFuture,
 };
 pub use error::{ErrorBody, ErrorKind, ToolError};
+pub use extra::{EXTRA_ROUTES, ExtraRoute};
 pub use openapi::openapi;
 pub use schema::schema_settings;
 pub use types::{

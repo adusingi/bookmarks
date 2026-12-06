@@ -1,8 +1,8 @@
 ---
 type: Runbook
 title: RUNBOOK — Bookmarks
-description: Operational notes for Bookmarks on Cloudflare (one Rust Worker + D1) — local setup, checks, CI and deploy, the one-time cutover from Dokploy, rollback, Postgres → D1 for self-hosters, owner login recovery and revoking agent access.
-timestamp: 2026-12-06T15:10:00+09:00
+description: Operational notes for Bookmarks on Cloudflare (one Rust Worker + D1) — local setup, checks, CI and deploy, the one-time cutover from Dokploy, rollback, releasing the CLI, Postgres → D1 for self-hosters, owner login recovery and revoking agent access.
+timestamp: 2026-12-06T15:20:00+09:00
 ---
 
 # RUNBOOK — Bookmarks
@@ -55,6 +55,7 @@ pnpm exec wrangler deploy --dry-run --env=preview --outdir /tmp/bookmarks-previe
 pnpm check:conflicts                             # no merge-conflict markers
 actionlint                                       # after editing .github/
 scripts/pg-to-d1/dry-run.sh                      # Postgres → D1 move, locally
+bash scripts/cli-e2e.sh                          # the CLI against wrangler dev (not in CI)
 ```
 
 ## D1 database
@@ -230,6 +231,46 @@ serve every `development` push from now on.
   scripts/pg-to-d1/checksum.sh d1 --local --persist-to /tmp/rehearsal   # = checksum.sh pg-json prod-rows.json
   ```
   Then toggle a Redirect Rule on a test hostname (on: `curl -sI` → 301; off: the origin answers).
+
+## Release the CLI
+
+The `bookmarks` CLI (`crates/bookmarks-cli`) ships as GitHub Release archives
+and a Homebrew formula. `.github/workflows/release-cli.yml` runs on a tag
+`cli-v<version>`: it checks the tag against `crates/bookmarks-cli/Cargo.toml`,
+runs the CLI tests, opens a draft release, builds four archives with
+`scripts/cli-dist.sh` (macOS arm64 and x86_64 on `macos-15`; Linux x86_64 and
+arm64 as static musl binaries on `ubuntu-24.04` and `ubuntu-24.04-arm`),
+smoke-tests them, uploads each with its `.sha256`, writes `SHA256SUMS` and
+publishes the release. It needs no secret (the job's `GITHUB_TOKEN` writes the release).
+
+Owner steps:
+
+1. **Check locally**, on the commit you will tag (on `main`, after a normal
+   release from `development`):
+   ```bash
+   cargo test --locked -p bookmarks-cli
+   bash scripts/cli-e2e.sh                          # every command against wrangler dev
+   bash scripts/cli-dist.sh aarch64-apple-darwin dist && tar -tzf dist/bookmarks-*.tar.gz
+   ```
+2. **Version.** Set `version` in `crates/bookmarks-cli/Cargo.toml` (first
+   release: `0.1.0`, already set), commit, merge to `main`.
+3. **Tag and push** (this publishes):
+   `git tag -a cli-v0.1.0 -m "bookmarks CLI 0.1.0" && git push origin cli-v0.1.0`.
+   Watch Actions → "Release CLI". A failed run leaves a draft release: fix,
+   delete the tag (`git push origin :cli-v0.1.0`) and the draft, tag again.
+4. **Homebrew tap** (first time): create the public repo `adusingi/homebrew-tap`
+   with a `Formula/` folder.
+5. **Formula**, every release (needs `gh` signed in):
+   ```bash
+   bash packaging/homebrew/render.sh 0.1.0 > ../homebrew-tap/Formula/bookmarks.rb
+   cd ../homebrew-tap && brew audit --strict --formula Formula/bookmarks.rb   # optional
+   git add Formula/bookmarks.rb && git commit -m "bookmarks 0.1.0" && git push
+   brew install adusingi/tap/bookmarks && brew test bookmarks && bookmarks --version
+   ```
+6. **Check** on a clean machine: `bookmarks status`, `bookmarks login`, `bookmarks
+   save <url> --dry-run`.
+
+The CLI is not published to crates.io (`publish = false` for the workspace).
 
 ## Postgres → D1 for self-hosters
 

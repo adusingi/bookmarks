@@ -7,6 +7,7 @@ use serde_json::{Map, Value, json};
 use crate::TOOLS;
 use crate::def::{ParamKind, RestInput, RestOutput, Scope, ToolDef};
 use crate::error::ErrorBody;
+use crate::extra::EXTRA_ROUTES;
 use crate::schema::schema_settings;
 
 const DESCRIPTION: &str = "Bookmarks: a personal board of saved links, for people and agents. \
@@ -30,6 +31,12 @@ pub fn openapi(origin: &str) -> Value {
             .entry(tool.rest.path.to_owned())
             .or_insert_with(|| json!({}));
         entry[method] = op;
+    }
+    for route in &EXTRA_ROUTES {
+        let entry = paths
+            .entry(route.path.to_owned())
+            .or_insert_with(|| json!({}));
+        entry[route.method.to_ascii_lowercase()] = (route.operation)();
     }
     let error_body = generator.subschema_for::<ErrorBody>();
     let mut schemas = generator.take_definitions(true);

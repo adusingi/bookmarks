@@ -5,7 +5,7 @@
 use std::collections::BTreeSet;
 
 use bookmarks_tools::rest::{Route, build_input, route};
-use bookmarks_tools::{RestInput, Scope, TOOLS, openapi, tool};
+use bookmarks_tools::{EXTRA_ROUTES, RestInput, Scope, TOOLS, openapi, tool};
 use serde_json::{Value, json};
 
 #[test]
@@ -57,7 +57,7 @@ fn drift_openapi_paths_equal_registry_tools() {
             ));
         }
     }
-    let registry: BTreeSet<_> = TOOLS
+    let mut registry: BTreeSet<_> = TOOLS
         .iter()
         .map(|t| {
             (
@@ -67,6 +67,14 @@ fn drift_openapi_paths_equal_registry_tools() {
             )
         })
         .collect();
+    // The allow-list of documented non-tool routes.
+    registry.extend(EXTRA_ROUTES.iter().map(|r| {
+        (
+            r.method.to_owned(),
+            r.path.to_owned(),
+            r.operation_id.to_owned(),
+        )
+    }));
     assert_eq!(documented, registry);
     assert_eq!(doc["openapi"], "3.1.0");
     // Every write operation asks for the owner's token; reads do not.

@@ -42,7 +42,7 @@ root; CI, deploy, the cutover and the data move are in
 | `router` | `/api/v1` → `api`, legacy paths → rate limit → `legacy`, `/login*` and `/logout` → `auth`, `/.well-known/oauth-*` and `/oauth/*` → `auth::oauth`, `/admin/tokens*` → `auth::admin`, `/mcp` → `mcp`, `/utcp` + agent card + `/llms.txt` → `agents`, `/`, `/admin`, `/capture` and `/save` → `pages`, else 404 |
 | `mcp/` | the MCP server: transport, Origin check, CORS, rate limit, auth (`mod.rs`), era and header rules (`era.rs`), methods (`methods.rs`), JSON-RPC errors (`rpc.rs`) |
 | `agents` | serves the UTCP manual, the A2A card and `llms.txt` (built by `bookmarks_tools::agents`) |
-| `api` | registry dispatch: CORS, rate limit, owner auth, body cap, envelope, 201/405/zip |
+| `api` | registry dispatch: CORS, rate limit, owner auth, body cap, envelope, 201/405/zip; `/api/v1/token` goes to `auth::introspect` |
 | `auth/` | `OwnerAuth` (the only write gate), sessions, CSRF, the sign-in routes, ZeptoMail, Google; `pat` (personal tokens), `oauth/` (the OAuth server), `admin` (`/admin/tokens`) |
 | `pages/` | the HTML pages: `board` (`/`), `admin` (`/admin`, behind `auth::page_owner`), `capture` (`/capture`, the bookmarklet), `save` + `save_form` (`/save`), `format` (dates, short URLs), `theme` (the pre-paint script) |
 | `backend/` | the `Backend` trait of the registry over `store/` and `enrich/` |
@@ -178,7 +178,7 @@ curl -X PATCH "$B/api/v1/categories/15" -H "$T" -H 'content-type: application/js
 ```
 
 The sign-in routes have tests in `tests/auth_login.rs`,
-`tests/auth_session.rs` and `tests/auth_google.rs`. Each API route has tests in `tests/api.rs`, `tests/categories.rs`,
+`tests/auth_session.rs` and `tests/auth_google.rs`. Each API route has tests in `tests/api.rs`, `tests/token_info.rs`, `tests/categories.rs`,
 `tests/save.rs` and `tests/okf.rs`; the legacy routes in `tests/legacy.rs`;
 agent auth in `tests/agent_pat.rs`, `tests/agent_oauth.rs`,
 `tests/agent_oauth_checks.rs` and `tests/agent_cimd.rs`; the agent surface
@@ -249,6 +249,32 @@ curl -X POST "$B/api/v1/bookmarks" -H "$T" -H 'content-type: application/json' \
   -d '{"url":"https://example.com/"}'        # write token: 201
 # a read token gets 403 insufficient_scope; a wrong, expired or revoked one 401 invalid_token
 ```
+
+### Who am I: `GET /api/v1/token`
+
+Auth introspection for the CLI (`bookmarks status`, `bookmarks login`) and
+scripts. Not a registry tool (it describes the credential, not bookmarks),
+so it is not in MCP or UTCP; OpenAPI lists it from
+`bookmarks_tools::EXTRA_ROUTES` (`operationId` `get_token_info`), the
+allow-list the drift tests accept besides the tools. Code: `auth::introspect`.
+
+```sh
+curl -s "$B/api/v1/token" -H "$T"
+# {"success":true,"data":{"kind":"personal","scope":"write","name":"laptop","expires_at":"2027-03-06T01:02:03.456Z"}}
+```
+
+| `kind` | Credential | Fields |
+|---|---|---|
+| `personal` | a personal access token | `scope`, `name`, `expires_at` (absent: never) |
+| `oauth` | an OAuth access token for `<origin>/api/v1` | `scope`, `name` (the client), `expires_at` (1 h), `resource` |
+| `session` | the owner's session cookie | `scope` (`write`), `expires_at` |
+
+It never returns the token or its hash; `cache-control: no-store`, no
+CORS header. No, a wrong, expired or revoked credential, a refresh token
+or a token for `/mcp`: 401 with `WWW-Authenticate: Bearer
+resource_metadata="<origin>/.well-known/oauth-protected-resource/api/v1"`
+(plus `error="invalid_token"` when one was sent). Other methods: 405.
+Counts against `API_RATE_LIMITER`. Tests: `tests/token_info.rs`.
 
 ### OAuth 2.1 for MCP clients
 
