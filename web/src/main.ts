@@ -7,6 +7,7 @@ import "./styles/main.css";
 import "virtual:themes.css";
 import { initAdmin } from "./admin";
 import { initBoard } from "./board";
+import { initCapture } from "./capture";
 import { initThemeSwitcher } from "./theme-switcher";
 import { initWeather } from "./weather";
 
@@ -14,3 +15,4 @@ initBoard();
 initWeather();
 initThemeSwitcher();
 initAdmin();
+initCapture();

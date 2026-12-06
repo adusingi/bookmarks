@@ -10,14 +10,12 @@
     "check:conflicts": "bash scripts/check-conflicts.sh",
     "screenshots": "tsx scripts/screenshots/capture.ts",
     "screenshots:diff": "tsx scripts/screenshots/diff.ts",
-    "agent:start": "tsx agent/main.ts",
+    "screenshots:capture": "tsx scripts/screenshots/capture-save.ts",
+    "bookmarklet:check": "tsx scripts/screenshots/bookmarklet-check.ts",
     "fixtures": "tsx scripts/gen-fixtures.ts",
     "fixtures:screenshots-pg": "bash scripts/screenshots/pg.sh"
   },
   "dependencies": {
-    "cheerio": "^1.2.0",
-    "dotenv": "^17.4.2",
-    "grammy": "^1.43.0",
     "zod": "^3.24.0"
   },
   "devDependencies": {
@@ -25,6 +23,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^20",
     "@types/pngjs": "^6.0.5",
+    "cheerio": "^1.2.0",
     "eslint": "^9",
     "pixelmatch": "^8.0.0",
     "playwright": "1.65.2",

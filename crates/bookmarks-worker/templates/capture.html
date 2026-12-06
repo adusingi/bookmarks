@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{#- Capture (ticket 04): the bookmarklet and the iOS Shortcut setup, in the
+    admin's look. Styles: web/src/styles/capture.css; web/src/capture.ts
+    adds the copy buttons. -#}
+{% block title %}Capture · Bookmarks{% endblock %}
+{% block meta %}
+<meta name="referrer" content="same-origin">
+<meta name="robots" content="noindex">
+{%- endblock %}
+{% block body %}
+<main class="admin-page capture-page">
+<div class="admin-header">
+<h1 class="admin-heading">Capture</h1>
+<a class="admin-btn admin-nav-link" href="/admin">← Admin</a>
+</div>
+<p class="tokens-intro">Save links while you read: a bookmarklet in the desktop browser, and a Share Sheet Shortcut on the iPhone and iPad.</p>
+<section class="admin-section" aria-labelledby="bookmarklet-title">
+<h2 class="admin-section-title" id="bookmarklet-title">Bookmarklet · desktop</h2>
+<div class="capture-drag">
+<a class="admin-btn admin-btn-primary capture-bookmarklet" href="{{ bookmarklet }}" data-bookmarklet>+ Save to Bookmarks</a>
+<p class="capture-drag-note" data-bookmarklet-note>Drag this button to your bookmarks bar.</p>
+</div>
+<ol class="capture-steps">
+<li>Show the bookmarks bar: <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>B</kbd> (Mac) or <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd> in Chrome, Edge and Firefox; View → Show Favorites Bar in Safari.</li>
+<li>Drag the button to the bar.</li>
+<li>On a page you want to keep, click the bookmark. A small window opens with the page's address, title, description and a suggested category. Check them and press <strong>Save</strong>.</li>
+</ol>
+<p class="tokens-hint">The bookmarklet only opens this site in a new window and sends the page's address, title and description. It adds nothing to the page, so it also works on sites with a strict Content Security Policy. The window needs your session here; when you are signed out, it asks you to sign in first.</p>
+<details class="capture-details">
+<summary>Cannot drag? Make the bookmark by hand</summary>
+<p class="tokens-hint">Bookmark any page, edit the bookmark, and replace its address with this code:</p>
+<div class="capture-code-box"><pre class="capture-code" id="bookmarklet-code">{{ bookmarklet }}</pre><button type="button" class="admin-btn admin-btn-sm capture-copy" data-copy="bookmarklet-code" hidden>Copy</button></div>
+</details>
+</section>
+<section class="admin-section" aria-labelledby="shortcut-title">
+<h2 class="admin-section-title" id="shortcut-title">Shortcut · iPhone and iPad</h2>
+{%- if let Some(link) = icloud_link %}
+<p class="capture-icloud"><a class="admin-btn admin-btn-primary admin-nav-link" href="{{ link }}" rel="noreferrer">Add the Shortcut</a> Then do step 1 and paste your token when the Shortcut asks for it. Or build it yourself with steps 2 to 7.</p>
+{%- else %}
+<p class="capture-icloud capture-icloud-pending" data-icloud-link-pending>A ready-made Shortcut link is not published yet. Build the Shortcut with the steps below; it takes about two minutes.</p>
+{%- endif %}
+<ol class="capture-steps">
+<li><strong>Make a token.</strong> On Agent access, create a token with the scope <code>write</code> (name it, for example, “iPhone Shortcut”) and copy it. It is shown only once.<br><a class="admin-btn admin-btn-sm admin-nav-link capture-step-btn" href="/admin/tokens">Create a write token</a></li>
+<li>Open the <strong>Shortcuts</strong> app, tap <strong>+</strong> and name the Shortcut “Save to Bookmarks”.</li>
+<li>Tap <strong>ⓘ</strong> and turn on <strong>Show in Share Sheet</strong>. In the first line (“Receive … from Share Sheet”), choose <strong>URLs</strong>, <strong>Safari web pages</strong> and <strong>Text</strong>; for “If there’s no input”, choose <strong>Get Clipboard</strong>.</li>
+<li>Add <strong>Get URLs from Input</strong> (input: Shortcut Input), then <strong>Get Item from List</strong> (First Item).</li>
+<li>Add <strong>Get Contents of URL</strong> with the URL <code class="capture-wrap">{{ origin }}/api/v1/bookmarks</code>. Tap <strong>Show More</strong>: Method <code>POST</code>; Headers: <code>Authorization</code> = <code>Bearer bkm_…</code> (your token); Request Body <code>JSON</code> with one Text field <code>url</code> = <strong>Item from List</strong>.</li>
+<li>Add <strong>Get Dictionary Value</strong>: Value for <code>data.bookmark.title</code> in Contents of URL. Then add <strong>If</strong> Dictionary Value <strong>has any value</strong>: <strong>Show Notification</strong> “Saved: Dictionary Value”; Otherwise: <strong>Show Result</strong> Contents of URL (it holds <code>error.message</code>).</li>
+<li>Try it: in Safari or the X app, tap <strong>Share</strong> → <strong>Save to Bookmarks</strong>. The AI picks the category; change it later in the admin.</li>
+</ol>
+</section>
+<section class="admin-section" aria-labelledby="curl-title">
+<h2 class="admin-section-title" id="curl-title">Test your token</h2>
+<p class="tokens-hint capture-lead">Replace <code>bkm_…</code> with your token and run this in a terminal:</p>
+<div class="capture-code-box"><pre class="capture-code capture-code-scroll" id="curl-code">curl -X POST {{ origin }}/api/v1/bookmarks \
+  -H 'Authorization: Bearer bkm_…' \
+  -H 'content-type: application/json' \
+  -d '{"url":"https://example.com/"}'</pre><button type="button" class="admin-btn admin-btn-sm capture-copy" data-copy="curl-code" hidden>Copy</button></div>
+<p class="tokens-hint"><code>201</code>: saved. <code>200</code>: the URL was already saved. <code>401</code>: the token is wrong, expired or revoked. <code>403</code> <code>insufficient_scope</code>: the token is read only.</p>
+</section>
+</main>
+{% endblock %}

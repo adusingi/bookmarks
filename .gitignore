@@ -26,9 +26,6 @@ npm-debug.log*
 # OKF bundle — exported from the Worker (GET /api/v1/export/okf), not committed
 /knowledge/
 
-# agent/ (removed in ticket 04)
-agent/.env
-
 # Rust and the web build
 /target/
 /web/dist/

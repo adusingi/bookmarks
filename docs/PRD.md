@@ -97,9 +97,9 @@ account; the maintainer's install is bookmarks.mobayilo.com.
 | **Rust Worker + D1** | One Worker, D1, askama UI, legacy API kept | Done (tickets 01–03) |
 | **Auth** | Magic link, Google, sessions; personal tokens and OAuth 2.1 | Done (05, 06) |
 | **Agent surface** | MCP, UTCP, A2A card, `llms.txt` from one registry | Done (07) |
-| **Capture** | Bookmarklet, `/save`, iOS Shortcut; Telegram removed | In progress (04) |
+| **Capture** | Bookmarklet, `/save`, iOS Shortcut; Telegram removed | Done (04; owner iPhone check open) |
 | **Cutover** | CI/CD, Postgres → D1, bookmarks.mobayilo.com, 301 | In progress (08; owner steps open) |
-| **Distribution** | MCP Registry, usage metrics, CLI | Next (09, 10) |
+| **Distribution** | MCP Registry, usage metrics, CLI | In progress (09, 10: local part; publishing waits for the owner) |
 
 ---
 
