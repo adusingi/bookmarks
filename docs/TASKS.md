@@ -98,6 +98,7 @@ Plan: [`docs/rust-agent/map.md`](rust-agent/map.md) (OKF bundle, tickets 00–10
 - [x] Plan bundle written and merged into `development`
 - [x] 02 worker + D1 (branch `feat/bookmarks-worker`). Follow-ups: production D1 `database_id` and rate-limit `namespace_id` (08); refuse unknown JSON fields in tool inputs (07); read real CPU time in Workers Observability after the first deploy (08)
 - [x] 05 human auth (branch `feat/human-auth`). Follow-ups: owner checks a real magic-link email from `noreply@mobayilo.com`; confirm the `AUTH_RATE_LIMITER` `namespace_id` 1003 (08); set `OWNER_EMAIL`, `ZEPTOMAIL_SEND_MAIL_TOKEN` and optional Google secrets and add the Google redirect URI `<origin>/login/google/callback` (08); session list/revoke UI (06)
+- [x] 06 agent auth (branch `feat/agent-auth`). Follow-ups: the CTO links `/admin/tokens` from the admin (03 merge); owner connects Claude (custom connector) and MCP Inspector once `/mcp` exists and a public URL is up (07/08); session list/revoke UI (still open from 05)
 - [ ] 00 rename · 01 core · 02 worker + D1 · 03 UI · 04 capture · 05 human auth · 06 agent auth · 07 agent surface · 08 cutover · 09 distribution · 10 CLI
 
 ---
