@@ -6,7 +6,7 @@ ticket_type: chore
 status: in-progress
 blocked_by: [03, 04, 07]
 branch: chore/ci-cutover
-timestamp: 2026-12-06T15:10:00+09:00
+timestamp: 2026-12-06T15:23:03+09:00
 ---
 
 # 08 — CI, data move and cutover to bookmarks.mobayilo.com
@@ -65,3 +65,23 @@ Part of [the map](/docs/rust-agent/map.md) (D3, D6).
   (`scripts/check-conflicts.sh`, `pnpm check:conflicts`); deploy jobs fail early on the
   placeholder D1 id of their environment; the news.infiniwa.com 301 is a Cloudflare Redirect Rule (no code),
   which needs the `infiniwa.com` zone on Cloudflare.
+
+## Cutover progress (owner approved steps 1–3, 2026-12-06)
+
+- **Step 1 (partly):** D1 `bookmarks` created (`5ae6d70b-…`, APAC) with all migrations (12
+  categories, 0 bookmarks); id committed. Repo secret `CLOUDFLARE_ACCOUNT_ID` set. Worker secrets
+  `OWNER_EMAIL` (aimabled@gmail.com), `ZEPTOMAIL_SEND_MAIL_TOKEN` and `ANTHROPIC_API_KEY` set
+  (copied from academy-mobayilo with the owner's approval). Rate-limit ids 1002–1005 are free.
+  **Not done:** `bookmarks-preview` — the account is at the free plan's 10-database limit and the
+  owner chose no paid services; the `development` deploy now skips with a warning. Repo secret
+  `CLOUDFLARE_API_TOKEN` needs the owner (dashboard); until then the deploy workflow skips.
+- **Step 2:** blocked on the owner: no SSH access to host.infiniwa.com from this machine. The two
+  `docker exec` commands can run in the Dokploy web terminal. With no spare database, the
+  rehearsal is local (`scripts/pg-to-d1/dry-run.sh prod.sql`).
+- **Step 3 (done):** `development` and `main` pushed (`8da90f1`); first deploy from the local
+  wrangler login to https://bookmarks.aimabled.workers.dev (version `7d5ddc96`). Checks: 12
+  categories; `/`, `/login`, `/agents`, `/llms.txt`, `/utcp`, agent card, OpenAPI and protected
+  resource metadata 200; `/admin` 303 to login; MCP `tools/list` 10 tools; a magic link was
+  requested for the owner with no ZeptoMail error in `wrangler tail` (inbox check: owner).
+  news.infiniwa.com kept answering 200 after the push. Do not save bookmarks on production before
+  step 4 (the importer refuses a database with bookmarks).
