@@ -83,9 +83,11 @@ def build() -> dict:
         action("gettext", {"UUID": site, "WFTextActionText": "https://bookmarks.mobayilo.com"}),
         action("gettext", {"UUID": token, "WFTextActionText": ""}),
         # The shared page: its URLs, then the first one.
+        # "Get URLs from Input" reads a text field: the Shortcut Input goes in
+        # as a text token (an attachment here gives it no input at all).
         action("detect.link", {
             "UUID": urls,
-            "WFInput": attachment({"Type": "ExtensionInput"}),
+            "WFInput": text([{"Type": "ExtensionInput"}]),
         }),
         action("getitemfromlist", {
             "UUID": first,
