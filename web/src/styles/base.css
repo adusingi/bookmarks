@@ -1,0 +1,130 @@
+/* Page base, board header and the weather badge. */
+
+:root {
+  --font-display: "Cormorant Garamond", serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page-gradient);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.board-page {
+  width: min(1200px, calc(100vw - 40px));
+  margin: 0 auto;
+  padding: 28px 0 72px;
+}
+
+.board-shell {
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: calc(100vh - 100px);
+  overflow: hidden;
+  padding: 18px;
+}
+
+.board-header {
+  padding: 8px 8px 24px;
+  display: grid;
+  gap: 8px;
+}
+
+.board-header-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.board-eyebrow {
+  color: var(--muted-soft);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.board-state {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.weather-badge-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.weather-badge-btn:hover .weather-badge {
+  border-color: var(--line-strong);
+}
+
+.weather-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  transition: color 140ms ease;
+}
+
+.weather-icon {
+  font-style: normal;
+  line-height: 1;
+}
+
+.weather-temp {
+  color: var(--accent-strong);
+}
+
+.weather-city {
+  color: var(--foreground);
+}
+
+.weather-time {
+  color: var(--muted-soft);
+}
+
+.weather-sep {
+  color: var(--line-strong);
+  opacity: 0.5;
+}
+
+.weather-label {
+  color: var(--muted);
+}

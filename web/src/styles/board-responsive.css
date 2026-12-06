@@ -1,0 +1,93 @@
+/* ── Board on tablets and phones ─────────────────────────────────────────── */
+
+@media (max-width: 880px) {
+  .board-page {
+    width: min(100vw - 28px, 1200px);
+    padding: 20px 0 84px;
+  }
+
+  .board-shell {
+    padding: 16px;
+    gap: 16px;
+    border-radius: 0;
+  }
+
+  .board-layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 0 4px 4px;
+  }
+
+  .sidebar-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px 7px 0;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    margin-bottom: 4px;
+    transition: color 140ms ease;
+  }
+
+  .sidebar-toggle:hover {
+    color: var(--foreground);
+  }
+
+  .sidebar-toggle-bars {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .board-sidebar {
+    display: none;
+    padding: 0 0 16px;
+  }
+
+  .board-sidebar[data-open="true"] {
+    display: block;
+  }
+
+  .board-main {
+    padding: 0;
+  }
+
+  .filter-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .link-list {
+    gap: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .board-shell {
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .board-header-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .board-header {
+    padding: 6px 4px 18px;
+  }
+
+  .link-meta {
+    display: none;
+  }
+
+  .link-row {
+    gap: 8px;
+  }
+
+}

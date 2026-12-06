@@ -1,0 +1,205 @@
+/* ── Sign-in page (/login, ticket 05) ──────────────────────────────────────
+   A narrow board: the board header, then forms with the admin's inputs and
+   buttons. */
+
+.auth-page {
+  width: min(440px, calc(100vw - 40px));
+}
+
+.auth-shell {
+  /* Line the forms up with the header text (its side padding). */
+  --auth-inset: 8px;
+  min-height: 0;
+  gap: 20px;
+}
+
+@media (max-width: 900px) {
+  .auth-shell {
+    --auth-inset: 20px;
+  }
+}
+
+.auth-form {
+  display: grid;
+  gap: 8px;
+  padding: 0 var(--auth-inset);
+}
+
+.auth-label {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted-soft);
+}
+
+.auth-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--foreground);
+}
+
+.auth-input:focus {
+  outline: none;
+  border-color: var(--line-strong);
+}
+
+.auth-button {
+  display: block;
+  margin-top: 4px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+  cursor: pointer;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.auth-button:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--background);
+}
+
+/* A button outside a form (the Google link) lines up with the forms. */
+.auth-standalone {
+  margin: 0 var(--auth-inset);
+}
+
+.auth-button-quiet {
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--muted);
+}
+
+.auth-button-quiet:hover {
+  border-color: var(--line-strong);
+  background: var(--panel);
+  color: var(--foreground);
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 var(--auth-inset);
+  color: var(--muted-soft);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.auth-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.auth-notice,
+.auth-error {
+  margin: 0 var(--auth-inset);
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.auth-notice {
+  border: 1px solid var(--line);
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+}
+
+.auth-error {
+  border: 1px solid rgba(200, 50, 50, 0.3);
+  background: rgba(200, 50, 50, 0.1);
+  color: #e57373;
+}
+
+.auth-back {
+  margin: 8px var(--auth-inset) 0;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.auth-back a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.auth-back a:hover {
+  color: var(--accent-strong);
+}
+
+/* ── OAuth consent (/oauth/authorize, ticket 06) ─────────────────────────── */
+
+.auth-text {
+  margin: 0 var(--auth-inset);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.auth-text strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.auth-text a {
+  color: var(--accent);
+}
+
+.auth-small {
+  font-size: 12px;
+}
+
+.auth-details {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0 var(--auth-inset);
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 12px;
+}
+
+.auth-details dt {
+  color: var(--muted-soft);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.auth-details dd {
+  margin: 0;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+/* Phones: each label sits above its value, so values get the full width. */
+@media (max-width: 640px) {
+  .auth-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .auth-details dd + dt {
+    margin-top: 8px;
+  }
+}

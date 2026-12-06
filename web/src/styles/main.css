@@ -1,0 +1,16 @@
+/* The one stylesheet of the board and the admin. Order matters: the files
+   below are the old app/globals.css, split by area, in its original order. */
+@import "tailwindcss" source(none);
+@import "../fonts.css";
+@import "./base.css";
+@import "./location.css";
+@import "./board.css";
+@import "./theme-switcher.css";
+@import "./board-responsive.css";
+@import "./admin.css";
+@import "./auth.css";
+@import "./tokens.css";
+
+/* Tailwind utilities used in the Worker's templates and in this script. */
+@source "../../../crates/bookmarks-worker/templates";
+@source "../";

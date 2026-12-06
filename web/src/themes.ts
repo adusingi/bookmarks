@@ -1,7 +1,16 @@
+/**
+ * The board themes: one set of CSS variables per theme on
+ * `html[data-theme="<id>"]`. The build turns them into CSS
+ * (`virtual:themes.css`, see web/vite.config.ts) and the theme switcher
+ * reads the list. The Worker's pre-paint script and theme button use the
+ * same storage key and default theme (crates/bookmarks-worker/src/pages/
+ * theme.rs; a Rust test checks that they match this file).
+ */
+
 export const DEFAULT_THEME_ID = "mobayilo";
 export const THEME_STORAGE_KEY = "bookmarks-theme";
 
-type ThemeDefinition = {
+export type ThemeDefinition = {
   id: string;
   group: "dark" | "light";
   label: string;
@@ -241,11 +250,13 @@ export const themes: ThemeDefinition[] = [
   },
 ];
 
-export function getThemeById(id: string) {
-  return themes.find((theme) => theme.id === id) ?? themes[0];
+const DEFAULT_THEME = themes[0] as ThemeDefinition;
+
+export function getThemeById(id: string): ThemeDefinition {
+  return themes.find((theme) => theme.id === id) ?? DEFAULT_THEME;
 }
 
-export function buildThemeStyles() {
+export function buildThemeStyles(): string {
   return themes
     .map(
       (theme) => `

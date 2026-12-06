@@ -1,0 +1,222 @@
+/* ── Board: title, filters, links, footer ───────────────────────────────── */
+
+.board-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.board-summary {
+  width: min(760px, 100%);
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 13px;
+}
+
+.board-layout {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 0;
+  flex: 1;
+  padding: 0 8px 8px;
+}
+
+.sidebar-toggle {
+  display: none;
+}
+
+.board-sidebar {
+  padding: 0 24px 0 0;
+}
+
+.board-sidebar-label {
+  margin: 2px 0 14px;
+  color: var(--muted-soft);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.filter-list {
+  display: grid;
+  gap: 2px;
+}
+
+.filter-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0 7px 10px;
+  border: none;
+  border-left: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.filter-button:hover {
+  color: var(--foreground);
+}
+
+.filter-button[data-active="true"] {
+  color: var(--foreground);
+  border-color: var(--foreground);
+  font-weight: 600;
+}
+
+.filter-count {
+  color: var(--muted-soft);
+  font-size: 11px;
+}
+
+.filter-button--more {
+  font-style: italic;
+  opacity: 0.7;
+}
+
+.board-main {
+  padding: 0 0 0 32px;
+  min-width: 0;
+}
+
+.link-empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+.link-list {
+  display: grid;
+  gap: 0;
+}
+
+.link-card {
+  padding: 0 0 10px;
+  min-width: 0;
+}
+
+/* A short rule under every link but the last one shown. The filter hides
+   links with [hidden], so "last" means "no shown link after it". */
+.link-card:has(~ .link-card:not([hidden])) .link-content::after {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  margin-top: 10px;
+  background: var(--line);
+  vertical-align: top;
+}
+
+.link-content {
+  display: block;
+  min-width: 0;
+  flex: 1;
+}
+
+.link-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.link-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.link-title:hover {
+  color: var(--accent-strong);
+  text-decoration: underline;
+}
+
+.link-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--muted-soft);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.link-category {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--line) 88%, transparent);
+  border-radius: 3px;
+  background: var(--chip-background);
+  color: var(--chip-foreground);
+  text-transform: none;
+}
+
+.share-button {
+  border: none;
+  background: transparent;
+  color: var(--muted-soft);
+  padding: 0;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+}
+
+.share-button:hover {
+  color: var(--accent-strong);
+}
+
+.board-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 8px 8px;
+  margin-top: auto;
+}
+
+.board-footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@media (max-width: 639px) {
+  .board-footer-links {
+    flex-direction: row;
+    gap: 12px;
+  }
+}
+
+.board-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 140ms ease;
+}
+
+.board-footer-link:hover {
+  color: var(--accent-strong);
+}
+
+.board-footer-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
