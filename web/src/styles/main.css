@@ -11,6 +11,7 @@
 @import "./auth.css";
 @import "./tokens.css";
 @import "./capture.css";
+@import "./admin-responsive.css";
 
 /* Tailwind utilities used in the Worker's templates and in this script. */
 @source "../../../crates/bookmarks-worker/templates";

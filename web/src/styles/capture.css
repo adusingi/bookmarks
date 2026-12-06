@@ -1,7 +1,6 @@
 /* ── Capture (/capture, /save, ticket 04) ─────────────────────────────────
    Both pages use the admin's page, header, sections, inputs and buttons
-   (admin.css, tokens.css); this file adds only what they alone have, and
-   the admin's links table as stacked cards on small screens. */
+   (admin.css, tokens.css); this file adds only what they alone have. */
 
 /* /save: one narrow column, sized for the bookmarklet's 560 px window. */
 .save-page {
@@ -262,89 +261,5 @@
 
   .capture-steps {
     padding-left: 18px;
-  }
-}
-
-/* The admin header holds three links and the sign-out button: on small
-   screens they wrap under the heading instead of squeezing it. */
-@media (max-width: 560px) {
-  .admin-header {
-    flex-wrap: wrap;
-  }
-
-  .admin-header-actions {
-    flex-wrap: wrap;
-  }
-}
-
-/* /admin links table: below 900 px each link is a card of "label  value"
-   lines (the cells' data-label), like /admin/tokens, so the table is never
-   wider than the screen. Above 900 px the table is unchanged. */
-@media (max-width: 900px) {
-  .admin-links-table,
-  .admin-links-table tbody,
-  .admin-links-table tr,
-  .admin-links-table td {
-    display: block;
-    width: 100%;
-  }
-
-  .admin-links-table thead {
-    display: none;
-  }
-
-  .admin-links-table tr {
-    padding: 12px 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .admin-links-table tr:first-child {
-    padding-top: 0;
-  }
-
-  .admin-links-table tr:last-child {
-    padding-bottom: 0;
-    border-bottom: none;
-  }
-
-  .admin-links-table td,
-  .admin-links-table tr:last-child td {
-    display: grid;
-    grid-template-columns: 80px minmax(0, 1fr);
-    align-items: center;
-    gap: 12px;
-    padding: 4px 0;
-    border: none;
-  }
-
-  .admin-links-table td::before {
-    content: attr(data-label);
-    color: var(--muted-soft);
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
-  .admin-links-table .admin-link {
-    display: block;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .admin-links-table .admin-select {
-    padding: 4px 8px;
-    font-size: 12px;
-  }
-
-  .admin-links-table td.admin-td-actions,
-  .admin-links-table tr:last-child td.admin-td-actions {
-    display: flex;
-    gap: 6px;
-    padding: 8px 0 0 92px;
-  }
-
-  .admin-links-table td.admin-td-actions::before {
-    content: none;
   }
 }
