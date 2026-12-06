@@ -3,10 +3,10 @@ type: Ticket
 title: "10 — The bookmarks CLI"
 description: An agent-friendly bookmarks CLI on bookmarks-tools, with --json, exit codes, examples in --help and no prompts, shipped by GitHub Releases and Homebrew.
 ticket_type: feature
-status: todo
+status: in-progress
 blocked_by: [08]
 branch: feat/cli
-timestamp: 2026-12-06T10:36:31+09:00
+timestamp: 2026-12-06T15:20:00+09:00
 ---
 
 # 10 — The bookmarks CLI
@@ -25,6 +25,23 @@ Part of [the map](/docs/rust-agent/map.md) (D7).
 
 ## Done when
 
-- [ ] Drift test: every registry tool has a CLI command
-- [ ] Integration tests against `wrangler dev`
-- [ ] `bookmarks export okf` output equals the Worker's zip content
+- [x] Drift test: every registry tool has a CLI command
+- [x] Integration tests against `wrangler dev`
+- [x] `bookmarks export okf` output equals the Worker's zip content
+- [ ] Owner: first release (tag `cli-v0.1.0`) and the Homebrew tap (RUNBOOK "Release the CLI")
+
+## Result (local part, branch `feat/cli`)
+
+- `crates/bookmarks-cli`, binary `bookmarks`; usage, commands, JSON shapes and exit codes
+  in its [README](/crates/bookmarks-cli/README.md).
+- Commands are built at run time from `bookmarks_tools::TOOLS` (REST binding + input
+  schema); `src/spec.rs` adds the command words, positionals, flag names and examples.
+  A new tool becomes a command at once (`bookmarks <tool-name>`); the drift test then asks
+  for its spec.
+- Login: paste a PAT (`login`, `--with-token`, `--token`), checked, stored in the OS keychain
+  per server (`keyring` 4); `BOOKMARKS_TOKEN` wins. The ticket's `BOOKMARK_TOKEN` became
+  the plural `BOOKMARKS_TOKEN` (naming rule; the same name as in the UTCP manual). The
+  device-style browser flow is a follow-up (`docs/TASKS.md`).
+- Release: `.github/workflows/release-cli.yml` on `cli-v*` tags (macOS arm64/x86_64,
+  Linux x86_64/arm64 static musl), `scripts/cli-dist.sh`,
+  `packaging/homebrew/bookmarks.rb` + `render.sh`. Not run: publishing is the owner's.

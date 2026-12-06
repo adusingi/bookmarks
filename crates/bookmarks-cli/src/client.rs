@@ -114,13 +114,17 @@ impl Client {
                 }
                 Err(out)
             }
-            _ => Err(CliError::from_status(
-                status,
-                "unexpected_response",
-                &format!("HTTP {status} from {url} is not a Bookmarks API answer"),
-                &self.server,
-            )
-            .hint("check --server: it must be a Bookmarks site, for example https://bookmarks.mobayilo.com")),
+            // Not an API envelope (a proxy page, another site): a server
+            // problem whatever the status, so exit 7, not 4 or 5.
+            _ => {
+                let mut err = CliError::network(format!(
+                    "HTTP {status} from {url} is not a Bookmarks API answer"
+                ))
+                .hint("check --server: it must be a Bookmarks site, for example https://bookmarks.mobayilo.com");
+                err.code = "unexpected_response".to_owned();
+                err.status = Some(status);
+                Err(err)
+            }
         }
     }
 }
