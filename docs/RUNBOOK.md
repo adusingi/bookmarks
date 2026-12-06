@@ -1,8 +1,8 @@
 ---
 type: Runbook
 title: RUNBOOK — Bookmarks
-description: Operational notes for Bookmarks — local setup, database, commands, and owner login recovery for the Rust Worker.
-timestamp: 2026-12-06T15:00:00+09:00
+description: Operational notes for Bookmarks — local setup, database, commands, owner login recovery and revoking agent access for the Rust Worker.
+timestamp: 2026-12-06T18:00:00+09:00
 ---
 
 # RUNBOOK — Bookmarks
@@ -271,3 +271,23 @@ account owner can read it.
 
 To sign out every browser: `npx wrangler@latest d1 execute bookmarks --remote
 --command "UPDATE sessions SET revoked_at = unixepoch() * 1000 WHERE revoked_at IS NULL"`.
+
+## Revoke all agent access (Rust Worker, ticket 06)
+
+Personal access tokens (`bkm_…`) and OAuth connections (MCP clients:
+access tokens `bkma_…`, refresh tokens `bkmr_…`) are listed on
+`/admin/tokens`. To end one, press its **Revoke** button. To end every
+token and every connected app at once, press **Revoke all agent access**
+on the same page. Browser sessions stay signed in.
+
+If you cannot sign in (or suspect a leaked database copy), revoke everything
+from the command line. Run from `crates/bookmarks-worker`:
+
+```bash
+npx wrangler@latest d1 execute bookmarks --remote --command "UPDATE personal_tokens SET revoked_at = unixepoch() * 1000 WHERE revoked_at IS NULL"
+npx wrangler@latest d1 execute bookmarks --remote --command "DELETE FROM oauth_tokens; UPDATE oauth_grants SET revoked_at = unixepoch() * 1000 WHERE revoked_at IS NULL"
+```
+
+Connected apps must then ask for consent again; scripts need a new token.
+The database stores only SHA-256 hashes of tokens, so a copy of it cannot be
+used to call the API.

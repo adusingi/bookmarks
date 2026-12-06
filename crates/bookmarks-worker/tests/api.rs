@@ -97,7 +97,12 @@ fn writes_need_the_owner_token() {
     req.body = serde_json::to_vec(&body).unwrap();
     let res = host.send(&req);
     assert_eq!(res.status, 401);
-    assert_eq!(res.header_value("www-authenticate"), Some("Bearer"));
+    assert_eq!(
+        res.header_value("www-authenticate"),
+        Some(
+            "Bearer resource_metadata=\"https://bookmarks.test/.well-known/oauth-protected-resource/api/v1\""
+        )
+    );
     assert_eq!(res.header_value("access-control-allow-origin"), None);
     let wrong = host.send(
         &req.clone()
@@ -105,19 +110,15 @@ fn writes_need_the_owner_token() {
     );
     assert_eq!(wrong.status, 401);
 
-    // No DEV_OWNER_TOKEN: every write is refused, even with a token.
-    host.set_var("DEV_OWNER_TOKEN", "");
-    let res = host.write("POST", "/api/v1/bookmarks", &body);
-    assert_eq!(res.status, 401);
+    assert_eq!(json(&wrong)["error"]["code"], "invalid_token");
     assert!(
-        json(&res)["error"]["message"]
-            .as_str()
+        wrong
+            .header_value("www-authenticate")
             .unwrap()
-            .contains("no owner credential")
+            .contains("error=\"invalid_token\"")
     );
-    // A short token is refused too.
-    host.set_var("DEV_OWNER_TOKEN", "short");
-    assert_eq!(host.write("POST", "/api/v1/bookmarks", &body).status, 401);
+    // The test host's personal access token works.
+    assert_eq!(host.write("POST", "/api/v1/bookmarks", &body).status, 201);
 }
 
 #[test]
@@ -214,7 +215,7 @@ fn protocol_errors() {
     assert_eq!(host.call("GET", "/api/v1/nope").status, 404);
 
     let mut req = request("POST", "/api/v1/bookmarks")
-        .with_header("authorization", &format!("Bearer {}", common::TOKEN));
+        .with_header("authorization", &format!("Bearer {}", host.token));
     req.body = b"{not json".to_vec();
     let res = host.send(&req);
     assert_eq!(res.status, 400);

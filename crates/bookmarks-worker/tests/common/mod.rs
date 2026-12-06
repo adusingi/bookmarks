@@ -4,11 +4,13 @@
 #![allow(dead_code, clippy::unwrap_used, clippy::expect_used)]
 
 pub mod auth;
+pub mod oauth;
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
 use async_trait::async_trait;
+use bookmarks_worker::auth::{AccessScope, pat};
 use bookmarks_worker::host::{Host, HostError, Inbound, Outbound, Row, SqlValue};
 use bookmarks_worker::http::{Request, Response};
 use rusqlite::types::{Value as Sql, ValueRef};
@@ -16,7 +18,6 @@ use rusqlite::{Connection, ErrorCode};
 use serde_json::Value;
 
 pub const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
-pub const TOKEN: &str = "test-owner-token-0123456789";
 
 pub fn read(path: &str) -> String {
     std::fs::read_to_string(format!("{ROOT}/{path}")).unwrap()
@@ -39,10 +40,12 @@ pub struct TestHost {
     pub background: RefCell<Vec<Outbound>>,
     pub now: Cell<i64>,
     pub logs: RefCell<Vec<String>>,
+    /// A write-scope personal access token made by `new`.
+    pub token: String,
 }
 
 impl TestHost {
-    /// Migrated, seeded, empty database; owner token set.
+    /// Migrated, seeded, empty database; a write personal access token.
     pub fn new() -> Self {
         let db = Connection::open_in_memory().unwrap();
         db.execute_batch("PRAGMA foreign_keys = ON;").unwrap();
@@ -50,6 +53,7 @@ impl TestHost {
             "0001_schema.sql",
             "0002_seed_categories.sql",
             "0003_auth.sql",
+            "0004_agent_auth.sql",
         ] {
             db.execute_batch(&read(&format!("migrations/{file}")))
                 .unwrap();
@@ -65,9 +69,10 @@ impl TestHost {
             // 2026-12-06T01:02:03.456Z
             now: Cell::new(1_796_518_923_456),
             logs: RefCell::default(),
+            token: String::new(),
         };
-        host.set_var("DEV_OWNER_TOKEN", TOKEN);
-        host
+        let token = host.make_pat(AccessScope::Write, None);
+        Self { token, ..host }
     }
 
     /// The fixture database (fixtures/pg/dump.sql) imported like production.
@@ -78,6 +83,11 @@ impl TestHost {
             .execute_batch(&bookmarks_pg_to_d1::to_sql(&data).unwrap())
             .unwrap();
         host
+    }
+
+    /// A new personal access token.
+    pub fn make_pat(&self, scope: AccessScope, expires_at: Option<i64>) -> String {
+        pollster::block_on(pat::create(self, "test", scope, expires_at)).unwrap()
     }
 
     pub fn set_var(&self, name: &str, value: &str) {
@@ -128,7 +138,7 @@ impl TestHost {
     /// An owner-authenticated JSON write.
     pub fn write(&self, method: &str, path: &str, body: &Value) -> Response {
         let mut req =
-            request(method, path).with_header("authorization", &format!("Bearer {TOKEN}"));
+            request(method, path).with_header("authorization", &format!("Bearer {}", self.token));
         req.body = serde_json::to_vec(body).unwrap();
         self.send(&req.with_header("content-type", "application/json"))
     }

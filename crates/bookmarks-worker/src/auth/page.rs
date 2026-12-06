@@ -87,7 +87,7 @@ pub fn safe_next(next: Option<&str>) -> String {
         && !next.starts_with("//")
         && !next.starts_with("/\\")
         && !next.chars().any(char::is_control)
-        && next.len() <= 2048
+        && next.len() <= 4096
         && !next.starts_with("/login")
         && !next.starts_with("/logout");
     if local {

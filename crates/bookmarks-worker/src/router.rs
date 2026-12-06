@@ -1,5 +1,5 @@
 //! Top-level routing. Ticket 02 serves the APIs; ticket 05 the sign-in
-//! routes; ticket 03 adds the HTML pages and static assets.
+//! routes; ticket 06 OAuth and `/admin/tokens`; ticket 03 adds the HTML pages and static assets.
 
 use crate::host::Host;
 use crate::http::{Request, Response};
@@ -21,6 +21,13 @@ pub async fn handle(host: &dyn Host, req: &Request) -> Response {
     // Sign-in: /login, /login/*, /logout (ticket 05).
     if auth::is_auth_path(path) {
         return auth::handle(host, req).await;
+    }
+    // Agent auth (ticket 06): OAuth discovery and endpoints, /admin/tokens.
+    if auth::oauth::is_oauth_path(path) {
+        return auth::oauth::handle(host, req).await;
+    }
+    if auth::admin::is_admin_tokens_path(path) {
+        return auth::admin::handle(host, req).await;
     }
     Response::empty(404)
         .header("content-type", "text/plain; charset=utf-8")

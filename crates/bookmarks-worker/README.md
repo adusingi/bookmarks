@@ -16,16 +16,20 @@ The Cloudflare Worker of Bookmarks (ticket 02 of
   `ADMIN_PASSWORD` fallback), D1 sessions, CSRF, `/logout`. See
   [Owner auth](#owner-auth-ticket-05).
 
-HTML pages come with ticket 03; personal access tokens and MCP OAuth with
-ticket 06; the domain and the data move with ticket 08.
+- Agent auth (ticket 06): personal access tokens and an OAuth 2.1
+  authorization server for MCP clients, `/admin/tokens`. See
+  [Agent auth](#agent-auth-ticket-06).
+
+HTML pages come with ticket 03; the MCP server with ticket 07; the domain
+and the data move with ticket 08.
 
 ## Layout
 
 | Module | Job |
 |---|---|
-| `router` | `/api/v1` → `api`, legacy paths → rate limit → `legacy`, `/login*` and `/logout` → `auth`, else 404 |
+| `router` | `/api/v1` → `api`, legacy paths → rate limit → `legacy`, `/login*` and `/logout` → `auth`, `/.well-known/oauth-*` and `/oauth/*` → `auth::oauth`, `/admin/tokens*` → `auth::admin`, else 404 |
 | `api` | registry dispatch: CORS, rate limit, owner auth, body cap, envelope, 201/405/zip |
-| `auth/` | `OwnerAuth` (the only write gate), sessions, CSRF, the sign-in routes, ZeptoMail, Google |
+| `auth/` | `OwnerAuth` (the only write gate), sessions, CSRF, the sign-in routes, ZeptoMail, Google; `pat` (personal tokens), `oauth/` (the OAuth server), `admin` (`/admin/tokens`) |
 | `backend/` | the `Backend` trait of the registry over `store/` and `enrich/` |
 | `store/` | the SQL (D1 dialect, `?1` parameters) |
 | `enrich/` | page/Supadata/YouTube metadata and the AI category pick |
@@ -42,7 +46,7 @@ SQL, with canned upstream answers.
 
 ```sh
 cd crates/bookmarks-worker
-printf 'DEV_OWNER_TOKEN=<16+ random characters>\nOWNER_EMAIL=you@example.com\n' > .dev.vars   # gitignored
+printf 'OWNER_EMAIL=you@example.com\nADMIN_PASSWORD=<12+ characters>\n' > .dev.vars   # gitignored
 npx wrangler@latest d1 migrations apply bookmarks --local
 npx wrangler@latest dev            # builds with worker-build, serves :8787
 ```
@@ -56,7 +60,6 @@ then `npx wrangler@latest d1 execute bookmarks --local --file /tmp/import.sql`.
 | `DB` | D1 binding | the database (`migrations/` at the repo root) |
 | `API_RATE_LIMITER` | Rate Limiting binding | 60 calls / 60 s per client IP, `/api/v1` and legacy |
 | `AUTH_RATE_LIMITER` | Rate Limiting binding | 5 sign-in attempts / 60 s per client IP |
-| `DEV_OWNER_TOKEN` | secret | Bearer token for write tools; unset or shorter than 16 → bearer writes are 401 (ticket 06 replaces it) |
 | `OWNER_EMAIL` | secret | the owner's address: the only one that gets a magic link or passes Google |
 | `ZEPTOMAIL_SEND_MAIL_TOKEN` | secret | ZeptoMail "Send Mail" token; unset → the magic link is written to the Worker log, and `ADMIN_PASSWORD` is allowed |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | secret | both set → "Continue with Google"; redirect URI `<origin>/login/google/callback` |
@@ -69,9 +72,12 @@ then `npx wrangler@latest d1 execute bookmarks --local --file /tmp/import.sql`.
 
 ## `/api/v1` with curl
 
+Sign in at `/login`, open `/admin/tokens`, create a personal access token
+(scope `write`) and copy it (it is shown once).
+
 ```sh
 B=http://localhost:8787
-T="Authorization: Bearer $DEV_OWNER_TOKEN"
+T="Authorization: Bearer bkm_…"   # your personal access token
 
 curl "$B/api/v1/openapi.json"
 curl "$B/api/v1/bookmarks?category=technology&limit=20&offset=0"   # list_bookmarks
@@ -94,7 +100,9 @@ curl -X PATCH "$B/api/v1/categories/15" -H "$T" -H 'content-type: application/js
 
 The sign-in routes have tests in `tests/auth_login.rs`,
 `tests/auth_session.rs` and `tests/auth_google.rs`. Each API route has tests in `tests/api.rs`, `tests/categories.rs`,
-`tests/save.rs` and `tests/okf.rs`; the legacy routes in `tests/legacy.rs`.
+`tests/save.rs` and `tests/okf.rs`; the legacy routes in `tests/legacy.rs`;
+agent auth in `tests/agent_pat.rs`, `tests/agent_oauth.rs`,
+`tests/agent_oauth_checks.rs` and `tests/agent_cimd.rs`.
 
 ## Owner auth (ticket 05)
 
@@ -139,9 +147,106 @@ let csrf = session.csrf_token(); // String, stable for the session
   its own form `POST` checks it with `session.verify_csrf(&field)`.
 - Sign-out is a form `POST /logout` with the hidden field `csrf_token`.
 
-`OwnerAuth::from_request` (write tools) accepts the `DEV_OWNER_TOKEN`
-bearer (no CSRF) or the session cookie; with the cookie, `POST`, `PUT`,
-`PATCH` and `DELETE` need `X-CSRF-Token`, else 403 `csrf_invalid`.
+`OwnerAuth::from_request` (write tools) accepts a bearer token (personal
+access token or OAuth access token, no CSRF) or the session cookie; with
+the cookie, `POST`, `PUT`, `PATCH` and `DELETE` need `X-CSRF-Token`, else
+403 `csrf_invalid`.
+
+## Agent auth (ticket 06)
+
+### Personal access tokens
+
+Made on `/admin/tokens` ("Agent access", signed-in owner only, every form
+with the session's CSRF token; a token can never make or revoke tokens):
+name, scope `read` or `write` (write implies read), expiry 30/90/365 days or
+never. The token (`bkm_` + 43 characters) is shown once; D1 keeps its
+SHA-256, a 4-character hint, the last use (to the minute) and the revoke
+time. The same page lists the connected OAuth apps and revokes one or all.
+
+```sh
+T="Authorization: Bearer bkm_…"
+curl -X POST "$B/api/v1/bookmarks" -H "$T" -H 'content-type: application/json' \
+  -d '{"url":"https://example.com/"}'        # write token: 201
+# a read token gets 403 insufficient_scope; a wrong, expired or revoked one 401 invalid_token
+```
+
+### OAuth 2.1 for MCP clients
+
+The Worker is the authorization server and the resource server.
+
+| Endpoint | What |
+|---|---|
+| `GET /.well-known/oauth-protected-resource` and `…/mcp` | RFC 9728, resource `<origin>/mcp` |
+| `GET /.well-known/oauth-protected-resource/api/v1` | RFC 9728, resource `<origin>/api/v1` |
+| `GET /.well-known/oauth-authorization-server` | RFC 8414 (issuer = origin) |
+| `POST /oauth/register` | RFC 7591 registration (JSON) |
+| `GET /oauth/authorize` | consent page (sign-in first, then back) |
+| `POST /oauth/authorize` | the consent form: Allow / Allow read only / Deny |
+| `POST /oauth/token` | `authorization_code` (PKCE S256) and `refresh_token` |
+| `POST /oauth/revoke` | RFC 7009; ends the whole grant |
+
+- Clients: a Client ID Metadata Document (`client_id` is its `https` URL;
+  fetched, checked and cached 10 minutes) or a registered client
+  (`bkmc_…`; `token_endpoint_auth_method` `none`, `client_secret_basic` or
+  `client_secret_post`).
+- Codes: 10 minutes, single use (a second use revokes the grant). Access
+  tokens `bkma_…`: 1 hour, bound to one resource. Refresh tokens `bkmr_…`:
+  30 days, rotated on every use; presenting a rotated one revokes the grant.
+- A 401 from `/api/v1` (or `/mcp`) carries `WWW-Authenticate: Bearer
+  resource_metadata="<origin>/.well-known/oauth-protected-resource/<path>"`
+  (plus `error="invalid_token"` when a token was refused); a read-only
+  token on a write tool gets 403 with `error="insufficient_scope",
+  scope="read write"`.
+
+Drive it with curl against `wrangler dev` (sign in first and keep the
+cookie jar; `V` is a PKCE verifier, `C` its S256 challenge):
+
+```sh
+curl -X POST $B/oauth/register -H 'content-type: application/json' \
+  -d '{"client_name":"curl","redirect_uris":["http://127.0.0.1:9999/cb"],"token_endpoint_auth_method":"none"}'
+# open $B/oauth/authorize?response_type=code&client_id=$CID&redirect_uri=…&code_challenge=$C&code_challenge_method=S256&state=x&resource=$B/mcp
+# press Allow; the browser goes to http://127.0.0.1:9999/cb?code=…&state=x&iss=…
+curl -X POST $B/oauth/token -d grant_type=authorization_code -d client_id=$CID \
+  -d code=$CODE -d code_verifier=$V -d redirect_uri=http://127.0.0.1:9999/cb
+curl -X POST $B/oauth/token -d grant_type=refresh_token -d client_id=$CID -d refresh_token=$RT
+```
+
+### Spec notes
+
+Followed: the MCP authorization specification, revision **2026-07-28**
+(modelcontextprotocol.io/specification/2026-07-28/basic/authorization), with
+OAuth 2.1 (draft-ietf-oauth-v2-1-13), RFC 9728, RFC 8414, RFC 8707,
+RFC 7591, RFC 7009, RFC 7636, RFC 9207 and
+draft-ietf-oauth-client-id-metadata-document-00.
+
+- That revision makes CIMD the preferred registration (`SHOULD`) and
+  deprecates DCR (kept for at least 12 months). Both are offered;
+  `client_id_metadata_document_supported: true` is advertised.
+- `code_challenge_methods_supported: ["S256"]` must be present or clients
+  refuse to go on; `plain` is refused.
+- `iss` is sent on every authorization response and
+  `authorization_response_iss_parameter_supported: true` is advertised.
+- Clients send `resource` (RFC 8707) in both requests; the server checks it
+  is one of its two resources and that tokens are used only there.
+- Public clients must get rotating refresh tokens; the server rotates for
+  every client.
+- Consent pages must show the redirect host and warn about `localhost`.
+- `cloudflare/workers-oauth-provider` (JS) was read for patterns, not used:
+  hashed tokens, grants as the unit of revocation, resource-bound tokens,
+  open CORS on the machine endpoints, and the `global_fetch_strictly_public`
+  flag for CIMD. One difference: it accepts the previous refresh token once
+  more (network retries); this server treats any reuse as theft, as OAuth
+  2.1 §4.14.2 suggests for public clients.
+
+### Checklist for ticket 07 (`/mcp`)
+
+- Call `OwnerAuth::from_request(host, req)` on `/mcp`: an OAuth token is
+  accepted there only if its audience is `<origin>/mcp`; then
+  `.require(AccessScope::Write)` for write tools, and answer auth errors
+  with `auth::with_challenge(req, &err, res)` (it builds the right
+  `resource_metadata` URL for `/mcp`).
+- Open CORS (and `Authorization` in the allowed headers) on `/mcp` for
+  browser clients like the MCP Inspector.
 
 ## Decisions
 
@@ -165,8 +270,9 @@ bearer (no CSRF) or the session cookie; with the cookie, `POST`, `PUT`,
   errors and preflights) and `openapi.json`. Writes have no CORS header, so a
   page on another origin cannot call them with a browser; the preflight
   allows only `GET`.
-- **Writes**: `OwnerAuth` compares the bearer token in constant time, or
-  takes a live session with its CSRF token. Bodies over 64 KiB are 413.
+- **Writes**: `OwnerAuth` looks the bearer token up by its SHA-256 (a
+  personal access token, or an OAuth access token for this resource) and
+  needs the `write` scope, or takes a live session with its CSRF token. Bodies over 64 KiB are 413.
 - **CSRF token**: SHA-256 of a fixed prefix and the session id. It needs no
   storage, stays the same for the session, and differs from the stored
   session hash.
@@ -186,6 +292,7 @@ bearer (no CSRF) or the session cookie; with the cookie, `POST`, `PUT`,
 
 Worker size (`worker-build --release`, `opt-level = 3`, LTO, `wasm-opt`):
 `index_bg.wasm` 2,053,303 bytes, **777 KB gzip**, plus `index.js` 28 KB.
+After ticket 06: 2,262,483 bytes, 856 KB gzip.
 The free plan limit is 3 MB compressed.
 
 `wrangler dev` has no CPU-time counter, so these are the **wall times** of

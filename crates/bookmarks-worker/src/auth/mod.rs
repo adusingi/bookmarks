@@ -25,25 +25,40 @@
 //!   checks it with `OwnerSession::verify_csrf(&field)`.
 //! - Sign-out: a form `POST /logout` with the hidden field `csrf_token`.
 //!
-//! # Write tools on `/api/v1`
+//! # Agent auth (ticket 06)
 //!
-//! [`OwnerAuth::from_request`] accepts (a) `Authorization: Bearer
-//! <DEV_OWNER_TOKEN>` (until ticket 06 brings personal access tokens), no
-//! CSRF needed; or (b) a live session cookie, and then an unsafe method
-//! (`POST`, `PUT`, `PATCH`, `DELETE`) must carry `X-CSRF-Token`.
+//! - Personal access tokens `bkm_…` ([`pat`]): made, listed and revoked on
+//!   `/admin/tokens` ([`admin`]) with a session + CSRF, never with a token.
+//! - OAuth 2.1 for MCP clients ([`oauth`]): the Worker is the authorization
+//!   server and the resource server; access tokens `bkma_…` (1 h) are bound
+//!   to `<origin>/mcp` or `<origin>/api/v1`, refresh tokens `bkmr_…` rotate.
+//!
+//! # Owner-only API calls
+//!
+//! [`OwnerAuth::from_request`] accepts (a) `Authorization: Bearer` with a
+//! personal access token or an OAuth access token for the request's
+//! resource, no CSRF needed; or (b) a live session cookie, and then an
+//! unsafe method (`POST`, `PUT`, `PATCH`, `DELETE`) must carry
+//! `X-CSRF-Token`. It returns the scope; [`OwnerAuth::require`] refuses a
+//! `read` credential on a write tool (403 `insufficient_scope`).
+//! [`with_challenge`] adds the `WWW-Authenticate` header to 401 and 403
+//! answers. Tokens are never logged.
 
+pub mod admin;
 mod config;
-mod crypto;
+pub(crate) mod crypto;
 mod email;
 mod forms;
 mod google;
+pub mod oauth;
+mod owner;
 mod page;
+pub mod pat;
 mod routes;
+pub mod scope;
 mod session;
 mod store;
 
-use bookmarks_tools::{ErrorKind, ToolError};
-use subtle::ConstantTimeEq;
 use url::form_urlencoded;
 
 use crate::host::Host;
@@ -52,15 +67,11 @@ use crate::http::{Request, Response};
 pub use config::AuthConfig;
 pub use email::{FROM_ADDRESS, ZEPTOMAIL_URL, magic_link_request};
 pub use google::{AUTH_URL as GOOGLE_AUTH_URL, TOKEN_URL as GOOGLE_TOKEN_URL};
+pub use owner::{Credential, INSUFFICIENT_SCOPE, INVALID_TOKEN, OwnerAuth, with_challenge};
 pub use page::{redirect, safe_next};
 pub use routes::{LOGIN_CSRF_COOKIE, handle, is_auth_path};
+pub use scope::AccessScope;
 pub use session::{OwnerSession, SESSION_COOKIE};
-
-/// Name of the development owner token secret.
-pub const DEV_OWNER_TOKEN: &str = "DEV_OWNER_TOKEN";
-
-/// Shortest accepted token: a guessable dev token is refused.
-const MIN_TOKEN_LEN: usize = 16;
 
 /// The signed-in owner of an HTML page request, or `None`. A storage
 /// failure counts as "not signed in" (the host logged it).
@@ -78,64 +89,4 @@ pub fn login_redirect(req: &Request) -> Response {
     }
     let next: String = form_urlencoded::byte_serialize(here.as_bytes()).collect();
     redirect(&format!("/login?next={next}"))
-}
-
-/// Proof that the request comes from the owner.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct OwnerAuth {
-    _private: (),
-}
-
-impl OwnerAuth {
-    /// Check the request's credential: a bearer token, or a session cookie
-    /// (with `X-CSRF-Token` on unsafe methods).
-    ///
-    /// # Errors
-    /// 401 `unauthorized` when there is no valid credential; 403
-    /// `csrf_invalid` for a cookie write without the session's CSRF token;
-    /// 500 when the session store fails.
-    pub async fn from_request(host: &dyn Host, req: &Request) -> Result<Self, ToolError> {
-        if let Some(header) = req.header("authorization") {
-            return Self::bearer(host, header);
-        }
-        let Some(session) = OwnerSession::from_request(host, req).await? else {
-            return Err(ToolError::unauthorized(
-                "This tool needs owner auth: sign in at /login, or send Authorization: Bearer <token>",
-            ));
-        };
-        let safe = matches!(req.method.as_str(), "GET" | "HEAD" | "OPTIONS");
-        if !safe && !session.verify_csrf(req.header("x-csrf-token").unwrap_or_default()) {
-            return Err(ToolError::new(
-                ErrorKind::Forbidden,
-                "csrf_invalid",
-                "A signed-in write needs the X-CSRF-Token header from the page's csrf-token meta tag",
-            ));
-        }
-        Ok(Self { _private: () })
-    }
-
-    fn bearer(host: &dyn Host, header: &str) -> Result<Self, ToolError> {
-        let Some(given) = header
-            .strip_prefix("Bearer ")
-            .or_else(|| header.strip_prefix("bearer "))
-            .map(str::trim)
-        else {
-            return Err(ToolError::unauthorized(
-                "This tool needs owner auth: send Authorization: Bearer <token>",
-            ));
-        };
-        let Some(expected) = host
-            .var(DEV_OWNER_TOKEN)
-            .filter(|t| t.len() >= MIN_TOKEN_LEN)
-        else {
-            return Err(ToolError::unauthorized(
-                "Bearer tokens are refused: no owner credential is configured on this install",
-            ));
-        };
-        if bool::from(given.as_bytes().ct_eq(expected.as_bytes())) {
-            Ok(Self { _private: () })
-        } else {
-            Err(ToolError::unauthorized("The owner token is not valid"))
-        }
-    }
 }
