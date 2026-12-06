@@ -21,7 +21,7 @@ import type { RenderCategory, RenderLink } from "../../lib/okf/render";
  */
 
 const OUT_DIR = path.resolve(process.cwd(), "knowledge");
-const SOURCE_LABEL = "the Curator Board database";
+const SOURCE_LABEL = "the Bookmarks database";
 
 async function loadLinks(db: ReturnType<typeof drizzle>): Promise<RenderLink[]> {
   const rows = await db

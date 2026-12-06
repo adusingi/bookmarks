@@ -47,7 +47,7 @@ export default async function HomePage() {
       <div className="board-shell">
         <header className="board-header">
           <div className="board-header-top">
-            <div className="board-eyebrow">Curator Board</div>
+            <div className="board-eyebrow">Bookmarks</div>
             <WeatherBadge defaultLat={process.env.WEATHER_LAT} defaultLon={process.env.WEATHER_LON} />
           </div>
           <h1 className="board-title">{boardTitle}</h1>
@@ -57,7 +57,7 @@ export default async function HomePage() {
         <footer className="board-footer">
           <div className="board-footer-links">
             <a
-              href="https://github.com/adusingi/curator-board/"
+              href="https://github.com/adusingi/bookmarks"
               target="_blank"
               rel="noopener noreferrer"
               className="board-footer-link"

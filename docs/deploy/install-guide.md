@@ -1,6 +1,6 @@
 # Install Guide
 
-*Curator Board setup guide.*
+*Bookmarks setup guide.*
 
 > **Prerequisites:** a Linux server or local machine with Docker, plus SSH access if deploying remotely.
 
@@ -9,8 +9,8 @@
 ## Step 1 — Clone the repository
 
 ```bash
-git clone <your-fork-or-clone-url> curator-board
-cd curator-board
+git clone https://github.com/adusingi/bookmarks.git bookmark
+cd bookmark
 ```
 
 If you plan to contribute changes upstream, fork the repository first and clone your fork.

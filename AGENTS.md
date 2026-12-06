@@ -1,4 +1,4 @@
-# AGENTS.md — Curator Board
+# AGENTS.md — Bookmarks
 
 Instructions for AI assistants working in this repository.
 
@@ -6,18 +6,19 @@ Instructions for AI assistants working in this repository.
 
 Before starting work, review these files in this order:
 
-1. [`docs/TASKS.md`](/Users/mac3jis/Documents/Code/p/curator-board/docs/TASKS.md) for the next active work item and any follow-ups already recorded.
-2. [`docs/PLANNING.md`](/Users/mac3jis/Documents/Code/p/curator-board/docs/PLANNING.md) for architecture, constraints, and phased delivery.
-3. [`docs/PRD.md`](/Users/mac3jis/Documents/Code/p/curator-board/docs/PRD.md) for product requirements and scope.
-4. [`README.md`](/Users/mac3jis/Documents/Code/p/curator-board/README.md) for repo-facing setup and usage instructions.
-5. [`docs/ARCHITECTURE.md`](/Users/mac3jis/Documents/Code/p/curator-board/docs/ARCHITECTURE.md) if it exists. This file should be generated or refreshed with the `architecture` skill when a comprehensive architecture document is needed.
+1. [`docs/rust-agent/map.md`](docs/rust-agent/map.md) for the active migration plan (Rust Worker on Cloudflare) and its tickets.
+2. [`docs/TASKS.md`](docs/TASKS.md) for the next active work item and any follow-ups already recorded.
+3. [`docs/PLANNING.md`](docs/PLANNING.md) for architecture, constraints, and phased delivery.
+4. [`docs/PRD.md`](docs/PRD.md) for product requirements and scope.
+5. [`README.md`](README.md) for repo-facing setup and usage instructions.
+6. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) if it exists. This file should be generated or refreshed with the `architecture` skill when a comprehensive architecture document is needed.
 
 If those files disagree, prefer `PRD.md` for product intent, `PLANNING.md` for implementation direction, and `TASKS.md` for immediate execution tracking.
 
 ## Product Context
 
-- This repo is the open-source Curator Board project.
-- Use `Curator Board` as the product and repo name. Do not introduce or preserve legacy `Resources` naming in docs, metadata, config defaults, or UI text unless a specific technical identifier still requires it.
+- This repo is the open-source Bookmarks project (GitHub: `adusingi/bookmarks`, served at bookmarks.mobayilo.com).
+- Use "Bookmarks" as the product name in UI text and docs. Use `bookmark` (singular) for technical identifiers: package name, cookies, crates (`bookmark-*`), the CLI. Do not reintroduce "Curator Board" or legacy "Resources" naming in docs, metadata, config defaults, or UI text unless a specific technical identifier still requires it.
 - The current release supports one admin per installed copy.
 - Telegram is the only ingestion channel in the current release.
 - Human admin auth and machine-to-machine auth must remain separate.
@@ -38,8 +39,8 @@ If those files disagree, prefer `PRD.md` for product intent, `PLANNING.md` for i
 - Keep changes aligned with the current roadmap instead of reopening settled product decisions.
 - When you complete work that changes behavior, update the relevant docs in the same task when practical.
 - When you finish a coherent feature slice or completed issue, commit it unless the user explicitly asks you not to.
-- If the user asks for architecture documentation, use the `architecture` skill to create or refresh [`docs/ARCHITECTURE.md`](/Users/mac3jis/Documents/Code/p/curator-board/docs/ARCHITECTURE.md).
-- When you finish a tracked task, mark it complete in [`docs/TASKS.md`](/Users/mac3jis/Documents/Code/p/curator-board/docs/TASKS.md). If you discover additional necessary work, add a follow-up item in the appropriate phase.
+- If the user asks for architecture documentation, use the `architecture` skill to create or refresh [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+- When you finish a tracked task, mark it complete in [`docs/TASKS.md`](docs/TASKS.md). If you discover additional necessary work, add a follow-up item in the appropriate phase.
 
 ## Code Standards
 
