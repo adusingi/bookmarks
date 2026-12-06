@@ -18,7 +18,7 @@ If those files disagree, prefer `PRD.md` for product intent, `PLANNING.md` for i
 ## Product Context
 
 - This repo is the open-source Bookmarks project (GitHub: `adusingi/bookmarks`, served at bookmarks.mobayilo.com).
-- Use "Bookmarks" as the product name in UI text and docs. Use `bookmark` (singular) for technical identifiers: package name, cookies, crates (`bookmark-*`), the CLI. Do not reintroduce "Curator Board" or legacy "Resources" naming in docs, metadata, config defaults, or UI text unless a specific technical identifier still requires it.
+- Use "Bookmarks" as the product name in UI text and docs. Use `bookmarks` for technical identifiers too: package name, cookies, storage keys, crates (`bookmarks-*`), the CLI, Cloudflare resource names. Do not reintroduce "Curator Board" or legacy "Resources" naming in docs, metadata, config defaults, or UI text unless a specific technical identifier still requires it.
 - The current release supports one admin per installed copy.
 - Telegram is the only ingestion channel in the current release.
 - Human admin auth and machine-to-machine auth must remain separate.

@@ -5,8 +5,8 @@ description: A workers-rs Worker on D1 with the tool registry, /api/v1 + OpenAPI
 ticket_type: feature
 status: todo
 blocked_by: [01]
-branch: feat/bookmark-worker
-timestamp: 2026-12-06T10:16:05+09:00
+branch: feat/bookmarks-worker
+timestamp: 2026-12-06T10:36:31+09:00
 ---
 
 # 02 — Rust Worker + D1 + tool registry + REST
@@ -15,9 +15,9 @@ Part of [the map](/docs/rust-agent/map.md).
 
 ## Scope
 
-- Crates `crates/bookmark-tools` (registry: name, agent-facing description, schemars
+- Crates `crates/bookmarks-tools` (registry: name, agent-facing description, schemars
   input/output, scope `public`|`write`, handler trait; no Worker types) and
-  `crates/bookmark-worker` (workers-rs, `worker-build`, its own `wrangler.jsonc`).
+  `crates/bookmarks-worker` (workers-rs, `worker-build`, its own `wrangler.jsonc`).
   Read current Cloudflare docs (workers-rs, D1, rate limiting, static assets) first.
 - **D1 schema** in `migrations/`: same tables and constraints as Postgres. `id INTEGER PRIMARY KEY`
   (explicit ids on import), `tags` as JSON text, `created_at` as the exact RFC 3339 text
@@ -33,7 +33,7 @@ Part of [the map](/docs/rust-agent/map.md).
   `GET /api/categories`, `GET /api/weather`, `GET /api/location` (Open-Meteo, Nominatim,
   CountriesNow proxied with the same timeouts). Old write routes return 410 with a pointer to `/api/v1`.
 - **Enrichment on save** (moved from the bot): if the caller sends no title, fetch the page
-  (byte cap, timeout), parse with `bookmark-core`; Supadata / YouTube oEmbed for social URLs;
+  (byte cap, timeout), parse with `bookmarks-core`; Supadata / YouTube oEmbed for social URLs;
   AI category pick (Anthropic, OpenAI, none → `other`, keys as Worker secrets; check the
   current default Haiku model id). Any enrichment failure falls back and still saves.
 - **OKF export**: `GET /api/v1/export/okf` returns a zip with the same files as `pnpm okf:export`.

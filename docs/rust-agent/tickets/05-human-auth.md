@@ -6,7 +6,7 @@ ticket_type: feature
 status: todo
 blocked_by: [02]
 branch: feat/human-auth
-timestamp: 2026-12-06T10:16:05+09:00
+timestamp: 2026-12-06T10:36:31+09:00
 ---
 
 # 05 — Human auth: magic link, Google, password fallback

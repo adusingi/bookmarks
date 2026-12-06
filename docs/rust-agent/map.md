@@ -1,12 +1,12 @@
 ---
 type: Map
-title: "Map: bookmark — Rust Worker + agent-ready"
-description: Why and how curator-board becomes bookmark, one Rust Cloudflare Worker with D1 that people and AI agents can use, with decisions, architecture and ticket order.
+title: "Map: Bookmarks — Rust Worker + agent-ready"
+description: Why and how curator-board becomes Bookmarks, one Rust Cloudflare Worker with D1 that people and AI agents can use, with decisions, architecture and ticket order.
 tags: [rust, cloudflare-workers, d1, mcp, utcp, a2a, oauth, agents]
-timestamp: 2026-12-06T10:16:05+09:00
+timestamp: 2026-12-06T10:36:31+09:00
 ---
 
-# Map: bookmark — Rust Worker + agent-ready
+# Map: Bookmarks — Rust Worker + agent-ready
 
 ## Status (2026-12-06)
 
@@ -18,7 +18,7 @@ timestamp: 2026-12-06T10:16:05+09:00
 People save links while they read, and later they ask their agent:
 "What did I save about D1 last month?" or "Save this page under Japan."
 Today only a Telegram bot can write, and nothing can be called by an agent.
-bookmark becomes one small Rust service that people use in the browser and agents
+Bookmarks becomes one small Rust service that people use in the browser and agents
 use through REST, UTCP and MCP, with the owner's data safe behind real auth.
 
 ## What exists today (discovery)
@@ -44,7 +44,7 @@ These replace the brief's defaults where they differ (changes are marked).
 
 | # | Decision | Why |
 |---|---|---|
-| D1 | **One pure Rust core crate `bookmark-core`**: URL rules, slug and OKF concept build/validate, OKF render, metadata parse from HTML, category-reply parse, input limits. serde + schemars types. No I/O; builds for wasm32. | One source of truth for the Worker, the CLI and the tests. |
+| D1 | **One pure Rust core crate `bookmarks-core`**: URL rules, slug and OKF concept build/validate, OKF render, metadata parse from HTML, category-reply parse, input limits. serde + schemars types. No I/O; builds for wasm32. | One source of truth for the Worker, the CLI and the tests. |
 | D2 | **Changed: no WASM in the browser and no React.** The Worker renders HTML in Rust (askama templates). A small vanilla TS bundle (Vite) does the interactive parts (filter, theme switcher, weather badge, admin forms). The CSS and themes stay; screenshots must match today's UI. | The UI has little logic; server HTML is simpler and faster than a SPA plus WASM. |
 | D3 | **Changed: Cloudflare only.** One Rust Worker (workers-rs) + D1. Docker Compose, Postgres and the Node bot are removed. Self-hosters deploy to their own Cloudflare account. Domain **bookmarks.mobayilo.com**; **news.infiniwa.com → 301** to the same path. Human auth = magic link to `OWNER_EMAIL` (ZeptoMail HTTP API); Google OAuth when `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` are set; `ADMIN_PASSWORD` only as the fallback when no email provider is set. Never WorkOS. | Low maintenance, zero ops, reuse world-time's Worker patterns. |
 | D4 | **REST (`/api/v1`) is the real interface.** OpenAPI, UTCP (`/utcp`), MCP (`/mcp`, Streamable HTTP, stateless, current revision + the older `initialize` handshake), the A2A agent card and `llms.txt` describe it. | Same as world-time. |
@@ -61,17 +61,17 @@ with no key the category is `other`. Enrichment failures never block a save.
 
 ```
 Cargo workspace (repo root)
-  crates/bookmark-core    pure Rust: url + slug + OKF concept/render, metadata parse,
+  crates/bookmarks-core    pure Rust: url + slug + OKF concept/render, metadata parse,
                           category-reply parse, limits (wasm32 + native)
-  crates/bookmark-tools   tool registry: each tool once (name, agent description,
+  crates/bookmarks-tools   tool registry: each tool once (name, agent description,
                           schemars input/output, scope read|write); shared by Worker + CLI
-  crates/bookmark-worker  workers-rs Worker + D1:
+  crates/bookmarks-worker  workers-rs Worker + D1:
                             HTML pages (askama): /, /admin, /login, /save, /agents
                             legacy GET /api/resources, /api/categories, /api/weather, /api/location
                             /api/v1/* (REST from the registry), /api/v1/openapi.json
                             /utcp, /mcp, /.well-known/agent-card.json, /llms.txt
                             /.well-known/oauth-*, /oauth/* (MCP OAuth), auth routes
-  crates/bookmark-cli     `bookmark` CLI on bookmark-tools (ticket 10)
+  crates/bookmarks-cli     `bookmarks` CLI on bookmarks-tools (ticket 10)
 web/                      vanilla TS + the current CSS, built by Vite into assets/
 migrations/               D1 SQL migrations
 fixtures/                 golden JSON from today's TS code
