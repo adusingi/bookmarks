@@ -1,213 +1,157 @@
 # Bookmarks
 
-Bookmarks is an open-source link curation app for collecting links through Telegram, organizing them into categories, and publishing them on a clean public board.
+Bookmarks is a small, open-source place for the links you save while you read.
+You save a page in one click; Bookmarks reads its title and description, picks a
+category (with your own AI key, or `other` without one) and shows it on a clean,
+themed public board. Your AI agent can search, read and save bookmarks for you
+through MCP, UTCP or a REST API.
 
-The repository currently includes:
+- One owner per install. Reading is public; writing needs the owner.
+- Runs on your own Cloudflare account: one Rust Worker and one D1 database.
+  No server, no Docker, no database to run. It is sized for the Workers free plan.
+- Every bookmark is a valid [OKF v0.1](docs/adr/0004-okf-native-resources.md)
+  concept; export the whole board as an OKF bundle at any time.
 
-- a public board and admin rendered by a Rust Cloudflare Worker (`crates/bookmarks-worker`, D1)
-- REST API routes for resources and categories
-- a session-based admin UI
-- PostgreSQL persistence via Drizzle
-- a TypeScript Telegram ingestion bot
+Live: [bookmarks.mobayilo.com](https://bookmarks.mobayilo.com)
 
-## Project Direction
+## Save links
 
-Bookmarks is now maintained as an open-source project.
+Sign in at `/login` (a magic link to your email, or Google), then open `/capture`:
 
-- self-hosted by default
-- one admin account per installation in the current release
-- Telegram-only ingestion in the current release
-- optional AI categorization
-- optional richer social and video metadata enrichment
-- Docker Compose deployment for the full stack
+- **Desktop:** drag the bookmarklet to your bookmarks bar. On any page, click it:
+  a small window shows the title, description and suggested category; press Save.
+- **iPhone and iPad:** install the Apple Shortcut from the same page and create its
+  token there. Share any page or post to "Save to Bookmarks".
 
-The public board ships with a built-in multi-theme interface.
+You edit bookmarks and categories at `/admin`.
 
-## Current Stack
+## Use Bookmarks with your AI
 
-- `crates/bookmarks-worker/` — the Rust Worker: pages (askama), `/api/v1`, legacy API, auth (see its README)
-- `web/` — the browser assets of the pages (Vite, Tailwind, vanilla TypeScript)
-- `lib/` + `db/` — Drizzle schema, migrations, seed scripts, and database access
-- `agent/` — TypeScript Telegram bot runtime
-- `docker-compose.prod.yml` — production compose for `postgres`, `board`, and `agent`
+Read tools (list, search, get, categories, OKF export) are public. Write tools
+(save, update, delete, categories) need the owner: OAuth for MCP clients, or a
+personal access token from `/admin/tokens` (scope `read` or `write`, shown once).
 
-## How It Works
-
-1. An admin sends a URL to the Telegram bot.
-2. The agent fetches Open Graph metadata and optional richer social/video metadata.
-3. The agent picks a category and writes the resource to the board API.
-4. The public site and JSON API expose the curated list.
-
-Current machine auth:
-
-- write routes use `BOARD_API_SECRET` via `x-api-key`
-
-Current human auth:
-
-- admin login via `ADMIN_PASSWORD`
-- session-based admin access
-
-## Local Development
-
-### Prerequisites
-
-- Node.js 22+
-- `pnpm`
-- Docker
-
-### 1. Start PostgreSQL
+| Interface | Where | For |
+|---|---|---|
+| MCP (Streamable HTTP) | `/mcp` | Claude, MCP Inspector and other MCP clients; OAuth 2.1 built in |
+| UTCP 1.0 manual | `/utcp` | UTCP clients (token in `bookmarks_BOOKMARKS_TOKEN`) |
+| REST | `/api/v1`, OpenAPI at `/api/v1/openapi.json` | scripts, `curl`, the iOS Shortcut |
+| A2A agent card | `/.well-known/agent-card.json` | agent directories |
+| Guide for agents | `/llms.txt` | any LLM |
 
 ```bash
-docker compose up -d
+# Claude Code: then run /mcp and authenticate (sign in as the owner, press Allow)
+claude mcp add --transport http bookmarks https://bookmarks.mobayilo.com/mcp
+
+# REST
+B=https://bookmarks.mobayilo.com
+curl "$B/api/v1/search?q=d1"
+curl -X POST "$B/api/v1/bookmarks" -H "Authorization: Bearer bkm_…" \
+  -H 'content-type: application/json' -d '{"url":"https://developers.cloudflare.com/d1/"}'
 ```
 
-### 2. Configure the board app
+In Claude (web and desktop): Settings → Connectors → Add custom connector →
+`https://<your domain>/mcp`. More examples (OAuth with curl, every route, error
+codes): [`crates/bookmarks-worker/README.md`](crates/bookmarks-worker/README.md).
+
+The old read API (`GET /api/resources`, `/api/categories`) still answers with the
+same JSON as before.
+
+## Self-host on Cloudflare
+
+You need a Cloudflare account, Rust 1.99+ with the `wasm32-unknown-unknown` target,
+`worker-build` 0.9 (`cargo install worker-build --version 0.9.0 --locked`),
+Node 24 and pnpm.
 
 ```bash
-cp .env.example .env.local
+git clone https://github.com/adusingi/bookmarks && cd bookmarks
+pnpm install
+pnpm exec wrangler login
+
+# 1. The database: put the printed database_id into wrangler.jsonc
+pnpm exec wrangler d1 create bookmarks
+pnpm exec wrangler d1 migrations apply bookmarks --remote
+
+# 2. Secrets (each command asks for the value)
+pnpm exec wrangler secret put OWNER_EMAIL
+pnpm exec wrangler secret put ZEPTOMAIL_SEND_MAIL_TOKEN
+# optional: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ADMIN_PASSWORD,
+#           ANTHROPIC_API_KEY or OPENAI_API_KEY, SUPADATA_API_KEY
+
+# 3. Deploy (builds the web assets and the Worker)
+pnpm exec wrangler deploy
 ```
 
-Required values in `.env.local`:
+Then add your domain: `"routes": [{ "pattern": "bookmarks.example.com", "custom_domain": true }]`
+in `wrangler.jsonc` and deploy again (or set `"workers_dev": true` to use
+`bookmarks.<subdomain>.workers.dev`).
 
-- `DATABASE_URL`
-- `BOARD_API_SECRET`
-- `ADMIN_PASSWORD`
+| Secret | Needed | What it does |
+|---|---|---|
+| `OWNER_EMAIL` | yes | the only address that can sign in |
+| `ZEPTOMAIL_SEND_MAIL_TOKEN` | for email sign-in | sends the magic link (ZeptoMail HTTP API) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | both set → "Continue with Google"; redirect URI `<origin>/login/google/callback` |
+| `ADMIN_PASSWORD` | no | fallback sign-in, only while no email provider is set (12+ characters) |
+| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | no | picks a category; without a key every bookmark goes to `other` |
+| `SUPADATA_API_KEY` | no | better titles for YouTube and social links |
 
-Optional:
+Plain settings in `wrangler.jsonc` `vars`: `AI_PROVIDER` (`anthropic`, `openai`,
+`none`; empty = the first key present), `AI_MODEL`, `WEATHER_LAT`/`WEATHER_LON`
+(the header weather badge). The rate-limit `namespace_id`s (1002, 1003) must be
+unique in your account. The magic-link sender address is `noreply@mobayilo.com`:
+self-hosters change `FROM_ADDRESS` in `crates/bookmarks-worker/src/auth/email.rs` to an address verified in
+their own ZeptoMail account, or use Google or the password fallback.
 
-- `ADMIN_SESSION_SECRET`
+**Coming from the old Docker version** (Next.js + Postgres + Telegram bot)? Move
+your data with the importer: it keeps every id, URL, slug, date, category and tag,
+and a checksum proves it. See [docs/RUNBOOK.md, "Postgres → D1 for self-hosters"](docs/RUNBOOK.md#postgres--d1-for-self-hosters).
 
-### 3. Install dependencies
+## Develop
 
 ```bash
-pnpm install --ignore-scripts
+pnpm install
+cp .dev.vars.example .dev.vars        # OWNER_EMAIL, ADMIN_PASSWORD
+pnpm exec wrangler d1 migrations apply bookmarks --local
+pnpm exec wrangler dev                # http://localhost:8787
 ```
 
-### 4. Prepare the database
+Checks (the same as CI):
 
 ```bash
-pnpm db:migrate
-pnpm db:seed
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+pnpm lint && pnpm typecheck && pnpm web:build
+pnpm exec wrangler deploy --dry-run --outdir /tmp/bookmarks-worker
 ```
 
-### 5. Run the web app
+Pushes to `development` upload a preview version; pushes to `main` apply the D1
+migrations and deploy (GitHub Actions, [docs/RUNBOOK.md](docs/RUNBOOK.md)).
 
-The board now runs in the Rust Worker on D1 (migration in progress, see
-[`docs/rust-agent/map.md`](docs/rust-agent/map.md)). Follow
-[`crates/bookmarks-worker/README.md`](crates/bookmarks-worker/README.md#run-locally):
+## Repository
 
-```bash
-cd crates/bookmarks-worker
-npx wrangler@latest d1 migrations apply bookmarks --local
-npx wrangler@latest dev
-```
+| Path | What |
+|---|---|
+| `crates/bookmarks-core` | pure Rust rules: URLs, slugs, OKF concepts, metadata parsing, search fold (also builds for wasm32) |
+| `crates/bookmarks-tools` | the tool registry: one definition per tool → REST, OpenAPI, MCP, UTCP, A2A, `llms.txt` |
+| `crates/bookmarks-worker` | the Cloudflare Worker (workers-rs, askama pages, D1) |
+| `web/` | the browser assets: CSS, themes and a small TypeScript bundle (Vite) |
+| `migrations/` | D1 schema |
+| `scripts/pg-to-d1/` | the one-time Postgres → D1 importer, checksums and a dry run |
+| `fixtures/` | golden data from the old TypeScript app that the Rust code is tested against |
+| `wrangler.jsonc` | the Worker config |
 
-Board URL: [http://localhost:8787](http://localhost:8787)
+## Docs
 
-### 6. Run the Telegram bot
-
-In a second terminal:
-
-```bash
-cp agent/.env.example agent/.env
-pnpm agent:start
-```
-
-Required values in `agent/.env`:
-
-- `TELEGRAM_BOT_TOKEN`
-- `TELEGRAM_OWNER_ID`
-- `BOARD_API_SECRET`
-- `BOARD_API_URL=http://localhost:3000`
-
-Optional:
-
-- `AI_PROVIDER` (`auto`, `anthropic`, `openai`, or `none`)
-- `AI_MODEL`
-- `ANTHROPIC_API_KEY`
-- `OPENAI_API_KEY`
-- `SUPADATA_API_KEY`
-- `CLAUDE_MODEL` (legacy Anthropic override; `AI_MODEL` takes precedence)
-
-## Common Commands
-
-```bash
-pnpm build        # web/ assets (Vite)
-pnpm lint
-pnpm typecheck
-pnpm db:migrate
-pnpm db:seed
-pnpm db:generate
-pnpm db:studio
-```
-
-Agent:
-
-```bash
-pnpm agent:start
-```
-
-## API Surface
-
-### Public read endpoints
-
-- `GET /api/resources`
-- `GET /api/resources?category=<slug>`
-- `GET /api/resources?q=<query>`
-- `GET /api/categories`
-
-### Protected write endpoints
-
-- `POST /api/resources`
-- `PATCH /api/resources/:id`
-- `DELETE /api/resources/:id`
-- `POST /api/categories`
-- `PATCH /api/categories/:id`
-
-Machine write requests require:
-
-```text
-x-api-key: <BOARD_API_SECRET>
-```
-
-Example:
-
-```bash
-curl -X POST http://localhost:3000/api/resources \
-  -H "Content-Type: application/json" \
-  -H "x-api-key: <BOARD_API_SECRET>" \
-  -d '{"url":"https://example.com","title":"Example","categorySlug":"other"}'
-```
-
-## Deployment
-
-Run the full stack locally or on a server with:
-
-```bash
-docker compose -f docker-compose.prod.yml up -d --build
-```
-
-See [docs/deploy/install-guide.md](./docs/deploy/install-guide.md) for a step-by-step setup guide.
-
-## Contributing
-
-Open an issue or submit a pull request if you want to improve Bookmarks. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the current workflow.
+- [docs/RUNBOOK.md](docs/RUNBOOK.md) — operations: setup, deploy, cutover, rollback, recovery
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how it fits together
+- [docs/PRD.md](docs/PRD.md) and [docs/PLANNING.md](docs/PLANNING.md) — product and direction
+- [docs/rust-agent/map.md](docs/rust-agent/map.md) — the migration plan and its tickets
+- [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Support
 
 - Support the project: [Buy Me a Coffee](https://buymeacoffee.com/adusingi)
 - Source code: [GitHub](https://github.com/adusingi/bookmarks)
 
-## Key Docs
-
-- [docs/deploy/install-guide.md](./docs/deploy/install-guide.md) — setup guide
-- [docs/deploy/deploy-docker.md](./docs/deploy/deploy-docker.md) — Docker full-stack reference
-- [docs/deploy/deploy-bot.md](./docs/deploy/deploy-bot.md) — standalone bot deployment
-- [docs/RUNBOOK.md](./docs/RUNBOOK.md) — local development and operational notes
-- [docs/TASKS.md](./docs/TASKS.md) — active implementation tracker
-
-## Notes
-
-- Secrets should be injected at runtime, not baked into images.
-- Human admin auth and bot auth are intentionally separate.
-- If no AI provider key is configured, ingestion still works and falls back to category `other`.
+MIT licensed.

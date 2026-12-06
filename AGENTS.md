@@ -19,9 +19,9 @@ If those files disagree, prefer `PRD.md` for product intent, `PLANNING.md` for i
 
 - This repo is the open-source Bookmarks project (GitHub: `adusingi/bookmarks`, served at bookmarks.mobayilo.com).
 - Use "Bookmarks" as the product name in UI text and docs. Use `bookmarks` for technical identifiers too: package name, cookies, storage keys, crates (`bookmarks-*`), the CLI, Cloudflare resource names. Do not reintroduce "Curator Board" or legacy "Resources" naming in docs, metadata, config defaults, or UI text unless a specific technical identifier still requires it.
-- The current release supports one admin per installed copy.
-- Telegram is the only ingestion channel in the current release.
-- Human admin auth and machine-to-machine auth must remain separate.
+- The current release supports one owner per installed copy. Reads are public; writes need the owner.
+- Capture is the bookmarklet (`/save`, a same-origin POST with CSRF; a GET never writes) and the iOS Shortcut (`/api/v1` with a personal access token). Agents use MCP, UTCP and REST, all generated from the one tool registry (`crates/bookmarks-tools`).
+- Human sessions and machine credentials (personal access tokens, OAuth for MCP) must remain separate.
 - The project must continue to work without an AI provider key by falling back to category `other`.
 
 ## Branch Rules
@@ -44,7 +44,7 @@ If those files disagree, prefer `PRD.md` for product intent, `PLANNING.md` for i
 
 ## Code Standards
 
-- TypeScript should stay strict. Avoid `any` unless there is a strong, documented reason.
+- Rust: `cargo fmt`, clippy with `-D warnings` (native, and wasm32 for core, tools and worker). TypeScript stays strict; avoid `any` unless there is a strong, documented reason.
 - Validate external inputs at boundaries.
 - Keep modules focused and easy to scan.
 - As a guideline, prefer files under 300 lines; treat files over 500 lines as refactor candidates when touched materially.
@@ -53,15 +53,18 @@ If those files disagree, prefer `PRD.md` for product intent, `PLANNING.md` for i
 
 ## Repo-Specific Guardrails
 
-- Do not reintroduce browser-side entry or storage of `BOARD_API_SECRET` for human admin flows.
-- `ADMIN_PASSWORD` is for human login; `BOARD_API_SECRET` is for machine writes.
-- Keep AI categorization provider-agnostic.
-- Optional enrichment failures must not block ingestion.
-- The canonical deployment is the full stack via Docker Compose (board + bot + postgres together).
+- The canonical deployment is one Cloudflare Worker + D1 (`wrangler.jsonc` at the repo root), deployed by `.github/workflows/deploy.yml`. Do not reintroduce Docker, Postgres, a Node server or a bot.
+- Human sign-in is a magic link to `OWNER_EMAIL` (ZeptoMail HTTP API), Google when its secrets are set, and `ADMIN_PASSWORD` only as the fallback while no email provider is set. It gives a session cookie; cookie writes need the CSRF token. Never WorkOS.
+- Agents and scripts use personal access tokens (hashed in D1, scopes `read`/`write`) or OAuth 2.1 tokens for MCP. A session never stands in for a token and a token never makes or revokes tokens.
+- Never expose a token or secret to the browser: no token in HTML, JavaScript, `localStorage` or URLs, except the one-time display of a new personal token to the signed-in owner.
+- Secrets go in `wrangler secret put` (or `.dev.vars` locally), never in `wrangler.jsonc`.
+- D1 migrations are additive: production applies them before the new code, and preview versions share the production database.
+- Keep AI categorization provider-agnostic. Without a key the category is `other`.
+- Optional enrichment failures must not block a save.
 
 ## Verification
 
-- Run the narrowest relevant checks for the changed area first.
+- Run the narrowest relevant checks for the changed area first. The full set is in [`docs/RUNBOOK.md`](docs/RUNBOOK.md) ("Checks"), the same as CI; run `actionlint` after editing `.github/`.
 - If you cannot run verification, say so clearly.
 - Do not claim a path is production-ready unless the code and docs in this repo support that statement.
 
