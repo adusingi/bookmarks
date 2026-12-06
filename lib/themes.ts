@@ -1,5 +1,5 @@
 export const DEFAULT_THEME_ID = "mobayilo";
-export const THEME_STORAGE_KEY = "bookmark-theme";
+export const THEME_STORAGE_KEY = "bookmarks-theme";
 
 type ThemeDefinition = {
   id: string;

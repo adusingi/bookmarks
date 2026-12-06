@@ -42,7 +42,7 @@ async function fetchCity(lat: string, lon: string): Promise<string | null> {
   try {
     const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`;
     const res = await fetch(url, {
-      headers: { "User-Agent": "bookmark/1.0" },
+      headers: { "User-Agent": "bookmarks/1.0" },
       signal: AbortSignal.timeout(5_000),
     });
     if (!res.ok) return null;

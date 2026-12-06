@@ -9,8 +9,8 @@
 ## Step 1 — Clone the repository
 
 ```bash
-git clone https://github.com/adusingi/bookmarks.git bookmark
-cd bookmark
+git clone https://github.com/adusingi/bookmarks.git bookmarks
+cd bookmarks
 ```
 
 If you plan to contribute changes upstream, fork the repository first and clone your fork.

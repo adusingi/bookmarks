@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { WeatherPayload } from "@/app/api/weather/route";
 import type { CountryItem, SearchResult } from "@/app/api/location/route";
 
-const LOCATION_KEY = "bookmark-location";
+const LOCATION_KEY = "bookmarks-location";
 const POLL_MS = 30 * 60 * 1000;
 const TICK_MS = 30_000;
 

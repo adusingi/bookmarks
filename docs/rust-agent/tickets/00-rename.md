@@ -1,21 +1,21 @@
 ---
 type: Ticket
-title: "00 — Rename curator-board to bookmark"
+title: "00 — Rename curator-board to Bookmarks"
 description: Replace the old curator-board name in package names, docs, metadata and agent instructions; the owner decides the GitHub repo and production names.
 ticket_type: chore
 status: done
 blocked_by: []
 branch: chore/rename-bookmark
-timestamp: 2026-12-06T10:28:04+09:00
+timestamp: 2026-12-06T10:36:41+09:00
 ---
 
-# 00 — Rename curator-board to bookmark
+# 00 — Rename curator-board to Bookmarks
 
 Part of [the map](/docs/rust-agent/map.md).
 
 ## Scope
 
-- The folder is already `~/Documents/Code/p/bookmark` (done before this plan).
+- The folder was renamed to `~/Documents/Code/p/bookmark` before this plan, and to `~/Documents/Code/p/bookmarks` after ticket 01 (owner, 2026-12-06).
 - Rename technical identifiers: `package.json` name, cookie names and HMAC scopes only if
   a migration note says so (changing `curator_admin_session` logs the owner out once: OK),
   the Nominatim `User-Agent`, docs (README, PRD, PLANNING, ARCHITECTURE, RUNBOOK, TASKS,
@@ -32,8 +32,7 @@ Part of [the map](/docs/rust-agent/map.md).
   **Answer (2026-12-06): done by the CTO, as `adusingi/bookmarks`.** Use `https://github.com/adusingi/bookmarks` everywhere.
 - The footer link "clone this project" follows the repo answer.
   **Answer:** it points to `https://github.com/adusingi/bookmarks`.
-- Technical identifiers use the singular `bookmark`: package.json `"name": "bookmark"`,
-  future crates `bookmark-*`, the CLI `bookmark`. The local folder is `bookmark`.
+- Technical identifiers: first the singular `bookmark`. **Changed by the owner (2026-12-06): use `bookmarks` everywhere**: package name, cookies, storage keys, crates `bookmarks-*`, the CLI `bookmarks`, Cloudflare resources, the local folder. Applied on `chore/bookmarks-naming`.
 
 ## Done when
 
@@ -65,3 +64,11 @@ Part of [the map](/docs/rust-agent/map.md).
   `curator_board` user/password/db), `.env.example`, `docs/RUNBOOK.md`,
   `docs/deploy/deploy-docker.md`, `docs/deploy/install-guide.md`: compose project and database
   names. Production data lives in them; ticket 08 removes them.
+
+### Follow-up: plural names (owner, 2026-12-06)
+
+On `chore/bookmarks-naming` all `bookmark` technical identifiers above became `bookmarks`:
+`package.json` name, cookie `bookmarks_admin_session`, HMAC scope `bookmarks-admin-session`,
+storage keys `bookmarks-theme` / `bookmarks-location`, User-Agent `bookmarks/1.0`, and the
+planned crates, CLI and D1 database. Nothing was deployed with the singular names, so users
+see no extra change.

@@ -6,7 +6,7 @@ ticket_type: chore
 status: todo
 blocked_by: [03, 04, 07]
 branch: chore/ci-cutover
-timestamp: 2026-12-06T10:16:05+09:00
+timestamp: 2026-12-06T10:36:31+09:00
 ---
 
 # 08 — CI, data move and cutover to bookmarks.mobayilo.com
@@ -26,7 +26,7 @@ Part of [the map](/docs/rust-agent/map.md) (D3, D6).
 
 ## Owner-gated steps (CTO asks before each)
 
-1. Cloudflare API token as a repo secret; create D1 `bookmark`; set Worker secrets.
+1. Cloudflare API token as a repo secret; create D1 `bookmarks`; set Worker secrets.
 2. Export production Postgres from Dokploy (`pg_dump --data-only`); dry-run the import into a
    preview D1 and compare row counts + a checksum of (id, url, slug, created_at).
 3. Push `development` → `main`; first deploy; check on the workers.dev URL.

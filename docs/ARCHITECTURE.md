@@ -6,7 +6,7 @@
 ## 1. PROJECT STRUCTURE
 
 ```
-bookmark/
+bookmarks/
 ├── app/                        # Next.js 16 App Router — pages and API routes
 │   ├── api/
 │   │   ├── categories/

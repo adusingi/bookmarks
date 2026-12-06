@@ -19,16 +19,16 @@ The bot is included in the full stack. See [deploy-docker.md](./deploy-docker.md
 Build and run the agent image:
 
 ```bash
-docker build -f agent/Dockerfile -t bookmark-agent .
+docker build -f agent/Dockerfile -t bookmarks-agent .
 
-docker run -d --name bookmark-agent --restart unless-stopped \
+docker run -d --name bookmarks-agent --restart unless-stopped \
   -e TELEGRAM_BOT_TOKEN="<token>" \
   -e TELEGRAM_OWNER_ID="<your-telegram-id>" \
   -e BOARD_API_URL="https://<your-board-domain>" \
   -e BOARD_API_SECRET="<same-as-board>" \
   -e AI_PROVIDER="auto" \
   -e ANTHROPIC_API_KEY="<optional>" \
-  bookmark-agent
+  bookmarks-agent
 ```
 
 ## Option C — Direct Node.js process
@@ -51,7 +51,7 @@ To keep the process running across reboots, use a process manager such as `pm2`:
 
 ```bash
 npm install -g pm2
-pm2 start "pnpm agent:start" --name bookmark-agent
+pm2 start "pnpm agent:start" --name bookmarks-agent
 pm2 save
 pm2 startup
 ```
@@ -90,10 +90,10 @@ Optional metadata enrichment:
 
 ```bash
 # Docker
-docker logs bookmark-agent -f
+docker logs bookmarks-agent -f
 
 # pm2
-pm2 logs bookmark-agent
+pm2 logs bookmarks-agent
 ```
 
 ## Without an AI key

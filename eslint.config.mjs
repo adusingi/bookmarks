@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Agent worktrees and Rust build output are not part of this app.
+    ".claude/**",
+    "target/**",
   ]),
 ]);
 
