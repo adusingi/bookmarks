@@ -3,7 +3,6 @@
 use std::future::Future;
 use std::pin::Pin;
 
-use schemars::generate::SchemaSettings;
 use schemars::{JsonSchema, Schema, SchemaGenerator};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -12,6 +11,7 @@ use serde_json::value::RawValue;
 
 use crate::backend::Backend;
 use crate::error::ToolError;
+use crate::schema::root_schema;
 
 /// A tool call in progress: a boxed, single-threaded future of the output
 /// JSON, serialized once in struct field order.
@@ -276,32 +276,4 @@ fn call_erased<T: Tool>(backend: &dyn Backend, input: Value) -> ToolFuture<'_> {
         let output = T::call(backend, input).await?;
         serde_json::value::to_raw_value(&output).map_err(|_| ToolError::internal())
     })
-}
-
-fn root_schema<T: JsonSchema>() -> Schema {
-    SchemaGenerator::new(schema_settings(SchemaSettings::draft2020_12()))
-        .into_root_schema_for::<T>()
-}
-
-/// `base` plus the rules every agent-facing schema follows.
-#[must_use]
-pub fn schema_settings(base: SchemaSettings) -> SchemaSettings {
-    base.with_transform(portable)
-}
-
-/// Make schemars output portable across agent clients: number formats that
-/// are not JSON Schema formats (`int64`, `uint32`, …) are dropped; the
-/// `minimum`/`maximum` keywords carry the limits.
-fn portable(schema: &mut Schema) {
-    if let Some(obj) = schema.as_object_mut() {
-        let numeric = |f: &str| f == "double" || f.trim_start_matches('u').starts_with("int");
-        if obj
-            .get("format")
-            .and_then(Value::as_str)
-            .is_some_and(numeric)
-        {
-            obj.remove("format");
-        }
-    }
-    schemars::transform::transform_subschemas(&mut portable, schema);
 }

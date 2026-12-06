@@ -5,8 +5,9 @@ use schemars::generate::SchemaSettings;
 use serde_json::{Map, Value, json};
 
 use crate::TOOLS;
-use crate::def::{ParamKind, RestInput, RestOutput, Scope, ToolDef, schema_settings};
+use crate::def::{ParamKind, RestInput, RestOutput, Scope, ToolDef};
 use crate::error::ErrorBody;
+use crate::schema::schema_settings;
 
 const DESCRIPTION: &str = "Bookmarks: a personal board of saved links, for people and agents. \
     Read tools are public; write tools need the owner's bearer token. Every JSON response is an \

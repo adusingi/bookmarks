@@ -19,6 +19,7 @@ mod def;
 mod error;
 mod openapi;
 pub mod rest;
+mod schema;
 mod types;
 
 pub use backend::Backend;
@@ -28,10 +29,11 @@ pub use catalog::{
 };
 pub use def::{
     Effects, Method, Param, ParamKind, Rest, RestInput, RestOutput, Scope, Tool, ToolDef,
-    ToolFuture, schema_settings,
+    ToolFuture,
 };
 pub use error::{ErrorBody, ErrorKind, ToolError};
 pub use openapi::openapi;
+pub use schema::schema_settings;
 pub use types::{
     BookmarkPage, CategoryCount, CategoryList, DEFAULT_LIMIT, Deleted, Enrichment,
     GetBookmarkInput, IdInput, ListBookmarksInput, MAX_LIMIT, MAX_QUERY_CHARS, NoInput, OkfBundle,
