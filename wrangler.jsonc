@@ -91,16 +91,15 @@
     "WEATHER_LAT": "",
     "WEATHER_LON": ""
   },
-  // No routes until the cutover. Cutover step 3 (docs/runbook/cutover.md,
-  // 2026-12-06): "workers_dev" is true to check the first deploy on
-  // bookmarks.<subdomain>.workers.dev; at step 5 add
-  //   "routes": [{ "pattern": "bookmarks.mobayilo.com", "custom_domain": true }]
-  // and set "workers_dev" back to false. Wrangler treats this config as the
+  // Production domain since cutover step 5 (docs/runbook/cutover.md,
+  // 2026-12-06): bookmarks.mobayilo.com is a Worker custom domain; the
+  // workers.dev URL is off. Wrangler treats this config as the
   // source of truth: a deploy without the route removes the domain.
   // Previews are the separate Worker in env.preview, so production has no
   // Version URLs. Both are set explicitly: their defaults change once
   // `routes` exist.
-  "workers_dev": true,
+  "routes": [{ "pattern": "bookmarks.mobayilo.com", "custom_domain": true }],
+  "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": true, "head_sampling_rate": 1 },
 
@@ -146,6 +145,9 @@
         "WEATHER_LAT": "",
         "WEATHER_LON": ""
       },
+      // No custom domain: without this, the preview inherits the production
+      // route and a preview deploy would take bookmarks.mobayilo.com.
+      "routes": [],
       "workers_dev": true,
       "preview_urls": false
     }
