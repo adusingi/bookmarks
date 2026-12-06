@@ -1,0 +1,167 @@
+{
+  "generator": "scripts/gen-fixtures.ts",
+  "cases": [
+    {
+      "file": "og-basic.html",
+      "url": "https://www.example.com/og-basic",
+      "title": "Getting started with D1",
+      "description": "Create a serverless SQL database and query it from a Worker."
+    },
+    {
+      "file": "title-only.html",
+      "url": "https://www.example.com/title-only",
+      "title": "Tom & Jerry's — \"Best\" of 2026 🚀",
+      "description": null
+    },
+    {
+      "file": "name-description.html",
+      "url": "https://www.example.com/name-description",
+      "title": "A blog post about Rust",
+      "description": "Why we rewrote our service in Rust & what we learned."
+    },
+    {
+      "file": "empty-og-description.html",
+      "url": "https://www.example.com/empty-og-description",
+      "title": "Empty OG description",
+      "description": "The name=description fallback wins."
+    },
+    {
+      "file": "entities-japanese.html",
+      "url": "https://www.example.com/entities-japanese",
+      "title": "東京の天気予報 – 「晴れ」 のち 曇り",
+      "description": "He said \"hi\" & left 'quietly' © 2026 …"
+    },
+    {
+      "file": "name-title-first.html",
+      "url": "https://www.example.com/name-title-first",
+      "title": "The name=title tag comes first",
+      "description": null
+    },
+    {
+      "file": "svg-titles-in-body.html",
+      "url": "https://www.example.com/svg-titles-in-body",
+      "title": "Icon gallerySearch iconMenu icon",
+      "description": null
+    },
+    {
+      "file": "meta-in-body.html",
+      "url": "https://www.example.com/meta-in-body",
+      "title": "A late og:title inside body",
+      "description": "A late description inside body"
+    },
+    {
+      "file": "script-and-comment.html",
+      "url": "https://www.example.com/script-and-comment",
+      "title": "Real title",
+      "description": "Real description"
+    },
+    {
+      "file": "uppercase-tags.html",
+      "url": "https://www.example.com/uppercase-tags",
+      "title": "Uppercase OG title",
+      "description": "Uppercase description"
+    },
+    {
+      "file": "no-head-tags.html",
+      "url": "https://www.example.com/no-head-tags",
+      "title": "Minimal page without head or body tags",
+      "description": "Browsers infer the head."
+    },
+    {
+      "file": "quoting-styles.html",
+      "url": "https://www.example.com/quoting-styles",
+      "title": "Single 'quoted' title",
+      "description": "unquoted-description"
+    },
+    {
+      "file": "whitespace-og-title.html",
+      "url": "https://www.example.com/whitespace-og-title",
+      "title": "Fallback title with tab",
+      "description": "Multi-line\n  description"
+    },
+    {
+      "file": "two-titles.html",
+      "url": "https://www.example.com/two-titles",
+      "title": "FirstSecond",
+      "description": null
+    },
+    {
+      "file": "title-markup.html",
+      "url": "https://www.example.com/title-markup",
+      "title": "A <b>bold</b> <claim>",
+      "description": null
+    },
+    {
+      "file": "noscript-meta.html",
+      "url": "https://www.example.com/noscript-meta",
+      "title": "Noscript page",
+      "description": "After noscript"
+    },
+    {
+      "file": "crlf.html",
+      "url": "https://www.example.com/crlf",
+      "title": "Line one\nline two",
+      "description": "Desc line one\ndesc line two"
+    },
+    {
+      "file": "og-content-missing.html",
+      "url": "https://www.example.com/og-content-missing",
+      "title": "Title wins",
+      "description": null
+    },
+    {
+      "file": "stray-element-in-head.html",
+      "url": "https://www.example.com/stray-element-in-head",
+      "title": "Stray element page",
+      "description": "Meta after a stray div"
+    },
+    {
+      "file": "numeric-refs.html",
+      "url": "https://www.example.com/numeric-refs",
+      "title": "Price € € � & &x ¬it; &",
+      "description": "a & b &ampx c &notit; d — e"
+    },
+    {
+      "file": "no-metadata.html",
+      "url": "https://www.example.com/no-metadata",
+      "title": "example.com",
+      "description": null
+    },
+    {
+      "file": "no-metadata.html",
+      "url": "https://blog.example.org:8080/post?id=1",
+      "title": "blog.example.org",
+      "description": null
+    },
+    {
+      "file": "no-metadata.html",
+      "url": "http://[::1]:3000/",
+      "title": "[::1]",
+      "description": null
+    },
+    {
+      "file": "no-metadata.html",
+      "url": "https://WWW.Example.COM/Upper",
+      "title": "example.com",
+      "description": null
+    },
+    {
+      "file": "no-metadata.html",
+      "url": "https://www.www.example.com/",
+      "title": "www.example.com",
+      "description": null
+    },
+    {
+      "file": "no-metadata.html",
+      "url": "not a url",
+      "title": "not a url",
+      "description": null
+    },
+    {
+      "file": "no-metadata.html",
+      "url": "mailto:someone@example.com",
+      "title": "",
+      "description": null
+    }
+  ]
+}

@@ -13,7 +13,8 @@
     "db:backfill": "tsx --env-file .env.local db/backfill-okf.ts",
     "db:generate": "drizzle-kit generate",
     "db:studio": "drizzle-kit studio",
-    "okf:export": "tsx --env-file .env.local scripts/okf/export-okf.ts"
+    "okf:export": "tsx --env-file .env.local scripts/okf/export-okf.ts",
+    "fixtures": "tsx scripts/gen-fixtures.ts"
   },
   "dependencies": {
     "cheerio": "^1.2.0",

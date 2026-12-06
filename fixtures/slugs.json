@@ -1,0 +1,483 @@
+{
+  "generator": "scripts/gen-fixtures.ts",
+  "slugify": [
+    {
+      "input": "Hello World",
+      "slug": "hello-world"
+    },
+    {
+      "input": "Café au lait",
+      "slug": "cafe-au-lait"
+    },
+    {
+      "input": "Crème brûlée — the 10 best recipes (2026 edition)",
+      "slug": "creme-brulee-the-10-best-recipes-2026-edition"
+    },
+    {
+      "input": "Äpfel decomposed",
+      "slug": "apfel-decomposed"
+    },
+    {
+      "input": "Ｆｕｌｌｗｉｄｔｈ ＴＥＸＴ ０１２",
+      "slug": "fullwidth-text-012"
+    },
+    {
+      "input": "ﬁnancial ﬂow ﬀ",
+      "slug": "financial-flow-ff"
+    },
+    {
+      "input": "İstanbul İzmir",
+      "slug": "istanbul-izmir"
+    },
+    {
+      "input": "ℌello ™ Trade™",
+      "slug": "ello-trade"
+    },
+    {
+      "input": "Ǆemal ǅ ǆ",
+      "slug": "dzemal-dz-dz"
+    },
+    {
+      "input": "½ price ① ² ⅻ Ⅻ",
+      "slug": "1-2-price-1-2-xii-xii"
+    },
+    {
+      "input": "Kelvin Å ㏏ ㎏",
+      "slug": "kelvin-a-kt-kg"
+    },
+    {
+      "input": "Ωmega Σίσυφος ΣΑΣ",
+      "slug": "mega"
+    },
+    {
+      "input": "Ærøskøbing straße Łódź",
+      "slug": "r-sk-bing-stra-e-odz"
+    },
+    {
+      "input": "東京の天気",
+      "slug": ""
+    },
+    {
+      "input": "🚀 Launch 🎉 day",
+      "slug": "launch-day"
+    },
+    {
+      "input": "👩‍👩‍👧 family emoji",
+      "slug": "family-emoji"
+    },
+    {
+      "input": "e᷀x combining supplement",
+      "slug": "e-x-combining-supplement"
+    },
+    {
+      "input": "C++ & Rust: \"quoted\" <tags> 'single'",
+      "slug": "c-rust-quoted-tags-single"
+    },
+    {
+      "input": "tabs\tand\nnewlines\r\nhere",
+      "slug": "tabs-and-newlines-here"
+    },
+    {
+      "input": "",
+      "slug": ""
+    },
+    {
+      "input": "   ",
+      "slug": ""
+    },
+    {
+      "input": "---",
+      "slug": ""
+    },
+    {
+      "input": "-leading and trailing-",
+      "slug": "leading-and-trailing"
+    },
+    {
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa b",
+      "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-b",
+      "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa--bc",
+      "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-b"
+    },
+    {
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "slug": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "input": "The complete and unabridged guide to building reliable distributed systems with Rust, WebAssembly and Cloudflare Workers in 2026",
+      "slug": "the-complete-and-unabridged-guide-to-building-reliable-distr"
+    },
+    {
+      "input": "ÀÁÂÃÄÅ àáâãäå ÇçÑñ ÈÉÊË",
+      "slug": "aaaaaa-aaaaaa-ccnn-eeee"
+    },
+    {
+      "input": "Ǳ ǲ ǳ Ǉ ǈ ǉ",
+      "slug": "dz-dz-dz-lj-lj-lj"
+    },
+    {
+      "input": "Việt Nam Tiếng Việt",
+      "slug": "viet-nam-tieng-viet"
+    },
+    {
+      "input": "Ελληνικά Русский العربية עברית हिन्दी",
+      "slug": ""
+    },
+    {
+      "input": "123 456",
+      "slug": "123-456"
+    },
+    {
+      "input": " nbsp em　ideographic",
+      "slug": "nbsp-em-ideographic"
+    }
+  ],
+  "conceptSlug": [
+    {
+      "title": "Hello World",
+      "url": "https://example.com",
+      "slug": "hello-world-100680a"
+    },
+    {
+      "title": "Hello World",
+      "url": "https://例え.jp/パス?q=値",
+      "slug": "hello-world-265784e"
+    },
+    {
+      "title": "Café au lait",
+      "url": "https://example.com/a?b=c&d=e#frag",
+      "slug": "cafe-au-lait-5f87b81"
+    },
+    {
+      "title": "Café au lait",
+      "url": "https://xn--r8jz45g.jp/",
+      "slug": "cafe-au-lait-7e57d80"
+    },
+    {
+      "title": "Crème brûlée — the 10 best recipes (2026 edition)",
+      "url": "https://www.example.com/path/to/page?utm_source=x#section-2",
+      "slug": "creme-brulee-the-10-best-recipes-2026-edition-a81adbb"
+    },
+    {
+      "title": "Crème brûlée — the 10 best recipes (2026 edition)",
+      "url": "",
+      "slug": "creme-brulee-the-10-best-recipes-2026-edition-e3b0c44"
+    },
+    {
+      "title": "Äpfel decomposed",
+      "url": "https://例え.jp/パス?q=値",
+      "slug": "apfel-decomposed-265784e"
+    },
+    {
+      "title": "Äpfel decomposed",
+      "url": "not a url at all",
+      "slug": "apfel-decomposed-a9cf7bd"
+    },
+    {
+      "title": "Ｆｕｌｌｗｉｄｔｈ ＴＥＸＴ ０１２",
+      "url": "https://xn--r8jz45g.jp/",
+      "slug": "fullwidth-text-012-7e57d80"
+    },
+    {
+      "title": "Ｆｕｌｌｗｉｄｔｈ ＴＥＸＴ ０１２",
+      "url": "https://example.com/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+      "slug": "fullwidth-text-012-2c24a54"
+    },
+    {
+      "title": "ﬁnancial ﬂow ﬀ",
+      "url": "",
+      "slug": "financial-flow-ff-e3b0c44"
+    },
+    {
+      "title": "ﬁnancial ﬂow ﬀ",
+      "url": "https://example.com",
+      "slug": "financial-flow-ff-100680a"
+    },
+    {
+      "title": "İstanbul İzmir",
+      "url": "not a url at all",
+      "slug": "istanbul-izmir-a9cf7bd"
+    },
+    {
+      "title": "İstanbul İzmir",
+      "url": "https://example.com/a?b=c&d=e#frag",
+      "slug": "istanbul-izmir-5f87b81"
+    },
+    {
+      "title": "ℌello ™ Trade™",
+      "url": "https://example.com/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+      "slug": "ello-trade-2c24a54"
+    },
+    {
+      "title": "ℌello ™ Trade™",
+      "url": "https://www.example.com/path/to/page?utm_source=x#section-2",
+      "slug": "ello-trade-a81adbb"
+    },
+    {
+      "title": "Ǆemal ǅ ǆ",
+      "url": "https://example.com",
+      "slug": "dzemal-dz-dz-100680a"
+    },
+    {
+      "title": "Ǆemal ǅ ǆ",
+      "url": "https://例え.jp/パス?q=値",
+      "slug": "dzemal-dz-dz-265784e"
+    },
+    {
+      "title": "½ price ① ² ⅻ Ⅻ",
+      "url": "https://example.com/a?b=c&d=e#frag",
+      "slug": "1-2-price-1-2-xii-xii-5f87b81"
+    },
+    {
+      "title": "½ price ① ² ⅻ Ⅻ",
+      "url": "https://xn--r8jz45g.jp/",
+      "slug": "1-2-price-1-2-xii-xii-7e57d80"
+    },
+    {
+      "title": "Kelvin Å ㏏ ㎏",
+      "url": "https://www.example.com/path/to/page?utm_source=x#section-2",
+      "slug": "kelvin-a-kt-kg-a81adbb"
+    },
+    {
+      "title": "Kelvin Å ㏏ ㎏",
+      "url": "",
+      "slug": "kelvin-a-kt-kg-e3b0c44"
+    },
+    {
+      "title": "Ωmega Σίσυφος ΣΑΣ",
+      "url": "https://例え.jp/パス?q=値",
+      "slug": "mega-265784e"
+    },
+    {
+      "title": "Ωmega Σίσυφος ΣΑΣ",
+      "url": "not a url at all",
+      "slug": "mega-a9cf7bd"
+    },
+    {
+      "title": "Ærøskøbing straße Łódź",
+      "url": "https://xn--r8jz45g.jp/",
+      "slug": "r-sk-bing-stra-e-odz-7e57d80"
+    },
+    {
+      "title": "Ærøskøbing straße Łódź",
+      "url": "https://example.com/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+      "slug": "r-sk-bing-stra-e-odz-2c24a54"
+    },
+    {
+      "title": "東京の天気",
+      "url": "",
+      "slug": "link-e3b0c44"
+    },
+    {
+      "title": "東京の天気",
+      "url": "https://example.com",
+      "slug": "link-100680a"
+    },
+    {
+      "title": "🚀 Launch 🎉 day",
+      "url": "not a url at all",
+      "slug": "launch-day-a9cf7bd"
+    },
+    {
+      "title": "🚀 Launch 🎉 day",
+      "url": "https://example.com/a?b=c&d=e#frag",
+      "slug": "launch-day-5f87b81"
+    },
+    {
+      "title": "👩‍👩‍👧 family emoji",
+      "url": "https://example.com/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+      "slug": "family-emoji-2c24a54"
+    },
+    {
+      "title": "👩‍👩‍👧 family emoji",
+      "url": "https://www.example.com/path/to/page?utm_source=x#section-2",
+      "slug": "family-emoji-a81adbb"
+    },
+    {
+      "title": "e᷀x combining supplement",
+      "url": "https://example.com",
+      "slug": "e-x-combining-supplement-100680a"
+    },
+    {
+      "title": "e᷀x combining supplement",
+      "url": "https://例え.jp/パス?q=値",
+      "slug": "e-x-combining-supplement-265784e"
+    },
+    {
+      "title": "C++ & Rust: \"quoted\" <tags> 'single'",
+      "url": "https://example.com/a?b=c&d=e#frag",
+      "slug": "c-rust-quoted-tags-single-5f87b81"
+    },
+    {
+      "title": "C++ & Rust: \"quoted\" <tags> 'single'",
+      "url": "https://xn--r8jz45g.jp/",
+      "slug": "c-rust-quoted-tags-single-7e57d80"
+    },
+    {
+      "title": "tabs\tand\nnewlines\r\nhere",
+      "url": "https://www.example.com/path/to/page?utm_source=x#section-2",
+      "slug": "tabs-and-newlines-here-a81adbb"
+    },
+    {
+      "title": "tabs\tand\nnewlines\r\nhere",
+      "url": "",
+      "slug": "tabs-and-newlines-here-e3b0c44"
+    },
+    {
+      "title": "",
+      "url": "https://例え.jp/パス?q=値",
+      "slug": "link-265784e"
+    },
+    {
+      "title": "",
+      "url": "not a url at all",
+      "slug": "link-a9cf7bd"
+    },
+    {
+      "title": "   ",
+      "url": "https://xn--r8jz45g.jp/",
+      "slug": "link-7e57d80"
+    },
+    {
+      "title": "   ",
+      "url": "https://example.com/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+      "slug": "link-2c24a54"
+    },
+    {
+      "title": "---",
+      "url": "",
+      "slug": "link-e3b0c44"
+    },
+    {
+      "title": "---",
+      "url": "https://example.com",
+      "slug": "link-100680a"
+    },
+    {
+      "title": "-leading and trailing-",
+      "url": "not a url at all",
+      "slug": "leading-and-trailing-a9cf7bd"
+    },
+    {
+      "title": "-leading and trailing-",
+      "url": "https://example.com/a?b=c&d=e#frag",
+      "slug": "leading-and-trailing-5f87b81"
+    },
+    {
+      "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa b",
+      "url": "https://example.com/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+      "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-2c24a54"
+    },
+    {
+      "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa b",
+      "url": "https://www.example.com/path/to/page?utm_source=x#section-2",
+      "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-a81adbb"
+    },
+    {
+      "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-b",
+      "url": "https://example.com",
+      "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-100680a"
+    },
+    {
+      "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-b",
+      "url": "https://例え.jp/パス?q=値",
+      "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-265784e"
+    },
+    {
+      "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa--bc",
+      "url": "https://example.com/a?b=c&d=e#frag",
+      "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-b-5f87b81"
+    },
+    {
+      "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa--bc",
+      "url": "https://xn--r8jz45g.jp/",
+      "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-b-7e57d80"
+    },
+    {
+      "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "url": "https://www.example.com/path/to/page?utm_source=x#section-2",
+      "slug": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-a81adbb"
+    },
+    {
+      "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "url": "",
+      "slug": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-e3b0c44"
+    },
+    {
+      "title": "The complete and unabridged guide to building reliable distributed systems with Rust, WebAssembly and Cloudflare Workers in 2026",
+      "url": "https://例え.jp/パス?q=値",
+      "slug": "the-complete-and-unabridged-guide-to-building-reliable-distr-265784e"
+    },
+    {
+      "title": "The complete and unabridged guide to building reliable distributed systems with Rust, WebAssembly and Cloudflare Workers in 2026",
+      "url": "not a url at all",
+      "slug": "the-complete-and-unabridged-guide-to-building-reliable-distr-a9cf7bd"
+    },
+    {
+      "title": "ÀÁÂÃÄÅ àáâãäå ÇçÑñ ÈÉÊË",
+      "url": "https://xn--r8jz45g.jp/",
+      "slug": "aaaaaa-aaaaaa-ccnn-eeee-7e57d80"
+    },
+    {
+      "title": "ÀÁÂÃÄÅ àáâãäå ÇçÑñ ÈÉÊË",
+      "url": "https://example.com/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+      "slug": "aaaaaa-aaaaaa-ccnn-eeee-2c24a54"
+    },
+    {
+      "title": "Ǳ ǲ ǳ Ǉ ǈ ǉ",
+      "url": "",
+      "slug": "dz-dz-dz-lj-lj-lj-e3b0c44"
+    },
+    {
+      "title": "Ǳ ǲ ǳ Ǉ ǈ ǉ",
+      "url": "https://example.com",
+      "slug": "dz-dz-dz-lj-lj-lj-100680a"
+    },
+    {
+      "title": "Việt Nam Tiếng Việt",
+      "url": "not a url at all",
+      "slug": "viet-nam-tieng-viet-a9cf7bd"
+    },
+    {
+      "title": "Việt Nam Tiếng Việt",
+      "url": "https://example.com/a?b=c&d=e#frag",
+      "slug": "viet-nam-tieng-viet-5f87b81"
+    },
+    {
+      "title": "Ελληνικά Русский العربية עברית हिन्दी",
+      "url": "https://example.com/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+      "slug": "link-2c24a54"
+    },
+    {
+      "title": "Ελληνικά Русский العربية עברית हिन्दी",
+      "url": "https://www.example.com/path/to/page?utm_source=x#section-2",
+      "slug": "link-a81adbb"
+    },
+    {
+      "title": "123 456",
+      "url": "https://example.com",
+      "slug": "123-456-100680a"
+    },
+    {
+      "title": "123 456",
+      "url": "https://例え.jp/パス?q=値",
+      "slug": "123-456-265784e"
+    },
+    {
+      "title": " nbsp em　ideographic",
+      "url": "https://example.com/a?b=c&d=e#frag",
+      "slug": "nbsp-em-ideographic-5f87b81"
+    },
+    {
+      "title": " nbsp em　ideographic",
+      "url": "https://xn--r8jz45g.jp/",
+      "slug": "nbsp-em-ideographic-7e57d80"
+    }
+  ]
+}

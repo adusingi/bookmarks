@@ -1,0 +1,486 @@
+{
+  "generator": "scripts/gen-fixtures.ts",
+  "cases": [
+    {
+      "name": "minimal",
+      "input": {
+        "url": "https://example.com/a",
+        "title": "A title",
+        "categorySlug": "technology"
+      },
+      "ok": true,
+      "concept": {
+        "type": "Link",
+        "title": "A title",
+        "description": null,
+        "resource": "https://example.com/a",
+        "categorySlug": "technology",
+        "tags": [
+          "technology"
+        ],
+        "slug": "a-title-2dce0a4"
+      }
+    },
+    {
+      "name": "with_description",
+      "input": {
+        "url": "https://example.com/a",
+        "title": "A title",
+        "categorySlug": "technology",
+        "description": "Some description."
+      },
+      "ok": true,
+      "concept": {
+        "type": "Link",
+        "title": "A title",
+        "description": "Some description.",
+        "resource": "https://example.com/a",
+        "categorySlug": "technology",
+        "tags": [
+          "technology"
+        ],
+        "slug": "a-title-2dce0a4"
+      }
+    },
+    {
+      "name": "null_description",
+      "input": {
+        "url": "https://example.com/a",
+        "title": "A title",
+        "categorySlug": "technology",
+        "description": null
+      },
+      "ok": true,
+      "concept": {
+        "type": "Link",
+        "title": "A title",
+        "description": null,
+        "resource": "https://example.com/a",
+        "categorySlug": "technology",
+        "tags": [
+          "technology"
+        ],
+        "slug": "a-title-2dce0a4"
+      }
+    },
+    {
+      "name": "explicit_tags",
+      "input": {
+        "url": "https://example.com/a",
+        "title": "A title",
+        "categorySlug": "technology",
+        "tags": [
+          "rust",
+          "wasm"
+        ]
+      },
+      "ok": true,
+      "concept": {
+        "type": "Link",
+        "title": "A title",
+        "description": null,
+        "resource": "https://example.com/a",
+        "categorySlug": "technology",
+        "tags": [
+          "rust",
+          "wasm"
+        ],
+        "slug": "a-title-2dce0a4"
+      }
+    },
+    {
+      "name": "empty_tags_default",
+      "input": {
+        "url": "https://example.com/a",
+        "title": "A title",
+        "categorySlug": "technology",
+        "tags": []
+      },
+      "ok": true,
+      "concept": {
+        "type": "Link",
+        "title": "A title",
+        "description": null,
+        "resource": "https://example.com/a",
+        "categorySlug": "technology",
+        "tags": [
+          "technology"
+        ],
+        "slug": "a-title-2dce0a4"
+      }
+    },
+    {
+      "name": "unicode_title",
+      "input": {
+        "url": "https://example.com/a",
+        "title": "東京の天気 🚀",
+        "categorySlug": "technology"
+      },
+      "ok": true,
+      "concept": {
+        "type": "Link",
+        "title": "東京の天気 🚀",
+        "description": null,
+        "resource": "https://example.com/a",
+        "categorySlug": "technology",
+        "tags": [
+          "technology"
+        ],
+        "slug": "link-2dce0a4"
+      }
+    },
+    {
+      "name": "whitespace_title",
+      "input": {
+        "url": "https://example.com/a",
+        "title": "   ",
+        "categorySlug": "technology"
+      },
+      "ok": true,
+      "concept": {
+        "type": "Link",
+        "title": "   ",
+        "description": null,
+        "resource": "https://example.com/a",
+        "categorySlug": "technology",
+        "tags": [
+          "technology"
+        ],
+        "slug": "link-2dce0a4"
+      }
+    },
+    {
+      "name": "http_localhost",
+      "input": {
+        "url": "http://localhost:3000/x",
+        "title": "A title",
+        "categorySlug": "technology"
+      },
+      "ok": true,
+      "concept": {
+        "type": "Link",
+        "title": "A title",
+        "description": null,
+        "resource": "http://localhost:3000/x",
+        "categorySlug": "technology",
+        "tags": [
+          "technology"
+        ],
+        "slug": "a-title-92fc0cc"
+      }
+    },
+    {
+      "name": "unicode_url",
+      "input": {
+        "url": "https://example.com/über?q=日本",
+        "title": "A title",
+        "categorySlug": "technology"
+      },
+      "ok": true,
+      "concept": {
+        "type": "Link",
+        "title": "A title",
+        "description": null,
+        "resource": "https://example.com/über?q=日本",
+        "categorySlug": "technology",
+        "tags": [
+          "technology"
+        ],
+        "slug": "a-title-251257a"
+      }
+    },
+    {
+      "name": "title_500",
+      "input": {
+        "url": "https://example.com/a",
+        "title": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+        "categorySlug": "technology"
+      },
+      "ok": true,
+      "concept": {
+        "type": "Link",
+        "title": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+        "description": null,
+        "resource": "https://example.com/a",
+        "categorySlug": "technology",
+        "tags": [
+          "technology"
+        ],
+        "slug": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt-2dce0a4"
+      }
+    },
+    {
+      "name": "title_500_utf16_units",
+      "input": {
+        "url": "https://example.com/a",
+        "title": "🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀",
+        "categorySlug": "technology"
+      },
+      "ok": true,
+      "concept": {
+        "type": "Link",
+        "title": "🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀",
+        "description": null,
+        "resource": "https://example.com/a",
+        "categorySlug": "technology",
+        "tags": [
+          "technology"
+        ],
+        "slug": "link-2dce0a4"
+      }
+    },
+    {
+      "name": "description_1000",
+      "input": {
+        "url": "https://example.com/a",
+        "title": "A title",
+        "categorySlug": "technology",
+        "description": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "ok": true,
+      "concept": {
+        "type": "Link",
+        "title": "A title",
+        "description": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "resource": "https://example.com/a",
+        "categorySlug": "technology",
+        "tags": [
+          "technology"
+        ],
+        "slug": "a-title-2dce0a4"
+      }
+    },
+    {
+      "name": "description_empty",
+      "input": {
+        "url": "https://example.com/a",
+        "title": "A title",
+        "categorySlug": "technology",
+        "description": ""
+      },
+      "ok": true,
+      "concept": {
+        "type": "Link",
+        "title": "A title",
+        "description": "",
+        "resource": "https://example.com/a",
+        "categorySlug": "technology",
+        "tags": [
+          "technology"
+        ],
+        "slug": "a-title-2dce0a4"
+      }
+    },
+    {
+      "name": "bad_url",
+      "input": {
+        "url": "not a url",
+        "title": "A title",
+        "categorySlug": "technology"
+      },
+      "ok": false,
+      "field": "resource",
+      "fields": [
+        "resource"
+      ]
+    },
+    {
+      "name": "bad_url_space_host",
+      "input": {
+        "url": "https://exa mple.com",
+        "title": "A title",
+        "categorySlug": "technology"
+      },
+      "ok": false,
+      "field": "resource",
+      "fields": [
+        "resource"
+      ]
+    },
+    {
+      "name": "empty_url",
+      "input": {
+        "url": "",
+        "title": "A title",
+        "categorySlug": "technology"
+      },
+      "ok": false,
+      "field": "resource",
+      "fields": [
+        "resource"
+      ]
+    },
+    {
+      "name": "mailto_url",
+      "input": {
+        "url": "mailto:someone@example.com",
+        "title": "A title",
+        "categorySlug": "technology"
+      },
+      "ok": true,
+      "concept": {
+        "type": "Link",
+        "title": "A title",
+        "description": null,
+        "resource": "mailto:someone@example.com",
+        "categorySlug": "technology",
+        "tags": [
+          "technology"
+        ],
+        "slug": "a-title-2b922b8"
+      }
+    },
+    {
+      "name": "javascript_url",
+      "input": {
+        "url": "javascript:alert(1)",
+        "title": "A title",
+        "categorySlug": "technology"
+      },
+      "ok": true,
+      "concept": {
+        "type": "Link",
+        "title": "A title",
+        "description": null,
+        "resource": "javascript:alert(1)",
+        "categorySlug": "technology",
+        "tags": [
+          "technology"
+        ],
+        "slug": "a-title-d0ee042"
+      }
+    },
+    {
+      "name": "ftp_url",
+      "input": {
+        "url": "ftp://example.com/file",
+        "title": "A title",
+        "categorySlug": "technology"
+      },
+      "ok": true,
+      "concept": {
+        "type": "Link",
+        "title": "A title",
+        "description": null,
+        "resource": "ftp://example.com/file",
+        "categorySlug": "technology",
+        "tags": [
+          "technology"
+        ],
+        "slug": "a-title-364da2b"
+      }
+    },
+    {
+      "name": "empty_title",
+      "input": {
+        "url": "https://example.com/a",
+        "title": "",
+        "categorySlug": "technology"
+      },
+      "ok": false,
+      "field": "title",
+      "fields": [
+        "title"
+      ]
+    },
+    {
+      "name": "title_501",
+      "input": {
+        "url": "https://example.com/a",
+        "title": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+        "categorySlug": "technology"
+      },
+      "ok": false,
+      "field": "title",
+      "fields": [
+        "title"
+      ]
+    },
+    {
+      "name": "title_501_utf16_units",
+      "input": {
+        "url": "https://example.com/a",
+        "title": "🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀t",
+        "categorySlug": "technology"
+      },
+      "ok": false,
+      "field": "title",
+      "fields": [
+        "title"
+      ]
+    },
+    {
+      "name": "description_1001",
+      "input": {
+        "url": "https://example.com/a",
+        "title": "A title",
+        "categorySlug": "technology",
+        "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "ok": false,
+      "field": "description",
+      "fields": [
+        "description"
+      ]
+    },
+    {
+      "name": "description_1001_utf16_units",
+      "input": {
+        "url": "https://example.com/a",
+        "title": "A title",
+        "categorySlug": "technology",
+        "description": "🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀d"
+      },
+      "ok": false,
+      "field": "description",
+      "fields": [
+        "description"
+      ]
+    },
+    {
+      "name": "empty_category",
+      "input": {
+        "url": "https://example.com/a",
+        "title": "A title",
+        "categorySlug": ""
+      },
+      "ok": false,
+      "field": "categorySlug",
+      "fields": [
+        "categorySlug",
+        "tags.0"
+      ]
+    },
+    {
+      "name": "empty_tag",
+      "input": {
+        "url": "https://example.com/a",
+        "title": "A title",
+        "categorySlug": "technology",
+        "tags": [
+          "ok",
+          ""
+        ]
+      },
+      "ok": false,
+      "field": "tags.1",
+      "fields": [
+        "tags.1"
+      ]
+    },
+    {
+      "name": "bad_url_and_empty_title",
+      "input": {
+        "url": "nope",
+        "title": "",
+        "categorySlug": "technology"
+      },
+      "ok": false,
+      "field": "title",
+      "fields": [
+        "title",
+        "resource"
+      ]
+    }
+  ]
+}

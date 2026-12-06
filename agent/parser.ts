@@ -8,8 +8,8 @@ Given a URL, title, and description, pick the single best matching category slug
 Respond ONLY with valid JSON: {"slug": "<slug>"}
 If nothing fits well, use "other".`;
 
-const YOUTUBE_RE = /(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]+)/;
-const SOCIAL_RE =
+export const YOUTUBE_RE = /(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]+)/;
+export const SOCIAL_RE =
   /(?:youtube\.com|youtu\.be|tiktok\.com|instagram\.com|twitter\.com|x\.com|facebook\.com|fb\.watch)/i;
 
 type CategoryPicker = (userMessage: string, slugs: string[]) => Promise<string>;
@@ -73,7 +73,7 @@ function resolveProvider(): string {
   return "none";
 }
 
-function extractSlug(raw: string, slugs: string[]): string {
+export function extractSlug(raw: string, slugs: string[]): string {
   const match = raw.match(/\{[\s\S]*\}/);
   if (!match) {
     return "other";
@@ -87,7 +87,7 @@ function extractSlug(raw: string, slugs: string[]): string {
   }
 }
 
-function domain(url: string): string {
+export function domain(url: string): string {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
   } catch {
@@ -95,7 +95,7 @@ function domain(url: string): string {
   }
 }
 
-function truncateDescription(description?: string | null): string | null {
+export function truncateDescription(description?: string | null): string | null {
   if (!description) {
     return null;
   }
@@ -156,6 +156,22 @@ async function youtubeOembed(url: string): Promise<{ title: string; description:
   }
 }
 
+/**
+ * Pure HTML → metadata step of `scrapeOg` (no I/O): OG/meta title and
+ * description, falling back to `<title>` and then the URL's domain.
+ */
+export function parseHtmlMetadata(html: string, url: string): { title: string; description: string | null } {
+  const $ = cheerio.load(html);
+  const og = (property: string): string | null =>
+    $(`meta[property="og:${property}"], meta[name="${property}"]`).attr("content")?.trim() || null;
+
+  const title = og("title") || $("title").text().trim() || domain(url);
+  const description =
+    og("description") || $('meta[name="description"]').attr("content")?.trim() || null;
+
+  return { title, description };
+}
+
 export async function scrapeOg(url: string): Promise<{ title: string; description: string | null }> {
   if (SOCIAL_RE.test(url)) {
     const socialResult = YOUTUBE_RE.test(url)
@@ -177,16 +193,7 @@ export async function scrapeOg(url: string): Promise<{ title: string; descriptio
       throw new Error(`HTTP ${response.status}`);
     }
 
-    const html = await response.text();
-    const $ = cheerio.load(html);
-    const og = (property: string): string | null =>
-      $(`meta[property="og:${property}"], meta[name="${property}"]`).attr("content")?.trim() || null;
-
-    const title = og("title") || $("title").text().trim() || domain(url);
-    const description =
-      og("description") || $('meta[name="description"]').attr("content")?.trim() || null;
-
-    return { title, description };
+    return parseHtmlMetadata(await response.text(), url);
   } catch {
     return { title: domain(url), description: null };
   }
