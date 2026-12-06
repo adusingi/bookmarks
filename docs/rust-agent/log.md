@@ -22,3 +22,4 @@
 - 2026-12-06 — Cutover step 2: production export (12 categories, 21 bookmarks) through the Dokploy terminal; local rehearsal OK, checksums equal on every side.
 - 2026-12-06 — Cutover steps 4–5: bot stopped, final import (checksums identical, legacy JSON identical), bookmarks.mobayilo.com live on the Worker. Owner: no 301 from news.infiniwa.com; free infiniwa.com after the soak.
 - 2026-12-06 — Old Dokploy compose deleted (owner). Published: MCP Registry `com.mobayilo/bookmarks` 0.1.0, CLI `cli-v0.1.0`, Homebrew formula in `adusingi/homebrew-tap`. `/agents` install line → Homebrew.
+- 2026-12-06 — Owner checks done: magic link, Claude connector, iPhone Shortcut (ready-made signed file, Safari and X). Deferred by the owner: CI API token, Analytics token, launch posts.
