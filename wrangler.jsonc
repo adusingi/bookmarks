@@ -1,0 +1,94 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // The Bookmarks Worker (crates/bookmarks-worker, workers-rs on D1): the
+  // pages, /api/v1, the legacy API, sign-in, OAuth, /mcp, /utcp and the
+  // agent documents. Run every wrangler command from the repo root
+  // (`pnpm exec wrangler …`); see README.md and docs/RUNBOOK.md.
+  "name": "bookmarks",
+  "main": "crates/bookmarks-worker/build/index.js",
+  // Newest date the local runtime of wrangler 4.171 supports. Raise it when
+  // wrangler (package.json) is upgraded.
+  "compatibility_date": "2026-12-01",
+  // Ticket 06: outbound fetch() only reaches the public internet. The OAuth
+  // server fetches Client ID Metadata Documents from URLs a client names;
+  // this flag keeps those fetches off Cloudflare-internal and private
+  // addresses (SSRF), as workers-oauth-provider requires for CIMD.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  // Vite builds the browser assets into web/dist, then worker-build compiles
+  // the crate to wasm and writes crates/bookmarks-worker/build/index.js.
+  // Watch only the sources (build/ and web/dist are outputs; watching them
+  // rebuilds forever).
+  "build": {
+    "command": "pnpm web:build && worker-build --release crates/bookmarks-worker",
+    "watch_dir": [
+      "crates/bookmarks-worker/src",
+      "crates/bookmarks-worker/templates",
+      "crates/bookmarks-core/src",
+      "crates/bookmarks-tools/src",
+      "web/src",
+      "web/public"
+    ]
+  },
+  // Workers Static Assets: the CSS, script, fonts and favicon from Vite.
+  // A request for a file in web/dist is served without running the Worker
+  // (free, cached at the edge); every other path (/, /admin, the APIs)
+  // runs the Worker. No ASSETS binding: the Worker never reads them.
+  "assets": {
+    "directory": "web/dist",
+    "not_found_handling": "none"
+  },
+  // The database. `wrangler d1 migrations apply bookmarks` runs migrations/
+  // (schema + the 12 seeded categories + auth tables).
+  // OWNER: replace database_id with the id that `wrangler d1 create
+  // bookmarks` prints (docs/RUNBOOK.md, "Cutover", step 1). The zero id is a
+  // placeholder: local dev and `wrangler deploy --dry-run` ignore it, a real
+  // deploy fails with it. Self-hosters put their own id here.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bookmarks",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Rate Limiting bindings. namespace_id is a positive integer that the
+  // Cloudflare account picks; no two Workers' limiters in one account may
+  // share it. Taken in the owner's account: 1001 (world-time). Bookmarks
+  // uses 1002 and 1003. Self-hosters pick any free integers in their own
+  // account (the defaults work in a fresh account).
+  "ratelimits": [
+    // 60 calls per minute per client IP and Cloudflare location: /api/v1,
+    // the legacy API, /mcp and the discovery documents.
+    {
+      "name": "API_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 60, "period": 60 }
+    },
+    // Sign-in (ticket 05): 5 attempts per minute per client IP on the
+    // email, password, magic-link and Google routes.
+    {
+      "name": "AUTH_RATE_LIMITER",
+      "namespace_id": "1003",
+      "simple": { "limit": 5, "period": 60 }
+    }
+  ],
+  // Plain settings, empty means unset. Secrets (OWNER_EMAIL,
+  // ZEPTOMAIL_SEND_MAIL_TOKEN, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
+  // ADMIN_PASSWORD, ANTHROPIC_API_KEY, OPENAI_API_KEY, SUPADATA_API_KEY) are
+  // set with `wrangler secret put`, or in .dev.vars for local dev
+  // (.dev.vars.example); never here.
+  "vars": {
+    "AI_PROVIDER": "",
+    "WEATHER_LAT": "",
+    "WEATHER_LON": ""
+  },
+  // No routes and no public workers.dev URL until the cutover. OWNER, at
+  // cutover step 3 (docs/RUNBOOK.md): set "workers_dev": true to check the
+  // first deploy on <name>.<subdomain>.workers.dev; at step 5 add
+  //   "routes": [{ "pattern": "bookmarks.mobayilo.com", "custom_domain": true }]
+  // and set "workers_dev" back to false.
+  // Preview versions (`wrangler versions upload`, deploy.yml on
+  // development) get a workers.dev Version URL only once workers.dev is on.
+  "workers_dev": false,
+  "observability": { "enabled": true, "head_sampling_rate": 1 }
+}

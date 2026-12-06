@@ -2,7 +2,7 @@
  * The browser assets of the Worker's pages (ticket 03): one CSS file
  * (Tailwind + the board styles + the themes) and one small script.
  * Output: web/dist, served by Workers Static Assets
- * (crates/bookmarks-worker/wrangler.jsonc). The entry names are fixed
+ * (wrangler.jsonc at the repo root). The entry names are fixed
  * (assets/app.js, assets/app.css) because the Rust templates link them;
  * the static-assets server revalidates them with an ETag.
  */
