@@ -1,4 +1,4 @@
-# PLANNING.md — Curator Board
+# PLANNING.md — Bookmarks
 *Architecture, phases, and delivery direction*
 *Last updated: 2026-06-05*
 
@@ -6,7 +6,7 @@
 
 ## Project Overview
 
-**Curator Board** is an open-source self-hosted application for collecting links through Telegram and publishing them on a themed public board.
+**Bookmarks** is an open-source self-hosted application for collecting links through Telegram and publishing them on a themed public board.
 
 The codebase already contains:
 

@@ -177,7 +177,7 @@ async function cmdAddCategory(ctx: Context): Promise<void> {
 async function cmdStart(ctx: Context): Promise<void> {
   await ctx.reply(
     [
-      "📚 <b>Curator Board bot</b>",
+      "📚 <b>Bookmarks bot</b>",
       "",
       "Send any URL to save it.",
       "",

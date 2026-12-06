@@ -84,7 +84,7 @@ export function renderRootIndex(
   totalLinks: number,
 ): string {
   const lines: string[] = [
-    "# Curator Board — Knowledge Bundle",
+    "# Bookmarks — Knowledge Bundle",
     "",
     `OKF v0.1 bundle of curated links from ${sourceLabel}. ` +
       "One markdown file per link, grouped into a folder per category.",

@@ -17,7 +17,7 @@ const monoFont = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Curator Board",
+  title: "Bookmarks",
   description: "Curated links worth keeping — AI, Africa, geopolitics, tech, and more.",
 };
 

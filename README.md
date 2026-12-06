@@ -1,6 +1,6 @@
-# Curator Board
+# Bookmarks
 
-Curator Board is an open-source link curation app for collecting links through Telegram, organizing them into categories, and publishing them on a clean public board.
+Bookmarks is an open-source link curation app for collecting links through Telegram, organizing them into categories, and publishing them on a clean public board.
 
 The repository currently includes:
 
@@ -12,7 +12,7 @@ The repository currently includes:
 
 ## Project Direction
 
-Curator Board is now maintained as an open-source project.
+Bookmarks is now maintained as an open-source project.
 
 - self-hosted by default
 - one admin account per installation in the current release
@@ -186,12 +186,12 @@ See [docs/deploy/install-guide.md](./docs/deploy/install-guide.md) for a step-by
 
 ## Contributing
 
-Open an issue or submit a pull request if you want to improve Curator Board. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the current workflow.
+Open an issue or submit a pull request if you want to improve Bookmarks. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the current workflow.
 
 ## Support
 
 - Support the project: [Buy Me a Coffee](https://buymeacoffee.com/adusingi)
-- Source code: [GitHub](https://github.com/adusingi/curator-board)
+- Source code: [GitHub](https://github.com/adusingi/bookmarks)
 
 ## Key Docs
 

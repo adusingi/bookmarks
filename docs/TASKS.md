@@ -1,4 +1,4 @@
-# TASKS.md — Curator Board
+# TASKS.md — Bookmarks
 *Active development tracker*
 *Last updated: 2026-12-06*
 *Current sprint: UI polish and operational stability*

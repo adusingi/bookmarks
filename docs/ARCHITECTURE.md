@@ -1,4 +1,4 @@
-# ARCHITECTURE — Curator Board
+# ARCHITECTURE — Bookmarks
 *Last updated: 2026-06-05*
 
 ---
@@ -6,7 +6,7 @@
 ## 1. PROJECT STRUCTURE
 
 ```
-curator-board/
+bookmark/
 ├── app/                        # Next.js 16 App Router — pages and API routes
 │   ├── api/
 │   │   ├── categories/
@@ -386,7 +386,7 @@ End-to-end verification is done manually by sending a URL to the Telegram bot an
 
 | Term | Definition |
 |---|---|
-| **Board** | The Next.js web application (public site + API). Named for the "curator board" concept. |
+| **Board** | The Next.js web application (public site + API). |
 | **Agent** | The TypeScript/Node.js Telegram bot that accepts URLs, enriches them, and writes to the Board API. |
 | **Resource** | A single saved link: URL + title + optional description + category. |
 | **Category** | A controlled-vocabulary label (e.g. "AI & ML", "Africa") that classifies resources. |
@@ -405,7 +405,7 @@ End-to-end verification is done manually by sending a URL to the Telegram bot an
 
 | Field | Value |
 |---|---|
-| **Project name** | Curator Board |
-| **Repository** | `git@github.com:adusingi/curator-board.git` |
+| **Project name** | Bookmarks |
+| **Repository** | `git@github.com:adusingi/bookmarks.git` |
 | **Primary contact** | adusingi (git user) |
 | **Last updated** | 2026-06-05 |
