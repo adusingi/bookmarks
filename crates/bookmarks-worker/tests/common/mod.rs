@@ -4,6 +4,7 @@
 #![allow(dead_code, clippy::unwrap_used, clippy::expect_used)]
 
 pub mod auth;
+pub mod mcp;
 pub mod oauth;
 
 use std::cell::{Cell, RefCell};

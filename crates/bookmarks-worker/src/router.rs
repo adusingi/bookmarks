@@ -1,9 +1,10 @@
 //! Top-level routing. Ticket 02 serves the APIs; ticket 05 the sign-in
-//! routes; ticket 06 OAuth and `/admin/tokens`; ticket 03 adds the HTML pages and static assets.
+//! routes; ticket 06 OAuth and `/admin/tokens`; ticket 07 the agent surface;
+//! ticket 03 adds the HTML pages and static assets.
 
 use crate::host::Host;
 use crate::http::{Request, Response};
-use crate::{api, auth, legacy};
+use crate::{agents, api, auth, legacy, mcp};
 
 /// Answer `req`.
 pub async fn handle(host: &dyn Host, req: &Request) -> Response {
@@ -28,6 +29,13 @@ pub async fn handle(host: &dyn Host, req: &Request) -> Response {
     }
     if auth::admin::is_admin_tokens_path(path) {
         return auth::admin::handle(host, req).await;
+    }
+    // Agent surface (ticket 07): MCP, the UTCP manual, the A2A card, llms.txt.
+    if path == mcp::MCP_PATH {
+        return mcp::handle(host, req).await;
+    }
+    if agents::is_document_path(path) {
+        return agents::handle(host, req).await;
     }
     Response::empty(404)
         .header("content-type", "text/plain; charset=utf-8")
