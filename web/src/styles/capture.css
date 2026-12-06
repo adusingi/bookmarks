@@ -1,0 +1,312 @@
+/* ── Capture (/capture, /save, ticket 04) ─────────────────────────────────
+   Both pages use the admin's page, header, sections, inputs and buttons
+   (admin.css, tokens.css); this file adds only what they alone have, and
+   the admin's links table as stacked cards on small screens. */
+
+/* /save: one narrow column, sized for the bookmarklet's 560 px window. */
+.save-page {
+  max-width: 640px;
+}
+
+.save-form {
+  display: grid;
+  gap: 14px;
+}
+
+.save-textarea {
+  min-height: 92px;
+  resize: vertical;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.55;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.save-form .admin-input {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* The admin's selects have no arrow; this one is the main choice of the
+   form, so it gets a small chevron in the muted color. */
+.save-select {
+  padding: 8px 32px 8px 10px;
+  letter-spacing: normal;
+  text-transform: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) 50%,
+    calc(100% - 11px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.save-hint {
+  margin: -6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.save-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.save-actions .admin-btn-primary {
+  min-width: 120px;
+}
+
+.save-done-title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.save-done-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.save-chip {
+  padding: 3px 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.save-close-note {
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.save-done .save-actions {
+  justify-content: flex-start;
+  margin-top: 14px;
+}
+
+/* /capture */
+.capture-drag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+}
+
+.capture-bookmarklet {
+  padding: 10px 16px;
+  font-size: 12px;
+  text-decoration: none;
+  cursor: grab;
+}
+
+.capture-drag-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.capture-drag-note-active {
+  color: var(--accent-strong);
+}
+
+.capture-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 22px;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.7;
+  list-style: decimal;
+}
+
+.capture-steps li {
+  padding-left: 4px;
+}
+
+.capture-steps li::marker {
+  color: var(--accent-strong);
+}
+
+.capture-page code {
+  padding: 1px 5px;
+  background: var(--accent-wash);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+.capture-wrap {
+  overflow-wrap: anywhere;
+}
+
+.capture-page kbd {
+  display: inline-block;
+  min-width: 1.8em;
+  padding: 0 5px;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.capture-step-btn {
+  margin-top: 8px;
+}
+
+.capture-icloud {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.capture-icloud .admin-btn {
+  margin-right: 10px;
+}
+
+.capture-icloud-pending {
+  padding: 8px 12px;
+  border: 1px dashed var(--line-strong);
+}
+
+.capture-details {
+  margin-top: 16px;
+}
+
+.capture-details summary {
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.capture-details summary:hover {
+  color: var(--accent-strong);
+}
+
+.capture-lead {
+  margin: 0;
+}
+
+.capture-code-box {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.capture-code {
+  justify-self: stretch;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#bookmarklet-code {
+  word-break: break-all;
+}
+
+/* The admin header holds three links and the sign-out button: on small
+   screens they wrap under the heading instead of squeezing it. */
+@media (max-width: 560px) {
+  .admin-header {
+    flex-wrap: wrap;
+  }
+
+  .admin-header-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* /admin links table: below 900 px each link is a card of "label  value"
+   lines (the cells' data-label), like /admin/tokens, so the table is never
+   wider than the screen. Above 900 px the table is unchanged. */
+@media (max-width: 900px) {
+  .admin-links-table,
+  .admin-links-table tbody,
+  .admin-links-table tr,
+  .admin-links-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-links-table thead {
+    display: none;
+  }
+
+  .admin-links-table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .admin-links-table tr:first-child {
+    padding-top: 0;
+  }
+
+  .admin-links-table tr:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .admin-links-table td,
+  .admin-links-table tr:last-child td {
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 4px 0;
+    border: none;
+  }
+
+  .admin-links-table td::before {
+    content: attr(data-label);
+    color: var(--muted-soft);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .admin-links-table .admin-link {
+    overflow-wrap: anywhere;
+  }
+
+  .admin-links-table td.admin-td-actions,
+  .admin-links-table tr:last-child td.admin-td-actions {
+    display: flex;
+    gap: 6px;
+    padding: 8px 0 0 92px;
+  }
+
+  .admin-links-table td.admin-td-actions::before {
+    content: none;
+  }
+}
