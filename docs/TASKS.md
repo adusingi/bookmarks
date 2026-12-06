@@ -1,6 +1,6 @@
 # TASKS.md — Curator Board
 *Active development tracker*
-*Last updated: 2026-06-05*
+*Last updated: 2026-12-06*
 *Current sprint: UI polish and operational stability*
 
 ---
@@ -88,6 +88,15 @@
 - [ ] `tags` are auto-derived from category for now — add multi-tagging (AI-suggested or manual) later (no schema change needed)
 - [ ] Search UI/endpoint over the OKF concepts (board + bot)
 - [ ] Decide if/how to publish the `knowledge/` bundle (e.g. CI export from the prod DB) for GitHub browsability
+
+---
+
+## 🦀 Rust Worker + agent-ready migration — 2026-12-06
+
+Plan: [`docs/rust-agent/map.md`](rust-agent/map.md) (OKF bundle, tickets 00–10). Ticket status lives in each ticket's frontmatter.
+
+- [x] Plan bundle written and merged into `development`
+- [ ] 00 rename · 01 core · 02 worker + D1 · 03 UI · 04 capture · 05 human auth · 06 agent auth · 07 agent surface · 08 cutover · 09 distribution · 10 CLI
 
 ---
 
