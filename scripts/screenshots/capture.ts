@@ -10,110 +10,32 @@
  *
  * Output: lossless WebP (needs `cwebp`). Stable output: a fixed clock
  * (09:41 in Asia/Tokyo), a mocked weather API,
- * mocked location lists, no geolocation, fonts loaded before each shot.
+ * mocked location lists, no geolocation, fonts loaded before each shot
+ * (helpers in `shared.ts`). `capture-save.ts` shoots the ticket 04 pages.
  */
 
-import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { mkdirSync } from "node:fs";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import {
+  BASE,
+  DEFAULT_THEME,
+  OUT,
+  THEMES,
+  WIDTHS,
+  cleanUp,
+  login as signIn,
+  newContext,
+  open,
+  settle,
+  shot,
+} from "./shared";
 
-const [, , BASE = "http://localhost:3311", OUT = "docs/rust-agent/screenshots/before", ADMIN = "next"] =
-  process.argv;
-
-const THEMES = [
-  "mobayilo", "vesper", "catppuccin", "tokyo-night", "gruvbox", "nord", "osaka-jade",
-  "catppuccin-latte", "solarized-light", "rose-pine-dawn",
-];
-const DEFAULT_THEME = "mobayilo";
-const WIDTHS: Record<number, number> = { 1440: 900, 768: 1024, 375: 812 };
-const TMP = mkdtempSync(join(tmpdir(), "bookmarks-shots-"));
-const NOW = new Date("2026-12-06T09:41:00+09:00");
-const WEATHER = { temperature: 12, label: "partly cloudy", icon: "⛅", city: "Tokyo" };
-const COUNTRIES = [
-  { name: "Japan", iso2: "JP" },
-  { name: "Rwanda", iso2: "RW" },
-];
+const ADMIN = process.argv[4] === "worker" ? "worker" : "next";
 const REDIRECT = "https://client.example/callback";
 let clientId = "";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "screenshot-password-123";
-
-async function newContext(browser: Browser, width: number, theme: string): Promise<BrowserContext> {
-  const context = await browser.newContext({
-    viewport: { width, height: WIDTHS[width] },
-    deviceScaleFactor: 1,
-    timezoneId: "Asia/Tokyo",
-    locale: "en-US",
-    colorScheme: "dark",
-  });
-  await context.addInitScript((t: string) => {
-    window.localStorage.setItem("bookmarks-theme", t);
-  }, theme);
-  await context.route("**/api/weather**", (route) =>
-    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(WEATHER) }),
-  );
-  await context.route("**/api/location**", (route) =>
-    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(COUNTRIES) }),
-  );
-  return context;
-}
-
-/** Session cookies of one sign-in, reused: sign-in attempts are rate limited. */
-let sessionCookies: Awaited<ReturnType<BrowserContext["cookies"]>> | null = null;
 
 async function login(context: BrowserContext): Promise<void> {
-  if (sessionCookies) {
-    await context.addCookies(sessionCookies);
-    return;
-  }
-  await signIn(context);
-  sessionCookies = await context.cookies();
-}
-
-async function signIn(context: BrowserContext): Promise<void> {
-  if (ADMIN === "next") {
-    const res = await context.request.post(`${BASE}/api/admin/login`, {
-      data: { password: ADMIN_PASSWORD },
-    });
-    if (!res.ok()) throw new Error(`admin login failed: ${res.status()}`);
-    return;
-  }
-  // The Worker: the real sign-in form (ADMIN_PASSWORD, no email provider).
-  const page = await context.newPage();
-  await page.goto(`${BASE}/login?next=%2Fadmin`);
-  await page.fill("#password", ADMIN_PASSWORD);
-  await Promise.all([page.waitForURL(`${BASE}/admin`), page.click("text=Sign in with password")]);
-  await page.close();
-}
-
-async function open(context: BrowserContext, path: string): Promise<Page> {
-  const page = await context.newPage();
-  // Load at the real time: Next.js renders the badge's clock on the server,
-  // and a different browser time is a hydration error that re-renders
-  // <html> with the default theme. Then move the clock to NOW and let the
-  // badge's 30 s tick show it.
-  await page.clock.install({ time: new Date() });
-  await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
-  await page.clock.setSystemTime(NOW);
-  await page.clock.runFor(31_000);
-  await settle(page);
-  return page;
-}
-
-async function settle(page: Page): Promise<void> {
-  await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  await page.mouse.move(0, 0);
-  // Let the weather badge render and transitions (140 ms) finish.
-  await page.waitForTimeout(250);
-}
-
-/** A PNG in a temp dir, stored as lossless WebP (pixel-exact, ~60 % smaller). */
-async function shot(page: Page, name: string, fullPage = false): Promise<void> {
-  const png = join(TMP, `${name}.png`);
-  await page.screenshot({ path: png, fullPage, animations: "disabled" });
-  execFileSync("cwebp", ["-quiet", "-lossless", "-z", "9", png, "-o", join(OUT, `${name}.webp`)]);
-  rmSync(png);
+  await signIn(context, ADMIN);
 }
 
 async function clickFilter(page: Page, label: string): Promise<void> {
@@ -261,7 +183,7 @@ async function main(): Promise<void> {
     }
   } finally {
     await browser.close();
-    rmSync(TMP, { recursive: true, force: true });
+    cleanUp();
   }
 }
 

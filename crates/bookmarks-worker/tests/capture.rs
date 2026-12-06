@@ -77,7 +77,7 @@ fn get_prefills_suggests_and_never_writes() {
         assert_eq!(res.status, 200);
         assert_eq!(res.header_value("cache-control"), Some("no-store"));
         assert_eq!(res.header_value("x-frame-options"), Some("DENY"));
-        assert_eq!(res.header_value("referrer-policy"), Some("no-referrer"));
+        assert_eq!(res.header_value("referrer-policy"), Some("same-origin"));
     }
     let page = body(&get(&host, &cookie, path));
     assert_eq!(rows(&host), 0, "a GET never writes");
@@ -99,11 +99,13 @@ fn get_prefills_suggests_and_never_writes() {
 fn get_without_ai_key_explains_the_fallback() {
     let (host, cookie) = signed_in();
     let page = body(&get(&host, &cookie, "/save?url=https%3A%2F%2Fexample.com%2F&title=A"));
-    assert!(page.contains("<option value=\"\" selected>Pick for me</option>"));
+    assert!(page.contains("<option value=\"\">Pick for me</option>"));
+    assert!(page.contains("<option value=\"other\" selected>Other</option>"));
     assert!(page.contains("No AI provider is configured; the category is other."));
-    // No title: nothing is fetched now, the save reads the page.
+    // No title: nothing is fetched now, the save reads the page and picks.
     let page = body(&get(&host, &cookie, "/save?url=https%3A%2F%2Fexample.com%2F"));
     assert!(page.contains("come from the page when you save"));
+    assert!(page.contains("<option value=\"\" selected>Pick for me</option>"));
     assert!(host.fetched_urls().is_empty());
     let page = body(&get(&host, &cookie, "/save?url=ftp%3A%2F%2Fexample.com%2F"));
     assert!(page.contains("class=\"admin-error\" role=\"alert\""));

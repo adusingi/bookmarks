@@ -11,7 +11,8 @@
 //!   says what was saved; `web/src/capture.ts` then closes the window.
 //!
 //! The form works without JavaScript. Both answers are `no-store`, never
-//! framed (no clickjacking of the button) and send no `Referer`.
+//! framed (no clickjacking of the button) and send no `Referer` to other
+//! sites.
 
 use askama::Template;
 use bookmarks_core::limits::{MAX_DESCRIPTION_LEN, MAX_TITLE_LEN};
@@ -19,7 +20,7 @@ use bookmarks_core::{Bookmark, Category, NewBookmark, validate_url};
 use bookmarks_tools::{Backend, ToolError};
 
 use super::save_form::{field, non_empty, prefill, same_origin};
-use super::{format, html, private, server_error, text};
+use super::{html, private, server_error, text};
 use crate::auth::{self, OwnerSession};
 use crate::backend::HostBackend;
 use crate::enrich;
@@ -48,8 +49,6 @@ pub struct Saved {
     pub category: String,
     /// The URL.
     pub url: String,
-    /// The URL without its scheme, cut for display.
-    pub short_url: String,
 }
 
 /// The save window.
@@ -165,11 +164,14 @@ async fn show(host: &dyn Host, req: &Request, csrf: String) -> Result<Response, 
     let description = non_empty(&page.description);
     let pick =
         enrich::pick_category(host, &page.url, &page.title, description.as_deref(), &slugs).await;
-    if pick.source == "ai" {
-        page.selected = pick.slug;
-        page.hint = Some("Suggested by AI. Change it if it is wrong.".into());
+    // The fallback (`other`) is selected too, as its note says.
+    page.hint = if pick.source == "ai" {
+        Some("Suggested by AI. Change it if it is wrong.".into())
     } else {
-        page.hint = pick.note.map(|n| n.replace('`', ""));
+        pick.note.map(|n| n.replace('`', ""))
+    };
+    if slugs.contains(&pick.slug) {
+        page.selected = pick.slug;
     }
     Ok(page.respond(200))
 }
@@ -201,7 +203,6 @@ async fn save(
             let b = result.bookmark;
             page.saved = Some(Saved {
                 created: result.created,
-                short_url: format::short_url(&b.url),
                 title: b.title,
                 category: b.category.name,
                 url: b.url,

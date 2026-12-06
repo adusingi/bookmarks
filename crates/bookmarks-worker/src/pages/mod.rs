@@ -75,13 +75,15 @@ async fn capture_page(host: &dyn Host, req: &Request) -> Response {
 }
 
 /// Headers of an owner-only page: never cached, never framed, and no
-/// `Referer` (the `/save` query holds the URL being saved).
+/// `Referer` to other sites (the `/save` query holds the URL being saved).
+/// `same-origin`, not `no-referrer`: with `no-referrer` browsers send
+/// `Origin: null` on the page's own form `POST`, which `/save` refuses.
 pub(crate) fn private(mut res: Response) -> Response {
     res.headers.retain(|(k, _)| *k != "referrer-policy");
     res.header("cache-control", "no-store")
         .header("x-frame-options", "DENY")
         .header("content-security-policy", "frame-ancestors 'none'")
-        .header("referrer-policy", "no-referrer")
+        .header("referrer-policy", "same-origin")
 }
 
 /// A rendered page. Rendering our own templates only fails on a bug.

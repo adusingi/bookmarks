@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p web/tsconfig.json",
     "screenshots": "tsx scripts/screenshots/capture.ts",
     "screenshots:diff": "tsx scripts/screenshots/diff.ts",
+    "screenshots:capture": "tsx scripts/screenshots/capture-save.ts",
+    "bookmarklet:check": "tsx scripts/screenshots/bookmarklet-check.ts",
     "db:migrate": "tsx --env-file .env.local db/migrate.ts",
     "db:seed": "tsx --env-file .env.local db/seed.ts",
     "db:backfill": "tsx --env-file .env.local db/backfill-okf.ts",

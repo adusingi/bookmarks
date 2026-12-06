@@ -5,7 +5,7 @@
     after a save. Styles: web/src/styles/capture.css. -#}
 {% block title %}{% if saved.is_some() %}Saved{% else %}Save link{% endif %} · Bookmarks{% endblock %}
 {% block meta %}
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="same-origin">
 <meta name="robots" content="noindex">
 <meta name="csrf-token" content="{{ csrf_token }}">
 {%- endblock %}
@@ -19,7 +19,7 @@
 <section class="admin-section save-done" data-save-done aria-labelledby="save-done-title">
 <h2 class="admin-section-title" id="save-done-title">{% if s.created %}Saved to Bookmarks{% else %}Bookmark updated{% endif %}</h2>
 <p class="save-done-title">{{ s.title }}</p>
-<p class="save-done-meta"><span class="save-chip">{{ s.category }}</span><a class="admin-link" href="{{ s.url }}" target="_blank" rel="noreferrer" title="{{ s.url }}">{{ s.short_url }}</a></p>
+<p class="save-done-meta"><span class="save-chip">{{ s.category }}</span><a class="admin-link" href="{{ s.url }}" target="_blank" rel="noreferrer">{{ s.url }}</a></p>
 <p class="save-close-note" role="status" data-close-note>You can close this window now.</p>
 <div class="save-actions"><a class="admin-btn admin-nav-link" href="/">Back to the board</a></div>
 </section>

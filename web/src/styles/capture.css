@@ -16,14 +16,14 @@
 .save-textarea {
   min-height: 92px;
   resize: vertical;
-  font: inherit;
-  font-size: 13px;
   line-height: 1.55;
   letter-spacing: normal;
   text-transform: none;
 }
 
-.save-form .admin-input {
+.save-form .admin-input,
+.save-form .admin-select {
+  font-size: 13px;
   letter-spacing: normal;
   text-transform: none;
 }
@@ -78,6 +78,11 @@
   align-items: center;
   gap: 10px;
   margin: 0;
+}
+
+.save-done-meta .admin-link {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .save-chip {
@@ -163,8 +168,9 @@
   display: inline-block;
   min-width: 1.8em;
   padding: 0 5px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
   border-bottom-width: 2px;
+  background: var(--panel);
   color: var(--foreground);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -235,6 +241,30 @@
   word-break: break-all;
 }
 
+/* Shell commands keep their lines; a narrow screen scrolls them. */
+.capture-code-scroll {
+  white-space: pre;
+  overflow-x: auto;
+  overflow-wrap: normal;
+}
+
+/* Phones: less frame around the text of these two pages. */
+@media (max-width: 560px) {
+  .capture-page,
+  .save-page {
+    padding: 20px 16px 40px;
+  }
+
+  .capture-page .admin-section,
+  .save-page .admin-section {
+    padding: 16px;
+  }
+
+  .capture-steps {
+    padding-left: 18px;
+  }
+}
+
 /* The admin header holds three links and the sign-out button: on small
    screens they wrap under the heading instead of squeezing it. */
 @media (max-width: 560px) {
@@ -296,7 +326,15 @@
   }
 
   .admin-links-table .admin-link {
-    overflow-wrap: anywhere;
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .admin-links-table .admin-select {
+    padding: 4px 8px;
+    font-size: 12px;
   }
 
   .admin-links-table td.admin-td-actions,

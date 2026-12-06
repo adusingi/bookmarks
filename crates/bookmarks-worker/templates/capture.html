@@ -4,7 +4,7 @@
     adds the copy buttons. -#}
 {% block title %}Capture · Bookmarks{% endblock %}
 {% block meta %}
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="same-origin">
 <meta name="robots" content="noindex">
 {%- endblock %}
 {% block body %}
@@ -21,7 +21,7 @@
 <p class="capture-drag-note" data-bookmarklet-note>Drag this button to your bookmarks bar.</p>
 </div>
 <ol class="capture-steps">
-<li>Show the bookmarks bar: <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>B</kbd> (Mac) or <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>B</kbd> in Chrome, Edge and Firefox; View → Show Favorites Bar in Safari.</li>
+<li>Show the bookmarks bar: <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>B</kbd> (Mac) or <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd> in Chrome, Edge and Firefox; View → Show Favorites Bar in Safari.</li>
 <li>Drag the button to the bar.</li>
 <li>On a page you want to keep, click the bookmark. A small window opens with the page's address, title, description and a suggested category. Check them and press <strong>Save</strong>.</li>
 </ol>
@@ -52,7 +52,7 @@
 <section class="admin-section" aria-labelledby="curl-title">
 <h2 class="admin-section-title" id="curl-title">Test your token</h2>
 <p class="tokens-hint capture-lead">Replace <code>bkm_…</code> with your token and run this in a terminal:</p>
-<div class="capture-code-box"><pre class="capture-code" id="curl-code">curl -X POST {{ origin }}/api/v1/bookmarks \
+<div class="capture-code-box"><pre class="capture-code capture-code-scroll" id="curl-code">curl -X POST {{ origin }}/api/v1/bookmarks \
   -H 'Authorization: Bearer bkm_…' \
   -H 'content-type: application/json' \
   -d '{"url":"https://example.com/"}'</pre><button type="button" class="admin-btn admin-btn-sm capture-copy" data-copy="curl-code" hidden>Copy</button></div>
