@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Sign in · Bookmarks</title>
+</head>
+<body>
+  <main class="board-page auth-page">
+    <div class="board-shell auth-shell">
+      <header class="board-header">
+        <p class="board-eyebrow">Bookmarks</p>
+        <h1 class="board-title">{% if confirm_token.is_some() %}Confirm sign-in{% else %}Sign in{% endif %}</h1>
+      </header>
+
+      {% if let Some(text) = notice %}
+      <p class="auth-notice" role="status">{{ text }}</p>
+      {% endif %}
+      {% if let Some(text) = error %}
+      <p class="auth-error" role="alert">{{ text }}</p>
+      {% endif %}
+
+      {% if let Some(token) = confirm_token %}
+      <form class="auth-form" method="post" action="/login/email">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="token" value="{{ token }}">
+        <p class="board-summary">Press the button to finish signing in to this browser.</p>
+        <button class="auth-button" type="submit">Sign in</button>
+      </form>
+      {% else %}
+      <form class="auth-form" method="post" action="/login">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <label class="auth-label" for="email">Email</label>
+        <input class="auth-input" id="email" name="email" type="email" autocomplete="email" required>
+        <button class="auth-button" type="submit">Email me a sign-in link</button>
+      </form>
+
+      {% if google %}
+      <p class="auth-divider">or</p>
+      <a class="auth-button auth-google" href="/login/google?next={{ next_query }}">Continue with Google</a>
+      {% endif %}
+
+      {% if password %}
+      <p class="auth-divider">or</p>
+      <form class="auth-form" method="post" action="/login/password">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <label class="auth-label" for="password">Admin password</label>
+        <input class="auth-input" id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="auth-button" type="submit">Sign in with password</button>
+      </form>
+      {% endif %}
+      {% endif %}
+
+      <p class="board-summary"><a href="/">Back to the board</a></p>
+    </div>
+  </main>
+</body>
+</html>

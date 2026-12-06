@@ -3,6 +3,8 @@
 
 #![allow(dead_code, clippy::unwrap_used, clippy::expect_used)]
 
+pub mod auth;
+
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
@@ -33,6 +35,8 @@ pub struct TestHost {
     pub fetched: RefCell<Vec<Outbound>>,
     pub vars: RefCell<HashMap<String, String>>,
     pub allow: Cell<bool>,
+    pub allow_auth: Cell<bool>,
+    pub background: RefCell<Vec<Outbound>>,
     pub now: Cell<i64>,
     pub logs: RefCell<Vec<String>>,
 }
@@ -42,7 +46,11 @@ impl TestHost {
     pub fn new() -> Self {
         let db = Connection::open_in_memory().unwrap();
         db.execute_batch("PRAGMA foreign_keys = ON;").unwrap();
-        for file in ["0001_schema.sql", "0002_seed_categories.sql"] {
+        for file in [
+            "0001_schema.sql",
+            "0002_seed_categories.sql",
+            "0003_auth.sql",
+        ] {
             db.execute_batch(&read(&format!("migrations/{file}")))
                 .unwrap();
         }
@@ -52,6 +60,8 @@ impl TestHost {
             fetched: RefCell::default(),
             vars: RefCell::default(),
             allow: Cell::new(true),
+            allow_auth: Cell::new(true),
+            background: RefCell::default(),
             // 2026-12-06T01:02:03.456Z
             now: Cell::new(1_796_518_923_456),
             logs: RefCell::default(),
@@ -220,8 +230,16 @@ impl Host for TestHost {
         String::from_utf8(res.body).map_err(|_| HostError::Upstream)
     }
 
+    fn fetch_in_background(&self, req: Outbound) {
+        self.background.borrow_mut().push(req);
+    }
+
     async fn rate_limit(&self, _key: &str) -> Result<bool, HostError> {
         Ok(self.allow.get())
+    }
+
+    async fn rate_limit_auth(&self, _key: &str) -> Result<bool, HostError> {
+        Ok(self.allow_auth.get())
     }
 
     fn now_ms(&self) -> i64 {

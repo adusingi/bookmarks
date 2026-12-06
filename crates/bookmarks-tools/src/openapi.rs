@@ -90,7 +90,7 @@ fn operation(tool: &ToolDef, generator: &mut SchemaGenerator) -> Value {
     }
     let mut codes = vec!["400", "404", "429", "500"];
     if tool.scope == Scope::Write {
-        codes.extend(["401", "409", "413"]);
+        codes.extend(["401", "403", "409", "413"]);
     }
     for code in codes {
         responses[code] = error.clone();
@@ -161,7 +161,7 @@ fn error_response() -> Value {
     json!({
         "description": "Failure. error.code is stable: invalid_json, invalid_request, invalid_url, \
             unsupported_url_scheme, title_too_long (and the other bookmarks-core validation codes), \
-            unauthorized, not_found, conflict, method_not_allowed, payload_too_large, rate_limited \
+            unauthorized, csrf_invalid, not_found, conflict, method_not_allowed, payload_too_large, rate_limited \
             or internal_error.",
         "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } },
     })

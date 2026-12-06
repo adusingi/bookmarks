@@ -91,6 +91,16 @@ impl Outbound {
         }
     }
 
+    /// A `POST` of `body` with a timeout and a response body cap.
+    #[must_use]
+    pub fn post(url: impl Into<String>, body: String, timeout_ms: u32, max_bytes: usize) -> Self {
+        Self {
+            method: "POST",
+            body: Some(body),
+            ..Self::get(url, timeout_ms, max_bytes)
+        }
+    }
+
     /// Add a header.
     #[must_use]
     pub fn header(mut self, name: &'static str, value: impl Into<String>) -> Self {
@@ -139,8 +149,18 @@ pub trait Host {
         ttl_seconds: u32,
     ) -> Result<String, HostError>;
 
+    /// Send an outbound request after the response, without waiting for it
+    /// (`ctx.waitUntil`). The host logs a failure or a non-2xx status. Used
+    /// for the sign-in email, so the reply takes the same time for every
+    /// address.
+    fn fetch_in_background(&self, req: Outbound);
+
     /// Count one API call for `key`; false when the caller is over the limit.
     async fn rate_limit(&self, key: &str) -> Result<bool, HostError>;
+
+    /// Count one sign-in attempt for `key` against the stricter sign-in
+    /// limit; false when the caller is over it.
+    async fn rate_limit_auth(&self, key: &str) -> Result<bool, HostError>;
 
     /// Milliseconds since 1970-01-01T00:00:00Z.
     fn now_ms(&self) -> i64;
