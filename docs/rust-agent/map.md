@@ -3,7 +3,7 @@ type: Map
 title: "Map: Bookmarks — Rust Worker + agent-ready"
 description: Why and how curator-board becomes Bookmarks, one Rust Cloudflare Worker with D1 that people and AI agents can use, with decisions, architecture and ticket order.
 tags: [rust, cloudflare-workers, d1, mcp, utcp, a2a, oauth, agents]
-timestamp: 2026-12-06T10:41:44+09:00
+timestamp: 2026-12-06T12:00:00+09:00
 ---
 
 # Map: Bookmarks — Rust Worker + agent-ready
@@ -13,6 +13,13 @@ timestamp: 2026-12-06T10:41:44+09:00
 - Tickets 00 (rename to Bookmarks, plural technical names) and 01 (`bookmarks-core` + golden
   fixtures) are done and merged into `development`. Next: ticket 02.
 - Production is still news.infiniwa.com on Dokploy (Next.js + Postgres + Node Telegram bot).
+
+## GitHub issues
+
+Tracking issue [#12](https://github.com/adusingi/bookmarks/issues/12). One issue per ticket,
+with native sub-issue and blocked-by links: 00 → #1, 01 → #2, 02 → #3, 03 → #4, 04 → #5,
+05 → #6, 06 → #7, 07 → #8, 08 → #9, 09 → #10, 10 → #11. Merges go to `development`, so the
+CTO closes each issue by hand (with the merge hash) when its ticket is merged.
 
 ## Thesis
 
