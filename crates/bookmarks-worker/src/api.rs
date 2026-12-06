@@ -2,13 +2,14 @@
 //!
 //! Every route is a registry tool (plus `openapi.json`). Responses use the
 //! envelope. Public reads carry open CORS headers; writes do not (a browser
-//! on another origin cannot call them), and they need [`OwnerAuth`]. Every
+//! on another origin cannot call them), and they need [`OwnerAuth`] with the
+//! `write` scope (a session, a token or an OAuth access token). Every
 //! call except a CORS preflight counts against the rate limit.
 
 use bookmarks_tools::rest::{Route, build_input, route};
 use bookmarks_tools::{ErrorBody, ErrorKind, OkfBundle, RestOutput, Scope, ToolError, openapi};
 
-use crate::auth::OwnerAuth;
+use crate::auth::{AccessScope, OwnerAuth, with_challenge};
 use crate::backend::HostBackend;
 use crate::host::Host;
 use crate::http::{MAX_BODY_BYTES, Request, Response};
@@ -35,7 +36,6 @@ pub fn error_response(err: &ToolError) -> Response {
     let res = Response::json(err.status(), &body).header("cache-control", "no-store");
     match err.kind {
         ErrorKind::RateLimited => res.header("retry-after", "60"),
-        ErrorKind::Unauthorized => res.header("www-authenticate", "Bearer"),
         _ => res,
     }
 }
@@ -54,7 +54,10 @@ pub fn rate_limited() -> ToolError {
 pub async fn handle(host: &dyn Host, req: &Request) -> Response {
     let (res, public) = match dispatch(host, req).await {
         Ok(ok) => ok,
-        Err(err) => (error_response(&err), public_path(req)),
+        Err(err) => (
+            with_challenge(req, &err, error_response(&err)),
+            public_path(req),
+        ),
     };
     if public {
         res.header("access-control-allow-origin", "*")
@@ -110,7 +113,9 @@ async fn dispatch(host: &dyn Host, req: &Request) -> Result<(Response, bool), To
     };
     let public = tool.scope == Scope::Public;
     if tool.scope == Scope::Write {
-        OwnerAuth::from_request(host, req).await?;
+        OwnerAuth::from_request(host, req)
+            .await?
+            .require(AccessScope::Write)?;
     }
     if req.body.len() > MAX_BODY_BYTES {
         return Err(ToolError::new(

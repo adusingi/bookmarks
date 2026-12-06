@@ -9,6 +9,11 @@
   "main": "build/index.js",
   // Newest date the local runtime of wrangler 4.171 supports.
   "compatibility_date": "2026-12-01",
+  // Ticket 06: outbound fetch() only reaches the public internet. The OAuth
+  // server fetches Client ID Metadata Documents from URLs a client names;
+  // this flag keeps those fetches off Cloudflare-internal and private
+  // addresses (SSRF), as workers-oauth-provider requires for CIMD.
+  "compatibility_flags": ["global_fetch_strictly_public"],
   // worker-build compiles the crate to wasm and writes build/index.js.
   // Watch only the Rust sources (build/ is in this folder too).
   "build": {
@@ -46,10 +51,9 @@
       "simple": { "limit": 5, "period": 60 }
     }
   ],
-  // Plain settings, empty means unset. Secrets (DEV_OWNER_TOKEN,
-  // ANTHROPIC_API_KEY, OPENAI_API_KEY, SUPADATA_API_KEY, OWNER_EMAIL,
-  // ZEPTOMAIL_SEND_MAIL_TOKEN, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
-  // ADMIN_PASSWORD) are set with
+  // Plain settings, empty means unset. Secrets (ANTHROPIC_API_KEY,
+  // OPENAI_API_KEY, SUPADATA_API_KEY, OWNER_EMAIL, ZEPTOMAIL_SEND_MAIL_TOKEN,
+  // GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ADMIN_PASSWORD) are set with
   // `wrangler secret put`, or in .dev.vars for local dev; never here.
   "vars": {
     "AI_PROVIDER": "",

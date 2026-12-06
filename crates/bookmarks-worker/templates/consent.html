@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Allow access · Bookmarks</title>
+</head>
+<body>
+  <main class="board-page auth-page">
+    <div class="board-shell auth-shell">
+      <header class="board-header">
+        <p class="board-eyebrow">Bookmarks</p>
+        <h1 class="board-title">{% if error.is_some() %}Cannot connect{% else %}Allow {{ client_name }}?{% endif %}</h1>
+      </header>
+
+      {% if let Some(text) = error %}
+      <p class="auth-error" role="alert">{{ text }}</p>
+      {% else %}
+      <p class="board-summary">
+        <strong>{{ client_name }}</strong> wants to use your bookmarks
+        {% if write %}and <strong>change them</strong> (save, edit, delete){% else %}(read only){% endif %}.
+      </p>
+      <dl class="auth-details">
+        <dt>Client</dt>
+        <dd><code>{{ client_id }}</code> ({{ client_kind }})</dd>
+        <dt>Sends you back to</dt>
+        <dd><strong>{{ redirect_host }}</strong></dd>
+        <dt>Access to</dt>
+        <dd><code>{{ resource }}</code></dd>
+      </dl>
+      {% if loopback %}
+      <p class="auth-error" role="note">This app runs on your own computer ({{ redirect_host }}).
+        Allow it only if you just started it yourself.</p>
+      {% endif %}
+
+      <form class="auth-form" method="post" action="/oauth/authorize">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="response_type" value="code">
+        <input type="hidden" name="client_id" value="{{ client_id }}">
+        <input type="hidden" name="redirect_uri" value="{{ redirect_uri }}">
+        <input type="hidden" name="code_challenge" value="{{ code_challenge }}">
+        <input type="hidden" name="code_challenge_method" value="S256">
+        <input type="hidden" name="scope" value="{{ scope }}">
+        <input type="hidden" name="resource" value="{{ resource }}">
+        {% if let Some(s) = state %}<input type="hidden" name="state" value="{{ s }}">{% endif %}
+        <button class="auth-button" type="submit" name="decision" value="allow">Allow</button>
+        {% if write %}
+        <button class="auth-button" type="submit" name="decision" value="allow_read">Allow read only</button>
+        {% endif %}
+        <button class="auth-button" type="submit" name="decision" value="deny">Deny</button>
+      </form>
+      <p class="board-summary">You can revoke this access at any time on <a href="/admin/tokens">Agent access</a>.</p>
+      {% endif %}
+    </div>
+  </main>
+</body>
+</html>
