@@ -17,7 +17,8 @@ fn migrated() -> Connection {
     let db = Connection::open_in_memory().unwrap();
     db.execute_batch("PRAGMA foreign_keys = ON;").unwrap();
     for file in ["0001_schema.sql", "0002_seed_categories.sql"] {
-        db.execute_batch(&read(&format!("migrations/{file}"))).unwrap();
+        db.execute_batch(&read(&format!("migrations/{file}")))
+            .unwrap();
     }
     db
 }
@@ -35,14 +36,25 @@ fn dump_and_json_agree() {
     assert_eq!(a.categories_seq, Some(14));
     // The deleted row moved the sequence past the largest id.
     assert_eq!(a.resources_seq, Some(11));
-    assert_eq!((a.categories_seq, a.resources_seq), (b.categories_seq, b.resources_seq));
+    assert_eq!(
+        (a.categories_seq, a.resources_seq),
+        (b.categories_seq, b.resources_seq)
+    );
     for (x, y) in a.categories.iter().zip(&b.categories) {
-        assert_eq!((x.id, &x.name, &x.slug, x.seeded), (y.id, &y.name, &y.slug, y.seeded));
+        assert_eq!(
+            (x.id, &x.name, &x.slug, x.seeded),
+            (y.id, &y.name, &y.slug, y.seeded)
+        );
         assert_eq!(parse_micros(&x.created_at), parse_micros(&y.created_at));
     }
     for (x, y) in a.resources.iter().zip(&b.resources) {
         let (mut x, mut y) = (x.clone(), y.clone());
-        assert_eq!(parse_micros(&x.created_at), parse_micros(&y.created_at), "row {}", x.id);
+        assert_eq!(
+            parse_micros(&x.created_at),
+            parse_micros(&y.created_at),
+            "row {}",
+            x.id
+        );
         x.created_at.clear();
         y.created_at.clear();
         assert_eq!(x, y);
@@ -88,14 +100,22 @@ fn import_keeps_every_value() {
             assert_eq!(row.3, want.description);
             assert_eq!(row.4, want.category_id);
             assert_eq!(row.5, want.kind);
-            assert_eq!(serde_json::from_str::<Vec<String>>(&row.6).unwrap(), want.tags);
+            assert_eq!(
+                serde_json::from_str::<Vec<String>>(&row.6).unwrap(),
+                want.tags
+            );
             assert_eq!(row.7, want.slug, "{source}: slug kept, never rewritten");
-            assert_eq!(parse_micros(&row.8).unwrap(), parse_micros(&want.created_at).unwrap());
+            assert_eq!(
+                parse_micros(&row.8).unwrap(),
+                parse_micros(&want.created_at).unwrap()
+            );
             assert_eq!(row.8, normalize_timestamp(&want.created_at).unwrap());
             assert_eq!(row.9, search_fold(&want.title));
             assert_eq!(row.10, want.description.as_deref().map(search_fold));
         }
-        let cats: i64 = db.query_row("SELECT count(*) FROM categories", [], |r| r.get(0)).unwrap();
+        let cats: i64 = db
+            .query_row("SELECT count(*) FROM categories", [], |r| r.get(0))
+            .unwrap();
         assert_eq!(cats, 14);
         // New rows continue after the old sequence, not after the max id.
         db.execute(
@@ -126,8 +146,12 @@ fn microseconds_and_offsets_survive() {
     let db = migrated();
     db.execute_batch(&to_sql(&data).unwrap()).unwrap();
     let get = |id: i64| -> String {
-        db.query_row("SELECT created_at FROM resources WHERE id = ?1", [id], |r| r.get(0))
-            .unwrap()
+        db.query_row(
+            "SELECT created_at FROM resources WHERE id = ?1",
+            [id],
+            |r| r.get(0),
+        )
+        .unwrap()
     };
     assert_eq!(get(1), "2026-03-01T10:20:30.123456Z");
     assert_eq!(get(4), "2026-02-28T14:59:59.500000Z");
