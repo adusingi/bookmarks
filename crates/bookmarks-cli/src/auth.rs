@@ -2,9 +2,9 @@
 
 use std::io::{BufRead, IsTerminal};
 
-use bookmarks_tools::{RestInput, Scope, TOOLS};
+use bookmarks_tools::{EXTRA_ROUTES, Method};
 use clap::ArgMatches;
-use serde_json::json;
+use serde_json::{Value, json};
 
 use crate::client::Client;
 use crate::error::{CliError, EXIT_AUTH, EXIT_NETWORK};
@@ -12,67 +12,57 @@ use crate::output::{Output, redact};
 use crate::request::ApiRequest;
 use crate::token::{self, Source, TOKEN_ENV};
 
-/// What a token may do, as the server sees it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Access {
-    /// Read and write.
-    Write,
-    /// Read only (writes get 403).
-    Read,
-    /// No token was sent; the server is reachable.
-    None,
-}
+/// `operationId` of the auth introspection route (`GET /api/v1/token`).
+const TOKEN_INFO: &str = "get_token_info";
 
-impl Access {
-    const fn as_str(self) -> &'static str {
-        match self {
-            Self::Write => "write",
-            Self::Read => "read",
-            Self::None => "none",
-        }
-    }
-}
-
-/// The auth probe: the first write tool with a JSON body, sent with an
-/// empty body. The server checks the token first (401 / 403), then refuses
-/// the empty input (400) before it touches any data, so the probe changes
-/// nothing. There is no "who am I" route yet (follow-up in docs/TASKS.md).
-fn probe_request() -> Result<ApiRequest, CliError> {
-    let tool = TOOLS
+/// `GET /api/v1/token`: what the credential is and may do. It reads
+/// nothing else and changes nothing.
+fn token_request() -> Result<ApiRequest, CliError> {
+    let route = EXTRA_ROUTES
         .iter()
-        .find(|t| t.scope == Scope::Write && matches!(t.rest.input, RestInput::JsonBody))
-        .ok_or_else(|| CliError::local("internal_error", "no write tool to probe with"))?;
-    let path = tool
-        .rest
-        .path_params
-        .iter()
-        .fold(tool.rest.path.to_owned(), |p, param| {
-            p.replace(&format!("{{{}}}", param.name), "0")
-        });
+        .find(|r| r.operation_id == TOKEN_INFO)
+        .ok_or_else(|| CliError::local("internal_error", "no token route in the registry"))?;
     Ok(ApiRequest {
-        method: tool.rest.method,
-        path,
+        method: Method::Get,
+        path: route.path.to_owned(),
         query: Vec::new(),
-        body: Some(json!({})),
+        body: None,
         write: true,
         zip: false,
     })
 }
 
-/// What `token` may do on the server.
+/// The server's description of `token` (`{kind, scope, name?,
+/// expires_at?, resource?}`), or `None` when no token was sent and the
+/// server answered 401 (it is reachable; reads need no token).
 ///
 /// # Errors
 /// `invalid_token` (exit 3) for a refused token; network errors (exit 7).
-pub fn probe(client: &Client, token: Option<&str>) -> Result<Access, CliError> {
-    match client.call(&probe_request()?, token) {
-        // A write that passed auth with an empty body cannot succeed;
-        // a success would mean the server accepted it, so treat it as write.
-        Ok(_) => Ok(Access::Write),
-        Err(e) if e.status == Some(400) => Ok(Access::Write),
-        Err(e) if e.status == Some(403) && e.code == "insufficient_scope" => Ok(Access::Read),
-        Err(e) if e.status == Some(401) && token.is_none() => Ok(Access::None),
+pub fn introspect(client: &Client, token: Option<&str>) -> Result<Option<Value>, CliError> {
+    match client.call(&token_request()?, token) {
+        Ok(raw) => serde_json::from_str(raw.get())
+            .map(Some)
+            .map_err(|e| CliError::network(format!("bad /api/v1/token answer: {e}"))),
+        Err(e) if e.status == Some(401) && token.is_none() => Ok(None),
+        Err(e) if e.status == Some(404) => Err(CliError::network(
+            "This server has no /api/v1/token route (an older Bookmarks)",
+        )
+        .hint("update the server, or check --server")),
         Err(e) => Err(e),
     }
+}
+
+/// `scope write, expires 2027-01-05T01:02:03.456Z` (or `never expires`).
+fn describe(info: &Value) -> String {
+    let scope = info["scope"].as_str().unwrap_or("unknown");
+    let expiry = info["expires_at"]
+        .as_str()
+        .map_or_else(|| "never expires".to_owned(), |t| format!("expires {t}"));
+    let name = info["name"]
+        .as_str()
+        .map(|n| format!(", name {n:?}"))
+        .unwrap_or_default();
+    format!("scope {scope}, {expiry}{name}")
 }
 
 /// `bookmarks login`.
@@ -99,10 +89,10 @@ pub fn login(client: &Client, m: &ArgMatches, out: Output) -> Result<(), CliErro
         }
     };
     token::check_shape(&token)?;
-    let access = if m.get_flag("no-verify") {
+    let info = if m.get_flag("no-verify") {
         None
     } else {
-        Some(probe(client, Some(&token))?)
+        introspect(client, Some(&token))?
     };
     token::store(server, &token)?;
     if token::from_env().is_some() {
@@ -110,19 +100,21 @@ pub fn login(client: &Client, m: &ArgMatches, out: Output) -> Result<(), CliErro
             "note: {TOKEN_ENV} is set; it wins over the stored token until you unset it"
         ));
     }
-    let scope = access.map(Access::as_str);
+    let read_only = info.as_ref().is_some_and(|i| i["scope"] == "read");
     let human = format!(
         "Logged in to {server} with {}{}. The token is in the OS keychain.{}",
         redact(&token),
-        scope.map(|s| format!(" (scope {s})")).unwrap_or_default(),
-        if access == Some(Access::Read) {
+        info.as_ref()
+            .map(|i| format!(" ({})", describe(i)))
+            .unwrap_or_default(),
+        if read_only {
             "\nThis token is read-only: save, update, delete and categories create/update will fail."
         } else {
             ""
         }
     );
     out.value(
-        &json!({ "server": server, "stored": true, "scope": scope, "token": redact(&token) }),
+        &json!({ "server": server, "stored": true, "token": redact(&token), "info": info }),
         &human,
     );
     Ok(())
@@ -164,12 +156,16 @@ pub fn logout(client: &Client, out: Output) -> Result<(), CliError> {
 pub fn status(client: &Client, out: Output) -> Result<(), CliError> {
     let server = client.server();
     let token = token::resolve(server);
-    let probe = probe(client, token.as_ref().map(|t| t.value.as_str()));
-    let (auth, err) = match &probe {
-        Ok(access) => (access.as_str(), None),
-        Err(e) if e.exit == EXIT_AUTH => ("invalid", Some(e.clone())),
-        Err(e) if e.exit == EXIT_NETWORK => ("unknown", Some(e.clone())),
-        Err(e) => ("unknown", Some(e.clone())),
+    let result = introspect(client, token.as_ref().map(|t| t.value.as_str()));
+    let (auth, info, err) = match result {
+        Ok(Some(info)) => (
+            info["scope"].as_str().unwrap_or("unknown").to_owned(),
+            Some(info),
+            None,
+        ),
+        Ok(None) => ("none".to_owned(), None, None),
+        Err(e) if e.exit == EXIT_AUTH => ("invalid".to_owned(), None, Some(e)),
+        Err(e) => ("unknown".to_owned(), None, Some(e)),
     };
     let value = json!({
         "version": env!("CARGO_PKG_VERSION"),
@@ -177,34 +173,46 @@ pub fn status(client: &Client, out: Output) -> Result<(), CliError> {
         "reachable": !matches!(&err, Some(e) if e.exit == EXIT_NETWORK),
         "token": token.as_ref().map(|t| json!({ "source": t.source.as_str(), "token": redact(&t.value) })),
         "auth": auth,
+        "info": info,
     });
     let source = match &token {
         Some(t) if t.source == Source::Env => format!("{} (from {TOKEN_ENV})", redact(&t.value)),
         Some(t) => format!("{} (from the OS keychain)", redact(&t.value)),
         None => "none (reads work; writes need: bookmarks login)".to_owned(),
     };
+    let detail = info.as_ref().map_or_else(|| auth.clone(), describe);
     let human = format!(
-        "bookmarks-cli {}\nserver: {server}\ntoken:  {source}\nauth:   {auth}",
+        "bookmarks-cli {}\nserver: {server}\ntoken:  {source}\nauth:   {detail}",
         env!("CARGO_PKG_VERSION")
     );
     out.value(&value, &human);
     err.map_or(Ok(()), Err)
 }
 
-/// For tests: the probe as JSON.
-#[cfg(test)]
-pub fn probe_json() -> serde_json::Value {
-    let req = probe_request().unwrap();
-    json!({ "method": req.method.as_str(), "path": req.path, "body": req.body })
-}
-
 #[cfg(test)]
 mod tests {
+    use serde_json::json;
+
     #[test]
-    fn the_probe_is_a_write_with_an_empty_body() {
-        let probe = super::probe_json();
-        assert_eq!(probe["body"], serde_json::json!({}));
-        assert_ne!(probe["method"], "GET");
-        assert!(probe["path"].as_str().unwrap().starts_with("/api/v1/"));
+    fn the_token_route_is_a_get_without_a_body() {
+        let req = super::token_request().unwrap();
+        assert_eq!(
+            (req.method.as_str(), req.path.as_str(), req.body.is_none()),
+            ("GET", "/api/v1/token", true)
+        );
+    }
+
+    #[test]
+    fn descriptions_name_scope_and_expiry() {
+        let info = json!({"kind": "personal", "scope": "read", "name": "cli",
+                          "expires_at": "2027-01-05T01:02:03.456Z"});
+        assert_eq!(
+            super::describe(&info),
+            "scope read, expires 2027-01-05T01:02:03.456Z, name \"cli\""
+        );
+        assert_eq!(
+            super::describe(&json!({"kind": "session", "scope": "write"})),
+            "scope write, never expires"
+        );
     }
 }

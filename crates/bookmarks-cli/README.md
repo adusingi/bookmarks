@@ -32,7 +32,7 @@ scope `write` (it is shown once), then:
 ```sh
 bookmarks login                            # on a terminal: paste it (input hidden)
 bookmarks login --with-token < token.txt   # scripts: first line of stdin
-bookmarks status                           # server, token source, write/read/none/invalid
+bookmarks status                           # server, token source, scope, expiry
 bookmarks logout                           # removes the stored token (does not revoke it)
 ```
 
@@ -110,9 +110,11 @@ bookmarks categories update 12 --name Misc --slug misc
   schemas are in `/api/v1/openapi.json`. Batch `save` prints one line per
   URL (JSON Lines).
 - CLI-made JSON: `export okf <dir>` → `{dir, files, generatedAt}`; `login`
-  → `{server, stored, scope, token}`; `logout` → `{server, removed}`;
+  → `{server, stored, token, info}`; `logout` → `{server, removed}`;
   `status` → `{version, server, reachable, token: {source, token} | null,
-  auth}` with `auth` one of `write`, `read`, `none`, `invalid`, `unknown`;
+  auth, info}` with `auth` one of `write`, `read`, `none`, `invalid`,
+  `unknown`, and `info` the server's `{kind, scope, name?, expires_at?,
+  resource?}` (or `null`);
   `--dry-run` → `{dryRun, method, url, headers, body}`.
 - Errors: one line on stderr, `error: <message> (<code>); hint: <what to do>`;
   with `--json`, `{"error": {"code", "message", "hint", "status", "url"}}`
@@ -141,9 +143,9 @@ verifier, no OpenSSL. 10 s to connect, 90 s per call (a save may read the
 page and ask the AI). Headers: `User-Agent: bookmarks-cli/<version>`,
 `X-Bookmarks-Surface: cli` (metrics, ticket 09), `Accept:
 application/json` (so `export okf` gets JSON, not the zip), and
-`Authorization: Bearer` on write tools only. `status` checks the token
-with an empty write (`POST /api/v1/bookmarks` with `{}`): the server checks
-the token, then refuses the empty input before touching data.
+`Authorization: Bearer` on write tools only. `login` and `status` check
+the token with `GET /api/v1/token` (auth introspection, not a tool): kind,
+scope, name and expiry; it never returns the token.
 
 ## Tests
 

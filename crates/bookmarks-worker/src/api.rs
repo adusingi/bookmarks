@@ -97,6 +97,10 @@ async fn dispatch(host: &dyn Host, req: &Request) -> Result<(Response, bool), To
             Response::json(200, &openapi(&origin)).header("cache-control", "public, max-age=3600");
         return Ok((doc, true));
     }
+    // Auth introspection (`bookmarks status`); not a registry tool.
+    if path == crate::auth::introspect::TOKEN_PATH {
+        return Ok((crate::auth::introspect::handle(host, req).await?, false));
+    }
     let (tool, params) = match route(&req.method, path) {
         Route::Tool(tool, params) => (tool, params),
         Route::MethodNotAllowed(methods) => {

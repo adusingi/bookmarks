@@ -6,7 +6,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, missing_docs)]
 
 use bookmarks_tools::agents::{agent_card, llms_txt, mcp_tool, utcp_manual};
-use bookmarks_tools::{ParamKind, RestInput, Scope, TOOLS, openapi};
+use bookmarks_tools::{EXTRA_ROUTES, ParamKind, RestInput, Scope, TOOLS, openapi};
 use serde_json::{Value, json};
 
 const ORIGIN: &str = "https://bookmarks.example";
@@ -65,7 +65,9 @@ fn every_view_lists_the_same_tools() {
         }
     }
     ops.sort();
+    // Plus exactly the listed non-tool routes (EXTRA_ROUTES).
     let mut sorted = want.clone();
+    sorted.extend(EXTRA_ROUTES.iter().map(|r| r.operation_id.to_owned()));
     sorted.sort();
     assert_eq!(ops, sorted);
     let guide = llms_txt(ORIGIN);

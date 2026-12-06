@@ -6,7 +6,7 @@ ticket_type: feature
 status: in-progress
 blocked_by: [08]
 branch: feat/cli
-timestamp: 2026-12-06T15:20:00+09:00
+timestamp: 2026-12-06T15:40:00+09:00
 ---
 
 # 10 — The bookmarks CLI
@@ -42,6 +42,10 @@ Part of [the map](/docs/rust-agent/map.md) (D7).
   per server (`keyring` 4); `BOOKMARKS_TOKEN` wins. The ticket's `BOOKMARK_TOKEN` became
   the plural `BOOKMARKS_TOKEN` (naming rule; the same name as in the UTCP manual). The
   device-style browser flow is a follow-up (`docs/TASKS.md`).
+- `login` and `status` use a new Worker route `GET /api/v1/token` (auth introspection, not a
+  registry tool; listed in `bookmarks_tools::EXTRA_ROUTES` so OpenAPI documents it and the
+  drift tests allow exactly it): `{kind, scope, name?, expires_at?, resource?}`, never the
+  token; 401 with the `WWW-Authenticate` challenge.
 - Release: `.github/workflows/release-cli.yml` on `cli-v*` tags (macOS arm64/x86_64,
   Linux x86_64/arm64 static musl), `scripts/cli-dist.sh`,
   `packaging/homebrew/bookmarks.rb` + `render.sh`. Not run: publishing is the owner's.

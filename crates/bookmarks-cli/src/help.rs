@@ -60,10 +60,10 @@ Examples:
 /// After `bookmarks status --help`.
 pub const STATUS: &str = "\
 Shows the server, where the token comes from (BOOKMARKS_TOKEN or the
-keychain) and what the server lets it do: write, read, none (no token) or
-invalid. The check sends an empty write that the server refuses after the
-auth check, so it changes nothing. Exit 3 when the token is refused, 7 when
-the server cannot be reached.
+keychain) and what the server says about it (GET /api/v1/token): its kind,
+scope (write or read), name and expiry; `none` without a token, `invalid` for
+a refused one. Exit 3 when the token is refused, 7 when the server cannot be
+reached.
 
 Examples:
   bookmarks status

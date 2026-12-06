@@ -82,6 +82,12 @@ fn every_command_against_the_worker() {
     let slug = format!("cli-e2e-{n}");
     let status = ok(&["status", "--json"]);
     assert_eq!(status["auth"], "write");
+    assert_eq!(status["info"]["kind"], "personal");
+    assert_eq!(status["info"]["name"], "cli-e2e");
+    assert!(status["info"].get("expires_at").is_none(), "{status}");
+    let anonymous = run_with(&["status", "--json"], "", None);
+    assert_eq!(anonymous.code, 0, "{}", anonymous.stderr);
+    assert_eq!(anonymous.json()["auth"], "none");
 
     // categories
     let cat = ok(&["categories", "create", "CLI e2e", "--slug", &slug, "--json"]);
@@ -211,6 +217,11 @@ fn every_command_against_the_worker() {
         "invalid_token",
     );
     fails(&["save", &url, "--json"], None, 3, "no_token");
+    let bad = run_with(&["status", "--json"], "", Some(&bogus));
+    assert_eq!(
+        (bad.code, bad.json()["auth"].as_str()),
+        (3, Some("invalid"))
+    );
     ok(&["delete", &id, "--yes", "--json"]);
     fails(&["get", &id, "--json"], None, 4, "not_found");
     fails(
