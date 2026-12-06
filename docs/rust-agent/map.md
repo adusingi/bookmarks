@@ -3,7 +3,7 @@ type: Map
 title: "Map: Bookmarks — Rust Worker + agent-ready"
 description: Why and how curator-board becomes Bookmarks, one Rust Cloudflare Worker with D1 that people and AI agents can use, with decisions, architecture and ticket order.
 tags: [rust, cloudflare-workers, d1, mcp, utcp, a2a, oauth, agents]
-timestamp: 2026-12-06T15:48:08+09:00
+timestamp: 2026-12-06T16:10:49+09:00
 ---
 
 # Map: Bookmarks — Rust Worker + agent-ready
@@ -21,11 +21,11 @@ timestamp: 2026-12-06T15:48:08+09:00
      iOS Shortcut on a real iPhone and its iCloud link (04).
   3. After the cutover: MCP Registry publish and analytics token (09), CLI release + Homebrew
      tap (10), launch posts.
-- Cutover: steps 1–5 done on 2026-12-06. **Bookmarks is live at https://bookmarks.mobayilo.com**
-  (Worker + D1, 21 bookmarks moved, checksums identical). Owner decision: no 301 from
-  news.infiniwa.com (free all infiniwa.com resources). Left: step 6 (soak, then remove the Dokploy
-  compose), the CI API token, and the owner checks below. See ticket 08 "Cutover progress".
-- The old app on news.infiniwa.com (Dokploy) still serves reads, with its bot stopped, until step 6.
+- **Live at https://bookmarks.mobayilo.com** since 2026-12-06 (cutover steps 1–5; 21 bookmarks moved
+  with identical checksums). The old Dokploy app is deleted (owner: no 301, free infiniwa.com).
+  Published: MCP Registry `com.mobayilo/bookmarks` 0.1.0; CLI `cli-v0.1.0` + Homebrew tap.
+- Left for the owner: `CLOUDFLARE_API_TOKEN` repo secret (CI deploys; until then deploy with
+  local wrangler), the checks below, the Analytics token, launch screenshots and posts.
 
 ## GitHub issues
 

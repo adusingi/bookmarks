@@ -6,7 +6,7 @@ ticket_type: chore
 status: in-progress
 blocked_by: [03, 04, 07]
 branch: chore/ci-cutover
-timestamp: 2026-12-06T15:48:08+09:00
+timestamp: 2026-12-06T16:10:49+09:00
 ---
 
 # 08 — CI, data move and cutover to bookmarks.mobayilo.com
@@ -104,6 +104,9 @@ Part of [the map](/docs/rust-agent/map.md) (D3, D6).
   news.infiniwa.com — infiniwa.com is on Namecheap DNS, and the owner wants every infiniwa.com
   resource freed, even if news.infiniwa.com then returns an error. This replaces the 301 part of
   D6 and of "Done when".
-- **Step 6 (owner):** soak; then stop and remove the Dokploy compose to free infiniwa.com.
+- **Step 6 (done, owner decision):** no soak. The Dokploy compose `news` (board, Postgres, bot) and
+  its volume were deleted on 2026-12-06 at the owner's request, after the final backup was
+  checked; news.infiniwa.com now answers 404. Rollback: D1 Time Travel, `before-import.sql`
+  and `prod-final.sql` in `~/Documents/bookmarks-cutover-2026-12-06/`.
 - Note: `BOARD_API_SECRET` of the old app was read into the agent's session by a too-wide env
   filter; it is retired with the old app (stop the compose, or rotate it if the old app stays).

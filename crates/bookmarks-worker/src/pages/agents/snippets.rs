@@ -8,15 +8,10 @@ use serde_json::json;
 
 use super::Snippet;
 
-/// How to install the CLI (ticket 10).
-///
-/// OWNER: until the first CLI release exists this is the build from
-/// source (the page links the README's "Command line" section for
-/// Homebrew and downloads). When GitHub Releases and the Homebrew tap are
-/// published (docs/RUNBOOK.md, "Release the CLI"), replace it with
-/// `brew install adusingi/tap/bookmarks`.
-const CLI_INSTALL: &str =
-    "cargo install --locked --git https://github.com/adusingi/bookmarks bookmarks-cli";
+/// How to install the CLI (ticket 10): the Homebrew tap, published with
+/// release `cli-v0.1.0`. Other platforms use the GitHub Release archives
+/// (the page links them) or `cargo install`.
+const CLI_INSTALL: &str = "brew install adusingi/tap/bookmarks";
 
 fn pretty(value: &serde_json::Value) -> String {
     serde_json::to_string_pretty(value).unwrap_or_default()
