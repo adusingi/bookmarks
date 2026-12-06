@@ -20,33 +20,25 @@ The Cloudflare Worker of Bookmarks (ticket 02 of
   authorization server for MCP clients, `/admin/tokens`. See
   [Agent auth](#agent-auth-ticket-06).
 
-<<<<<<< HEAD
 - HTML pages (ticket 03): the board `/` and the admin `/admin`, askama
   templates with the old Next.js markup, plus the browser assets from
   [`web/`](../../web) on Workers Static Assets. See
   [Pages and assets](#pages-and-assets-ticket-03).
-
-The MCP server comes with ticket 07; the domain and the data move with
-ticket 08.
-=======
 - Agent surface (ticket 07): `/mcp` (MCP, Streamable HTTP), `/utcp`
   (UTCP manual), `/.well-known/agent-card.json` (A2A) and `/llms.txt`,
   all generated from the registry. See [Agent surface](#agent-surface-ticket-07).
 
-HTML pages come with ticket 03; the domain and the data move with ticket 08.
->>>>>>> development
+The Worker config is [`wrangler.jsonc`](../../wrangler.jsonc) at the repo
+root; CI, deploy, the cutover and the data move are in
+[`docs/RUNBOOK.md`](../../docs/RUNBOOK.md) (ticket 08).
 
 ## Layout
 
 | Module | Job |
 |---|---|
-<<<<<<< HEAD
-| `router` | `/api/v1` → `api`, legacy paths → rate limit → `legacy`, `/login*` and `/logout` → `auth`, `/.well-known/oauth-*` and `/oauth/*` → `auth::oauth`, `/admin/tokens*` → `auth::admin`, `/` and `/admin` → `pages`, else 404 |
-=======
-| `router` | `/api/v1` → `api`, legacy paths → rate limit → `legacy`, `/login*` and `/logout` → `auth`, `/.well-known/oauth-*` and `/oauth/*` → `auth::oauth`, `/admin/tokens*` → `auth::admin`, `/mcp` → `mcp`, `/utcp` + agent card + `/llms.txt` → `agents`, else 404 |
+| `router` | `/api/v1` → `api`, legacy paths → rate limit → `legacy`, `/login*` and `/logout` → `auth`, `/.well-known/oauth-*` and `/oauth/*` → `auth::oauth`, `/admin/tokens*` → `auth::admin`, `/mcp` → `mcp`, `/utcp` + agent card + `/llms.txt` → `agents`, `/` and `/admin` → `pages`, else 404 |
 | `mcp/` | the MCP server: transport, Origin check, CORS, rate limit, auth (`mod.rs`), era and header rules (`era.rs`), methods (`methods.rs`), JSON-RPC errors (`rpc.rs`) |
 | `agents` | serves the UTCP manual, the A2A card and `llms.txt` (built by `bookmarks_tools::agents`) |
->>>>>>> development
 | `api` | registry dispatch: CORS, rate limit, owner auth, body cap, envelope, 201/405/zip |
 | `auth/` | `OwnerAuth` (the only write gate), sessions, CSRF, the sign-in routes, ZeptoMail, Google; `pat` (personal tokens), `oauth/` (the OAuth server), `admin` (`/admin/tokens`) |
 | `pages/` | the HTML pages: `board` (`/`), `admin` (`/admin`, behind `auth::page_owner`), `format` (dates, short URLs), `theme` (the pre-paint script) |
@@ -54,7 +46,7 @@ HTML pages come with ticket 03; the domain and the data move with ticket 08.
 | `store/` | the SQL (D1 dialect, `?1` parameters) |
 | `enrich/` | page/Supadata/YouTube metadata and the AI category pick |
 | `legacy/` | the old routes, with JS `Number()`, `encodeURIComponent` and ICU-like sort |
-| `okf`, `zip` | the OKF bundle (same files as `pnpm okf:export`) and a stored zip |
+| `okf`, `zip` | the OKF bundle (same files as the retired `pnpm okf:export`) and a stored zip |
 | `host`, `http` | the platform seam: plain request/response values and the `Host` trait |
 | `glue/` | wasm32 only: `#[event(fetch)]` and `Host` over D1, `fetch`, `waitUntil`, Cache API, rate limiters |
 
@@ -77,7 +69,7 @@ SQL, with canned upstream answers.
   with the cookie to `/api/v1`. Sign-out is a form `POST /logout`.
 - Assets: `pnpm web:build` (Vite 8, `web/vite.config.ts`) writes
   `web/dist/assets/app.{js,css}` (fixed names), `web/dist/fonts/*` and
-  `favicon.ico`. `wrangler.jsonc` `assets.directory` serves them before
+  `favicon.ico`. The root `wrangler.jsonc` `assets.directory` serves them before
   the Worker runs; the wrangler `build` command runs the web build first.
 - Screenshots and the pixel diff against the old app:
   [`docs/rust-agent/screenshots/DIFF.md`](../../docs/rust-agent/screenshots/DIFF.md)
@@ -88,16 +80,17 @@ SQL, with canned upstream answers.
 
 ## Run locally
 
+From the repo root (wrangler is pinned in `package.json`):
+
 ```sh
-cd crates/bookmarks-worker
-printf 'OWNER_EMAIL=you@example.com\nADMIN_PASSWORD=<12+ characters>\n' > .dev.vars   # gitignored
-npx wrangler@latest d1 migrations apply bookmarks --local
-npx wrangler@latest dev            # pnpm web:build + worker-build, serves :8787
+cp .dev.vars.example .dev.vars     # gitignored; set OWNER_EMAIL, ADMIN_PASSWORD (12+ characters)
+pnpm exec wrangler d1 migrations apply bookmarks --local
+pnpm exec wrangler dev             # pnpm web:build + worker-build, serves :8787
 ```
 
 Optional: load the fixture data (or a real export) with the importer:
-`cargo run -p bookmarks-pg-to-d1 -- ../../fixtures/pg/dump.sql --out /tmp/import.sql`
-then `npx wrangler@latest d1 execute bookmarks --local --file /tmp/import.sql`.
+`cargo run -p bookmarks-pg-to-d1 -- fixtures/pg/dump.sql --out /tmp/import.sql`
+then `pnpm exec wrangler d1 execute bookmarks --local --file /tmp/import.sql`.
 
 | Setting | Kind | Meaning |
 |---|---|---|
@@ -490,5 +483,5 @@ pnpm web:build && pnpm typecheck && pnpm lint
 cargo test -p bookmarks-worker
 cargo clippy -p bookmarks-worker --all-targets -- -D warnings
 cargo clippy -p bookmarks-worker --target wasm32-unknown-unknown -- -D warnings
-(cd crates/bookmarks-worker && worker-build --release)
+pnpm exec wrangler deploy --dry-run --outdir /tmp/bookmarks-worker   # web build + worker-build --release
 ```
