@@ -105,9 +105,12 @@ Telegram capture is gone (map D8). The owner saves links two ways:
 - **iOS Shortcut**. `/capture` gives step-by-step build instructions
   (Share Sheet → Get URLs → Get Contents of URL `POST <origin>/api/v1/bookmarks`
   with `Authorization: Bearer bkm_…` and JSON `{url}` → notification), a
-  button to `/admin/tokens` for a `write` token, and a curl test. A
-  ready-made iCloud link can only be made on an iPhone:
-  `pages::capture::ICLOUD_SHORTCUT_URL` is the marked place for it.
+  button to `/admin/tokens` for a `write` token, and a curl test. Above them,
+  "Add the Shortcut" downloads a ready-made, signed Shortcut
+  (`/shortcut/save-to-bookmarks.shortcut`, `pages::capture::READY_SHORTCUT_URL`):
+  on import it asks for the site address and a write token. Rebuild and sign it
+  on macOS with `bash scripts/shortcut/build.sh` (it calls `shortcuts sign
+  --mode anyone`; Apple's signing service sometimes answers 500, so run it again).
 
 `/save`:
 

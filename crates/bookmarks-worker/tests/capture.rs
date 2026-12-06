@@ -269,7 +269,9 @@ fn capture_page_has_the_bookmarklet_and_shortcut_steps() {
         )
     );
     assert!(page.contains("curl -X POST https://bookmarks.test/api/v1/bookmarks"));
-    assert!(page.contains("data-icloud-link-pending"));
+    // The ready-made, signed Shortcut file is offered above the manual steps.
+    assert!(page.contains("href=\"/shortcut/save-to-bookmarks.shortcut\""));
+    assert!(!page.contains("data-icloud-link-pending"));
     // The admin links here.
     let admin = body(&get(&host, &cookie, "/admin"));
     assert!(admin.contains("href=\"/capture\">Capture</a>"));
