@@ -2,7 +2,7 @@
 type: Runbook
 title: "RUNBOOK — cutover and rollback"
 description: The one-time move from news.infiniwa.com (Dokploy + Postgres) to bookmarks.mobayilo.com (Worker + D1), with checks, and how to roll back.
-timestamp: 2026-12-06T15:11:58+09:00
+timestamp: 2026-12-06T15:19:24+09:00
 ---
 
 # RUNBOOK — cutover and rollback
@@ -15,6 +15,14 @@ Production today: Docker Compose (Next.js board, Postgres, Telegram bot) on Dokp
 host.infiniwa.com, domain news.infiniwa.com. Do the steps in order; each one is safe
 to stop after. Until step 5, readers still use Dokploy. Before you start, run the
 local rehearsal: `scripts/pg-to-d1/dry-run.sh` must end with `OK`.
+
+**This install (2026-12-06): free plan, no paid services.** The account is at the free
+plan's limit of 10 D1 databases, so `bookmarks-preview` and `bookmarks-rehearsal` do not
+exist. The `development` deploy skips with a warning (placeholder id). Step 2 rehearses
+locally only: `scripts/pg-to-d1/dry-run.sh prod.sql` (Postgres → importer → local D1 →
+export → restore, checksums on every side). Step 4 still compares the production
+checksums and keeps `before-import.sql`. To get a preview later, delete an unused D1
+database and create `bookmarks-preview`.
 
 **1. Token, secrets, both databases.**
 ```bash

@@ -55,24 +55,33 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Not set up yet (no API token, or this environment has no database, as on
+      # an account at the free plan's D1 limit): skip with a warning, not a red run.
       - name: Check the secrets and the D1 id
+        id: ready
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::Set the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets (docs/RUNBOOK.md, Cutover step 1)"
-            exit 1
+            echo "::warning::Deploy skipped: set the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets (docs/runbook/cutover.md, step 1)"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           # The database_id line right after this environment's database_name.
           if grep -A1 "\"database_name\": \"$D1_NAME\"" wrangler.jsonc | grep -q '00000000-0000-0000-0000-000000000000'; then
-            echo "::error::wrangler.jsonc still has the placeholder database_id of $D1_NAME (docs/RUNBOOK.md, Cutover step 1)"
-            exit 1
+            echo "::warning::Deploy skipped: wrangler.jsonc has the placeholder database_id of $D1_NAME (docs/runbook/cutover.md, step 1)"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/setup
+        if: steps.ready.outputs.ok == 'true'
       # Before the code: the new code may need the new tables.
       - name: wrangler d1 migrations apply --remote
+        if: steps.ready.outputs.ok == 'true'
         run: pnpm exec wrangler d1 migrations apply "$D1_NAME" --remote --env="$WRANGLER_ENV"
       # wrangler from the lockfile; its build step runs the web build and
       # worker-build.
       - name: wrangler deploy
+        if: steps.ready.outputs.ok == 'true'
         run: >-
           pnpm exec wrangler deploy --env="$WRANGLER_ENV"
           --message "${GITHUB_REF_NAME} ${GITHUB_SHA::7}: $(git log -1 --format=%s | cut -c1-80)"
