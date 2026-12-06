@@ -1,0 +1,72 @@
+# Checks for every pull request and every pushed feature branch. deploy.yml
+# calls this workflow first on pushes to main and development, so those
+# branches are not listed under `push` here (no double run).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main, development]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  # One run per branch or PR; a newer push cancels the older checks.
+  # deploy.yml calls this workflow, and a called workflow takes the caller's
+  # github context, so the prefix keeps the two groups apart.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' || (github.ref != 'refs/heads/main' && github.ref != 'refs/heads/development') }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: Rust (fmt, clippy, test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: cargo fmt
+        run: cargo fmt --all --check
+      - name: clippy (native)
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      # The libraries only: the tests use rusqlite and native threads.
+      - name: clippy (wasm32, core, tools and worker)
+        run: >-
+          cargo clippy --locked -p bookmarks-core -p bookmarks-tools -p bookmarks-worker
+          --target wasm32-unknown-unknown -- -D warnings
+      - name: cargo test
+        run: cargo test --locked --workspace
+
+  web:
+    name: Web (lint, typecheck, build) and Worker dry run
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: pnpm lint
+        run: pnpm lint
+      - name: pnpm typecheck
+        run: pnpm typecheck
+      # Vite reports warnings with "(!)" or "warning"; they fail CI.
+      - name: pnpm web:build (no warnings)
+        run: |
+          pnpm web:build 2>&1 | tee "$RUNNER_TEMP/web-build.log"
+          if grep -Ei '\(!\)|warn' "$RUNNER_TEMP/web-build.log"; then
+            echo "::error::vite build printed a warning"
+            exit 1
+          fi
+      # Runs the wrangler build command (web build + worker-build --release)
+      # and checks the config, bindings and asset upload, without talking
+      # to Cloudflare.
+      - name: wrangler deploy --dry-run
+        run: pnpm exec wrangler deploy --dry-run --outdir "$RUNNER_TEMP/worker"

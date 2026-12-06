@@ -1,0 +1,81 @@
+# Deploys the Worker (wrangler.jsonc at the repo root) after the CI checks.
+#
+#   push to main         -> wrangler d1 migrations apply --remote, then
+#                           wrangler deploy (production)
+#   push to development  -> wrangler versions upload --preview-alias development
+#                           (a Version URL; production is unchanged)
+#   workflow_dispatch    -> the same, for the branch it runs on
+#
+# A preview version uses the production bindings, so it reads and writes the
+# production D1 and sees only migrations that main has applied. Migrations
+# must therefore be additive: the code on main must keep working after a
+# migration, and a preview must not need a migration main has not applied.
+#
+# Secrets (the owner creates them, docs/RUNBOOK.md "Cutover", step 1):
+#   CLOUDFLARE_API_TOKEN   "Edit Cloudflare Workers" template + Account > D1 >
+#                          Edit, plus Zone > Workers Routes > Edit for
+#                          mobayilo.com
+#   CLOUDFLARE_ACCOUNT_ID  the account that owns the Worker and the database
+name: Deploy
+
+on:
+  push:
+    branches: [main, development]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # One deploy per branch at a time. A deploy that has started runs to the
+  # end; a newer push waits and then deploys the newer commit.
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: ${{ github.ref == 'refs/heads/main' && 'Deploy production' || 'Upload preview version' }}
+    needs: checks
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/development'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the secrets and the D1 id
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Set the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets (docs/RUNBOOK.md, Cutover step 1)"
+            exit 1
+          fi
+          if grep -q '00000000-0000-0000-0000-000000000000' wrangler.jsonc; then
+            echo "::error::wrangler.jsonc still has the placeholder D1 database_id (docs/RUNBOOK.md, Cutover step 1)"
+            exit 1
+          fi
+      - uses: ./.github/actions/setup
+      # Before the code: the new code may need the new tables.
+      - name: wrangler d1 migrations apply --remote
+        if: github.ref == 'refs/heads/main'
+        run: pnpm exec wrangler d1 migrations apply bookmarks --remote
+      # wrangler from the lockfile; its build step runs the web build and
+      # worker-build.
+      - name: wrangler deploy
+        if: github.ref == 'refs/heads/main'
+        run: >-
+          pnpm exec wrangler deploy
+          --message "main ${GITHUB_SHA::7}: $(git log -1 --format=%s | cut -c1-80)"
+      - name: wrangler versions upload
+        if: github.ref == 'refs/heads/development'
+        run: >-
+          pnpm exec wrangler versions upload
+          --preview-alias development
+          --message "development ${GITHUB_SHA::7}: $(git log -1 --format=%s | cut -c1-80)"
