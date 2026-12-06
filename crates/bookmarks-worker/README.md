@@ -27,6 +27,9 @@ The Cloudflare Worker of Bookmarks (ticket 02 of
 - Agent surface (ticket 07): `/mcp` (MCP, Streamable HTTP), `/utcp`
   (UTCP manual), `/.well-known/agent-card.json` (A2A) and `/llms.txt`,
   all generated from the registry. See [Agent surface](#agent-surface-ticket-07).
+- Capture (ticket 04): `/capture` (the bookmarklet and the iOS Shortcut
+  steps) and `/save` (the bookmarklet's window). See
+  [Capture](#capture-ticket-04).
 
 The Worker config is [`wrangler.jsonc`](../../wrangler.jsonc) at the repo
 root; CI, deploy, the cutover and the data move are in
@@ -36,12 +39,12 @@ root; CI, deploy, the cutover and the data move are in
 
 | Module | Job |
 |---|---|
-| `router` | `/api/v1` → `api`, legacy paths → rate limit → `legacy`, `/login*` and `/logout` → `auth`, `/.well-known/oauth-*` and `/oauth/*` → `auth::oauth`, `/admin/tokens*` → `auth::admin`, `/mcp` → `mcp`, `/utcp` + agent card + `/llms.txt` → `agents`, `/` and `/admin` → `pages`, else 404 |
+| `router` | `/api/v1` → `api`, legacy paths → rate limit → `legacy`, `/login*` and `/logout` → `auth`, `/.well-known/oauth-*` and `/oauth/*` → `auth::oauth`, `/admin/tokens*` → `auth::admin`, `/mcp` → `mcp`, `/utcp` + agent card + `/llms.txt` → `agents`, `/`, `/admin`, `/capture` and `/save` → `pages`, else 404 |
 | `mcp/` | the MCP server: transport, Origin check, CORS, rate limit, auth (`mod.rs`), era and header rules (`era.rs`), methods (`methods.rs`), JSON-RPC errors (`rpc.rs`) |
 | `agents` | serves the UTCP manual, the A2A card and `llms.txt` (built by `bookmarks_tools::agents`) |
 | `api` | registry dispatch: CORS, rate limit, owner auth, body cap, envelope, 201/405/zip |
 | `auth/` | `OwnerAuth` (the only write gate), sessions, CSRF, the sign-in routes, ZeptoMail, Google; `pat` (personal tokens), `oauth/` (the OAuth server), `admin` (`/admin/tokens`) |
-| `pages/` | the HTML pages: `board` (`/`), `admin` (`/admin`, behind `auth::page_owner`), `format` (dates, short URLs), `theme` (the pre-paint script) |
+| `pages/` | the HTML pages: `board` (`/`), `admin` (`/admin`, behind `auth::page_owner`), `capture` (`/capture`, the bookmarklet), `save` + `save_form` (`/save`), `format` (dates, short URLs), `theme` (the pre-paint script) |
 | `backend/` | the `Backend` trait of the registry over `store/` and `enrich/` |
 | `store/` | the SQL (D1 dialect, `?1` parameters) |
 | `enrich/` | page/Supadata/YouTube metadata and the AI category pick |
@@ -76,7 +79,45 @@ SQL, with canned upstream answers.
   (`pnpm screenshots <base-url> <out-dir> worker`, `pnpm screenshots:diff`;
   lossless WebP, needs `cwebp`/`dwebp`).
 - `/admin/tokens` (ticket 06) uses the admin's look; below 900 px its token
-  and app tables become stacked cards (`data-label` on each cell).
+  and app tables become stacked cards (`data-label` on each cell). The
+  admin's links table does the same since ticket 04.
+
+## Capture (ticket 04)
+
+Telegram capture is gone (map D8). The owner saves links two ways:
+
+- **Bookmarklet** (desktop). `/capture` (owner session) shows it as a
+  draggable `javascript:` link, built in `pages::capture::bookmarklet` for
+  the request's origin. It reads `location.href`, `document.title` and the
+  meta description (or `og:description`), collapses white space, cuts title
+  and description to the core limits (500 / 1000 UTF-16 units) and opens
+  `<origin>/save?url=&title=&description=` in a 560 × 720 window named
+  `bookmarks-save`. It adds no element and loads no script into the page,
+  so a strict CSP on the page does not stop it.
+- **iOS Shortcut**. `/capture` gives step-by-step build instructions
+  (Share Sheet → Get URLs → Get Contents of URL `POST <origin>/api/v1/bookmarks`
+  with `Authorization: Bearer bkm_…` and JSON `{url}` → notification), a
+  button to `/admin/tokens` for a `write` token, and a curl test. A
+  ready-made iCloud link can only be made on an iPhone:
+  `pages::capture::ICLOUD_SHORTCUT_URL` is the marked place for it.
+
+`/save`:
+
+| Request | Answer |
+|---|---|
+| `GET /save?url=&title=&description=`, no session | `303 /login?next=<path and query>`; sign-in comes back with the query |
+| `GET` (owner) | the prefilled form; a new URL with a title gets the AI-suggested category (or `other` with the reason); a known URL shows "Already saved on <day> in <category>", its stored values and **Update**. Never writes. |
+| `POST` (owner) | fields `csrf_token`, `url`, `title`, `description`, `category` (empty = pick for me) → the `save_bookmark` tool (upsert by URL) → "Saved"/"Updated"; the script closes the window after 1.2 s (the page says so when the browser refuses) |
+| `POST` with `Sec-Fetch-Site` other than `same-origin`, or an `Origin` other than this site (`null` too) | `403`, before the session is read |
+| `POST` without the session's CSRF token | `403`, the form again with "The form expired" |
+
+Both pages are `no-store`, `X-Frame-Options: DENY` and `Referrer-Policy:
+same-origin` (`no-referrer` would make browsers send `Origin: null` on the
+page's own POST). Tests: `tests/capture.rs`. Browser check of the
+bookmarklet on a strict-CSP page in Chromium, Firefox and WebKit:
+`pnpm bookmarklet:check <base-url>` (needs `ADMIN_PASSWORD`, see
+`scripts/screenshots/bookmarklet-check.ts`). Screenshots:
+`pnpm screenshots:capture <base-url> <out-dir>`.
 
 ## Run locally
 
