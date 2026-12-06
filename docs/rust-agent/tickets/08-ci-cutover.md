@@ -6,7 +6,7 @@ ticket_type: chore
 status: in-progress
 blocked_by: [03, 04, 07]
 branch: chore/ci-cutover
-timestamp: 2026-12-06T15:23:03+09:00
+timestamp: 2026-12-06T15:34:49+09:00
 ---
 
 # 08 — CI, data move and cutover to bookmarks.mobayilo.com
@@ -75,9 +75,13 @@ Part of [the map](/docs/rust-agent/map.md) (D3, D6).
   **Not done:** `bookmarks-preview` — the account is at the free plan's 10-database limit and the
   owner chose no paid services; the `development` deploy now skips with a warning. Repo secret
   `CLOUDFLARE_API_TOKEN` needs the owner (dashboard); until then the deploy workflow skips.
-- **Step 2:** blocked on the owner: no SSH access to host.infiniwa.com from this machine. The two
-  `docker exec` commands can run in the Dokploy web terminal. With no spare database, the
-  rehearsal is local (`scripts/pg-to-d1/dry-run.sh prod.sql`).
+- **Step 2 (done, local rehearsal):** export taken through the Dokploy dashboard terminal of
+  `curatedresources-news-cqc0ka-postgres-1` (owner's signed-in browser; no SSH access):
+  `pg_dump --data-only` of `categories` + `resources` and `checksum-rows.sql`. Production has
+  12 categories and 21 bookmarks. `dry-run.sh prod.sql` → `OK`: every row passes today's rules;
+  Postgres, the production rows JSON, local D1 and the restored D1 export all give
+  categories `32f73313…`, resources `1ff02103…`. Dokploy autodeploy is on for `main` but watches
+  the old repo name `curator-board`, so the push did not redeploy; turn it off before step 4.
 - **Step 3 (done):** `development` and `main` pushed (`8da90f1`); first deploy from the local
   wrangler login to https://bookmarks.aimabled.workers.dev (version `7d5ddc96`). Checks: 12
   categories; `/`, `/login`, `/agents`, `/llms.txt`, `/utcp`, agent card, OpenAPI and protected
