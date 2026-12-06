@@ -31,7 +31,7 @@ Part of [the map](/docs/rust-agent/map.md) (D5).
 ## Done when
 
 - [x] Tests: wrong/expired/revoked token refused; read token cannot write; PKCE and redirect URI checks; refresh rotation (`tests/agent_pat.rs`, `agent_oauth.rs`, `agent_oauth_checks.rs`, `agent_cimd.rs`: also single-use codes, reuse revokes the family, audience mismatch, CIMD checks)
-- [x] MCP Inspector completes the OAuth flow against `wrangler dev` (2026-12-06, see "Inspector result" below). Claude (custom connector) stays for the owner: it needs a public URL (08). Before `/mcp` existed, the whole flow (register → consent with a session → token → refresh → reuse) was driven with curl against `wrangler dev` with local D1.
+- [x] MCP Inspector completes the OAuth flow against `wrangler dev` (2026-12-06, see "Inspector result" below). Claude (custom connector) on production: the owner added it, signed in, searched and saved (2026-12-06). Before `/mcp` existed, the whole flow (register → consent with a session → token → refresh → reuse) was driven with curl against `wrangler dev` with local D1.
 - [x] Tokens never appear in logs or analytics (no log line takes a token, code or secret; tests assert the log; tokens travel only in headers and bodies, never in URLs, except the authorization code in the client's redirect URL, as OAuth requires)
 - [x] `cargo` checks green
 
