@@ -1,0 +1,242 @@
+{
+    "resources": [
+        {
+            "id": 1,
+            "url": "https://tenki.jp/forecast/3/16/",
+            "slug": "link-6c162bc",
+            "tags": [
+                "japan"
+            ],
+            "type": "Link",
+            "title": "東京の天気予報 — 週間",
+            "created_at": "2026-03-01T19:20:30.123456+09:00",
+            "category_id": 8,
+            "description": "今日は晴れ。明日は雨。東京都の天気"
+        },
+        {
+            "id": 2,
+            "url": "https://example.fr/cafe",
+            "slug": "cafe-creme-l-ete-a-paris-7929524",
+            "tags": [
+                "philosophy"
+            ],
+            "type": "Link",
+            "title": "Café Crème: L'Été à Paris",
+            "created_at": "2026-03-02T17:00:00.999999+09:00",
+            "category_id": 7,
+            "description": "Une journée à Montréal — ÉTÉ"
+        },
+        {
+            "id": 3,
+            "url": "https://developers.cloudflare.com/d1/",
+            "slug": "cloudflare-d1-docs-c76520f",
+            "tags": [
+                "technology"
+            ],
+            "type": "Link",
+            "title": "Cloudflare D1 docs",
+            "created_at": "2026-03-03T09:00:00+09:00",
+            "category_id": 2,
+            "description": null
+        },
+        {
+            "id": 4,
+            "url": "https://doc.rust-lang.org/book/",
+            "slug": "rust-the-book-f4441b1",
+            "tags": [
+                "technology",
+                "rust lang",
+                "with \"quote\"",
+                "comma, here",
+                "{braces}"
+            ],
+            "type": "Link",
+            "title": "Rust — The Book",
+            "created_at": "2026-02-28T23:59:59.5+09:00",
+            "category_id": 2,
+            "description": "Tabs\there, a new\nline, a backslash C:\\path and a 'quote' \"double\""
+        },
+        {
+            "id": 5,
+            "url": "mailto:someone@example.com",
+            "slug": "email-me-2b922b8",
+            "tags": [
+                "other"
+            ],
+            "type": "Link",
+            "title": "Email me",
+            "created_at": "2026-01-15T21:00:00.000001+09:00",
+            "category_id": 12,
+            "description": "A row the newer core rules reject (non-http URL)"
+        },
+        {
+            "id": 6,
+            "url": "https://launch.example.com/notes?utm=1#top",
+            "slug": "launch-notes-2011252",
+            "tags": [
+                "tools"
+            ],
+            "type": "Link",
+            "title": "🚀 Launch notes",
+            "created_at": "2026-03-04T15:07:08.090807+09:00",
+            "category_id": 10,
+            "description": "Ünïcödé ＦＵＬＬＷＩＤＴＨ text"
+        },
+        {
+            "id": 7,
+            "url": "https://de.example.org/strasse",
+            "slug": "uber-gro-e-stra-e-2e0ba82",
+            "tags": [
+                "other"
+            ],
+            "type": "Link",
+            "title": "ÜBER Große Straße",
+            "created_at": "2026-03-06T08:59:59.999+09:00",
+            "category_id": 12,
+            "description": "Groß und klein"
+        },
+        {
+            "id": 8,
+            "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            "slug": "a-video-0424974",
+            "tags": [
+                "other"
+            ],
+            "type": "Link",
+            "title": "A renamed video",
+            "created_at": "2026-03-06T04:32:03.4+09:00",
+            "category_id": 12,
+            "description": "YouTube video by Someone"
+        },
+        {
+            "id": 9,
+            "url": "https://cooking.example.com/ramen",
+            "slug": "ramen-at-home-34a764c",
+            "tags": [
+                "cooking"
+            ],
+            "type": "Link",
+            "title": "Ramen at home (ラーメン)",
+            "created_at": "2026-03-07T16:07:07.070707+09:00",
+            "category_id": 13,
+            "description": "Broth, tare, noodles: 100% homemade_style"
+        },
+        {
+            "id": 10,
+            "url": "https://news.example.com/africa",
+            "slug": "africa-tech-roundup-a496914",
+            "tags": [
+                "africa"
+            ],
+            "type": "Link",
+            "title": "Africa tech roundup",
+            "created_at": "2026-01-01T08:59:59.999999+09:00",
+            "category_id": 3,
+            "description": ""
+        }
+    ],
+    "sequences": {
+        "resources": 11,
+        "categories": 14
+    },
+    "categories": [
+        {
+            "id": 1,
+            "name": "AI & ML",
+            "slug": "ai-ml",
+            "seeded": true,
+            "created_at": "2025-11-01T18:00:00.123456+09:00"
+        },
+        {
+            "id": 2,
+            "name": "Technology",
+            "slug": "technology",
+            "seeded": true,
+            "created_at": "2025-11-01T18:01:00.123457+09:00"
+        },
+        {
+            "id": 3,
+            "name": "Africa",
+            "slug": "africa",
+            "seeded": true,
+            "created_at": "2025-11-01T18:02:00.123458+09:00"
+        },
+        {
+            "id": 4,
+            "name": "Geopolitics & Politics",
+            "slug": "geopolitics",
+            "seeded": true,
+            "created_at": "2025-11-01T18:03:00.123459+09:00"
+        },
+        {
+            "id": 5,
+            "name": "Business & Finance",
+            "slug": "business",
+            "seeded": true,
+            "created_at": "2025-11-01T18:04:00.12346+09:00"
+        },
+        {
+            "id": 6,
+            "name": "Science",
+            "slug": "science",
+            "seeded": true,
+            "created_at": "2025-11-01T18:05:00.123461+09:00"
+        },
+        {
+            "id": 7,
+            "name": "Philosophy & Culture",
+            "slug": "philosophy",
+            "seeded": true,
+            "created_at": "2025-11-01T18:06:00.123462+09:00"
+        },
+        {
+            "id": 8,
+            "name": "Japan",
+            "slug": "japan",
+            "seeded": true,
+            "created_at": "2025-11-01T18:07:00.123463+09:00"
+        },
+        {
+            "id": 9,
+            "name": "Design & UX",
+            "slug": "design",
+            "seeded": true,
+            "created_at": "2025-11-01T18:08:00.123464+09:00"
+        },
+        {
+            "id": 10,
+            "name": "Tools & Products",
+            "slug": "tools",
+            "seeded": true,
+            "created_at": "2025-11-01T18:09:00.123465+09:00"
+        },
+        {
+            "id": 11,
+            "name": "Books & Writing",
+            "slug": "books",
+            "seeded": true,
+            "created_at": "2025-11-01T18:10:00.123466+09:00"
+        },
+        {
+            "id": 12,
+            "name": "Other",
+            "slug": "other",
+            "seeded": true,
+            "created_at": "2025-11-01T18:11:00.123467+09:00"
+        },
+        {
+            "id": 13,
+            "name": "Cooking & Food",
+            "slug": "cooking",
+            "seeded": false,
+            "created_at": "2025-11-02T18:12:00.123468+09:00"
+        },
+        {
+            "id": 14,
+            "name": "日本語 & Café",
+            "slug": "nihongo",
+            "seeded": false,
+            "created_at": "2025-11-02T18:13:00.123469+09:00"
+        }
+    ]
+}

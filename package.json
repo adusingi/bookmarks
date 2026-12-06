@@ -14,7 +14,9 @@
     "db:generate": "drizzle-kit generate",
     "db:studio": "drizzle-kit studio",
     "okf:export": "tsx --env-file .env.local scripts/okf/export-okf.ts",
-    "fixtures": "tsx scripts/gen-fixtures.ts"
+    "fixtures": "tsx scripts/gen-fixtures.ts",
+    "fixtures:legacy": "bash scripts/fixtures/legacy-pg.sh",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "cheerio": "^1.2.0",

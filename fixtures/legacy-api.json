@@ -1,0 +1,436 @@
+{
+  "generator": "scripts/gen-legacy-fixtures.ts",
+  "cases": [
+    {
+      "name": "resources_default",
+      "path": "/api/resources",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[{\"id\":9,\"url\":\"https://cooking.example.com/ramen\",\"title\":\"Ramen at home (ラーメン)\",\"description\":\"Broth, tare, noodles: 100% homemade_style\",\"type\":\"Link\",\"tags\":[\"cooking\"],\"slug\":\"ramen-at-home-34a764c\",\"createdAt\":\"2026-03-07T07:07:07.070Z\",\"category\":{\"id\":13,\"name\":\"Cooking & Food\",\"slug\":\"cooking\"}},{\"id\":7,\"url\":\"https://de.example.org/strasse\",\"title\":\"ÜBER Große Straße\",\"description\":\"Groß und klein\",\"type\":\"Link\",\"tags\":[\"other\"],\"slug\":\"uber-gro-e-stra-e-2e0ba82\",\"createdAt\":\"2026-03-05T23:59:59.999Z\",\"category\":{\"id\":12,\"name\":\"Other\",\"slug\":\"other\"}},{\"id\":8,\"url\":\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\",\"title\":\"A renamed video\",\"description\":\"YouTube video by Someone\",\"type\":\"Link\",\"tags\":[\"other\"],\"slug\":\"a-video-0424974\",\"createdAt\":\"2026-03-05T19:32:03.400Z\",\"category\":{\"id\":12,\"name\":\"Other\",\"slug\":\"other\"}},{\"id\":6,\"url\":\"https://launch.example.com/notes?utm=1#top\",\"title\":\"🚀 Launch notes\",\"description\":\"Ünïcödé ＦＵＬＬＷＩＤＴＨ text\",\"type\":\"Link\",\"tags\":[\"tools\"],\"slug\":\"launch-notes-2011252\",\"createdAt\":\"2026-03-04T06:07:08.090Z\",\"category\":{\"id\":10,\"name\":\"Tools & Products\",\"slug\":\"tools\"}},{\"id\":3,\"url\":\"https://developers.cloudflare.com/d1/\",\"title\":\"Cloudflare D1 docs\",\"description\":null,\"type\":\"Link\",\"tags\":[\"technology\"],\"slug\":\"cloudflare-d1-docs-c76520f\",\"createdAt\":\"2026-03-03T00:00:00.000Z\",\"category\":{\"id\":2,\"name\":\"Technology\",\"slug\":\"technology\"}},{\"id\":2,\"url\":\"https://example.fr/cafe\",\"title\":\"Café Crème: L'Été à Paris\",\"description\":\"Une journée à Montréal — ÉTÉ\",\"type\":\"Link\",\"tags\":[\"philosophy\"],\"slug\":\"cafe-creme-l-ete-a-paris-7929524\",\"createdAt\":\"2026-03-02T08:00:00.999Z\",\"category\":{\"id\":7,\"name\":\"Philosophy & Culture\",\"slug\":\"philosophy\"}},{\"id\":1,\"url\":\"https://tenki.jp/forecast/3/16/\",\"title\":\"東京の天気予報 — 週間\",\"description\":\"今日は晴れ。明日は雨。東京都の天気\",\"type\":\"Link\",\"tags\":[\"japan\"],\"slug\":\"link-6c162bc\",\"createdAt\":\"2026-03-01T10:20:30.123Z\",\"category\":{\"id\":8,\"name\":\"Japan\",\"slug\":\"japan\"}},{\"id\":4,\"url\":\"https://doc.rust-lang.org/book/\",\"title\":\"Rust — The Book\",\"description\":\"Tabs\\there, a new\\nline, a backslash C:\\\\path and a 'quote' \\\"double\\\"\",\"type\":\"Link\",\"tags\":[\"technology\",\"rust lang\",\"with \\\"quote\\\"\",\"comma, here\",\"{braces}\"],\"slug\":\"rust-the-book-f4441b1\",\"createdAt\":\"2026-02-28T14:59:59.500Z\",\"category\":{\"id\":2,\"name\":\"Technology\",\"slug\":\"technology\"}},{\"id\":5,\"url\":\"mailto:someone@example.com\",\"title\":\"Email me\",\"description\":\"A row the newer core rules reject (non-http URL)\",\"type\":\"Link\",\"tags\":[\"other\"],\"slug\":\"email-me-2b922b8\",\"createdAt\":\"2026-01-15T12:00:00.000Z\",\"category\":{\"id\":12,\"name\":\"Other\",\"slug\":\"other\"}},{\"id\":10,\"url\":\"https://news.example.com/africa\",\"title\":\"Africa tech roundup\",\"description\":\"\",\"type\":\"Link\",\"tags\":[\"africa\"],\"slug\":\"africa-tech-roundup-a496914\",\"createdAt\":\"2025-12-31T23:59:59.999Z\",\"category\":{\"id\":3,\"name\":\"Africa\",\"slug\":\"africa\"}}],\"meta\":{\"limit\":50,\"offset\":0}}"
+      }
+    },
+    {
+      "name": "resources_page",
+      "path": "/api/resources?limit=3&offset=2",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[{\"id\":8,\"url\":\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\",\"title\":\"A renamed video\",\"description\":\"YouTube video by Someone\",\"type\":\"Link\",\"tags\":[\"other\"],\"slug\":\"a-video-0424974\",\"createdAt\":\"2026-03-05T19:32:03.400Z\",\"category\":{\"id\":12,\"name\":\"Other\",\"slug\":\"other\"}},{\"id\":6,\"url\":\"https://launch.example.com/notes?utm=1#top\",\"title\":\"🚀 Launch notes\",\"description\":\"Ünïcödé ＦＵＬＬＷＩＤＴＨ text\",\"type\":\"Link\",\"tags\":[\"tools\"],\"slug\":\"launch-notes-2011252\",\"createdAt\":\"2026-03-04T06:07:08.090Z\",\"category\":{\"id\":10,\"name\":\"Tools & Products\",\"slug\":\"tools\"}},{\"id\":3,\"url\":\"https://developers.cloudflare.com/d1/\",\"title\":\"Cloudflare D1 docs\",\"description\":null,\"type\":\"Link\",\"tags\":[\"technology\"],\"slug\":\"cloudflare-d1-docs-c76520f\",\"createdAt\":\"2026-03-03T00:00:00.000Z\",\"category\":{\"id\":2,\"name\":\"Technology\",\"slug\":\"technology\"}}],\"meta\":{\"limit\":3,\"offset\":2}}"
+      }
+    },
+    {
+      "name": "resources_limit_capped",
+      "path": "/api/resources?limit=500",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[{\"id\":9,\"url\":\"https://cooking.example.com/ramen\",\"title\":\"Ramen at home (ラーメン)\",\"description\":\"Broth, tare, noodles: 100% homemade_style\",\"type\":\"Link\",\"tags\":[\"cooking\"],\"slug\":\"ramen-at-home-34a764c\",\"createdAt\":\"2026-03-07T07:07:07.070Z\",\"category\":{\"id\":13,\"name\":\"Cooking & Food\",\"slug\":\"cooking\"}},{\"id\":7,\"url\":\"https://de.example.org/strasse\",\"title\":\"ÜBER Große Straße\",\"description\":\"Groß und klein\",\"type\":\"Link\",\"tags\":[\"other\"],\"slug\":\"uber-gro-e-stra-e-2e0ba82\",\"createdAt\":\"2026-03-05T23:59:59.999Z\",\"category\":{\"id\":12,\"name\":\"Other\",\"slug\":\"other\"}},{\"id\":8,\"url\":\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\",\"title\":\"A renamed video\",\"description\":\"YouTube video by Someone\",\"type\":\"Link\",\"tags\":[\"other\"],\"slug\":\"a-video-0424974\",\"createdAt\":\"2026-03-05T19:32:03.400Z\",\"category\":{\"id\":12,\"name\":\"Other\",\"slug\":\"other\"}},{\"id\":6,\"url\":\"https://launch.example.com/notes?utm=1#top\",\"title\":\"🚀 Launch notes\",\"description\":\"Ünïcödé ＦＵＬＬＷＩＤＴＨ text\",\"type\":\"Link\",\"tags\":[\"tools\"],\"slug\":\"launch-notes-2011252\",\"createdAt\":\"2026-03-04T06:07:08.090Z\",\"category\":{\"id\":10,\"name\":\"Tools & Products\",\"slug\":\"tools\"}},{\"id\":3,\"url\":\"https://developers.cloudflare.com/d1/\",\"title\":\"Cloudflare D1 docs\",\"description\":null,\"type\":\"Link\",\"tags\":[\"technology\"],\"slug\":\"cloudflare-d1-docs-c76520f\",\"createdAt\":\"2026-03-03T00:00:00.000Z\",\"category\":{\"id\":2,\"name\":\"Technology\",\"slug\":\"technology\"}},{\"id\":2,\"url\":\"https://example.fr/cafe\",\"title\":\"Café Crème: L'Été à Paris\",\"description\":\"Une journée à Montréal — ÉTÉ\",\"type\":\"Link\",\"tags\":[\"philosophy\"],\"slug\":\"cafe-creme-l-ete-a-paris-7929524\",\"createdAt\":\"2026-03-02T08:00:00.999Z\",\"category\":{\"id\":7,\"name\":\"Philosophy & Culture\",\"slug\":\"philosophy\"}},{\"id\":1,\"url\":\"https://tenki.jp/forecast/3/16/\",\"title\":\"東京の天気予報 — 週間\",\"description\":\"今日は晴れ。明日は雨。東京都の天気\",\"type\":\"Link\",\"tags\":[\"japan\"],\"slug\":\"link-6c162bc\",\"createdAt\":\"2026-03-01T10:20:30.123Z\",\"category\":{\"id\":8,\"name\":\"Japan\",\"slug\":\"japan\"}},{\"id\":4,\"url\":\"https://doc.rust-lang.org/book/\",\"title\":\"Rust — The Book\",\"description\":\"Tabs\\there, a new\\nline, a backslash C:\\\\path and a 'quote' \\\"double\\\"\",\"type\":\"Link\",\"tags\":[\"technology\",\"rust lang\",\"with \\\"quote\\\"\",\"comma, here\",\"{braces}\"],\"slug\":\"rust-the-book-f4441b1\",\"createdAt\":\"2026-02-28T14:59:59.500Z\",\"category\":{\"id\":2,\"name\":\"Technology\",\"slug\":\"technology\"}},{\"id\":5,\"url\":\"mailto:someone@example.com\",\"title\":\"Email me\",\"description\":\"A row the newer core rules reject (non-http URL)\",\"type\":\"Link\",\"tags\":[\"other\"],\"slug\":\"email-me-2b922b8\",\"createdAt\":\"2026-01-15T12:00:00.000Z\",\"category\":{\"id\":12,\"name\":\"Other\",\"slug\":\"other\"}},{\"id\":10,\"url\":\"https://news.example.com/africa\",\"title\":\"Africa tech roundup\",\"description\":\"\",\"type\":\"Link\",\"tags\":[\"africa\"],\"slug\":\"africa-tech-roundup-a496914\",\"createdAt\":\"2025-12-31T23:59:59.999Z\",\"category\":{\"id\":3,\"name\":\"Africa\",\"slug\":\"africa\"}}],\"meta\":{\"limit\":200,\"offset\":0}}"
+      }
+    },
+    {
+      "name": "resources_limit_zero",
+      "path": "/api/resources?limit=0",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[],\"meta\":{\"limit\":0,\"offset\":0}}"
+      }
+    },
+    {
+      "name": "resources_category",
+      "path": "/api/resources?category=japan",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[{\"id\":1,\"url\":\"https://tenki.jp/forecast/3/16/\",\"title\":\"東京の天気予報 — 週間\",\"description\":\"今日は晴れ。明日は雨。東京都の天気\",\"type\":\"Link\",\"tags\":[\"japan\"],\"slug\":\"link-6c162bc\",\"createdAt\":\"2026-03-01T10:20:30.123Z\",\"category\":{\"id\":8,\"name\":\"Japan\",\"slug\":\"japan\"}}],\"meta\":{\"limit\":50,\"offset\":0}}"
+      }
+    },
+    {
+      "name": "resources_category_custom",
+      "path": "/api/resources?category=cooking",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[{\"id\":9,\"url\":\"https://cooking.example.com/ramen\",\"title\":\"Ramen at home (ラーメン)\",\"description\":\"Broth, tare, noodles: 100% homemade_style\",\"type\":\"Link\",\"tags\":[\"cooking\"],\"slug\":\"ramen-at-home-34a764c\",\"createdAt\":\"2026-03-07T07:07:07.070Z\",\"category\":{\"id\":13,\"name\":\"Cooking & Food\",\"slug\":\"cooking\"}}],\"meta\":{\"limit\":50,\"offset\":0}}"
+      }
+    },
+    {
+      "name": "resources_category_missing",
+      "path": "/api/resources?category=nope",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[],\"meta\":{\"limit\":50,\"offset\":0}}"
+      }
+    },
+    {
+      "name": "resources_q_accent",
+      "path": "/api/resources?q=caf%C3%A9",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[{\"id\":2,\"url\":\"https://example.fr/cafe\",\"title\":\"Café Crème: L'Été à Paris\",\"description\":\"Une journée à Montréal — ÉTÉ\",\"type\":\"Link\",\"tags\":[\"philosophy\"],\"slug\":\"cafe-creme-l-ete-a-paris-7929524\",\"createdAt\":\"2026-03-02T08:00:00.999Z\",\"category\":{\"id\":7,\"name\":\"Philosophy & Culture\",\"slug\":\"philosophy\"}}],\"meta\":{\"limit\":50,\"offset\":0}}"
+      }
+    },
+    {
+      "name": "resources_q_accent_upper",
+      "path": "/api/resources?q=CAF%C3%89",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[{\"id\":2,\"url\":\"https://example.fr/cafe\",\"title\":\"Café Crème: L'Été à Paris\",\"description\":\"Une journée à Montréal — ÉTÉ\",\"type\":\"Link\",\"tags\":[\"philosophy\"],\"slug\":\"cafe-creme-l-ete-a-paris-7929524\",\"createdAt\":\"2026-03-02T08:00:00.999Z\",\"category\":{\"id\":7,\"name\":\"Philosophy & Culture\",\"slug\":\"philosophy\"}}],\"meta\":{\"limit\":50,\"offset\":0}}"
+      }
+    },
+    {
+      "name": "resources_q_japanese",
+      "path": "/api/resources?q=%E6%9D%B1%E4%BA%AC",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[{\"id\":1,\"url\":\"https://tenki.jp/forecast/3/16/\",\"title\":\"東京の天気予報 — 週間\",\"description\":\"今日は晴れ。明日は雨。東京都の天気\",\"type\":\"Link\",\"tags\":[\"japan\"],\"slug\":\"link-6c162bc\",\"createdAt\":\"2026-03-01T10:20:30.123Z\",\"category\":{\"id\":8,\"name\":\"Japan\",\"slug\":\"japan\"}}],\"meta\":{\"limit\":50,\"offset\":0}}"
+      }
+    },
+    {
+      "name": "resources_q_one_kanji",
+      "path": "/api/resources?q=%E5%A4%A9",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[{\"id\":1,\"url\":\"https://tenki.jp/forecast/3/16/\",\"title\":\"東京の天気予報 — 週間\",\"description\":\"今日は晴れ。明日は雨。東京都の天気\",\"type\":\"Link\",\"tags\":[\"japan\"],\"slug\":\"link-6c162bc\",\"createdAt\":\"2026-03-01T10:20:30.123Z\",\"category\":{\"id\":8,\"name\":\"Japan\",\"slug\":\"japan\"}}],\"meta\":{\"limit\":50,\"offset\":0}}"
+      }
+    },
+    {
+      "name": "resources_q_ascii_case",
+      "path": "/api/resources?q=d1",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[{\"id\":3,\"url\":\"https://developers.cloudflare.com/d1/\",\"title\":\"Cloudflare D1 docs\",\"description\":null,\"type\":\"Link\",\"tags\":[\"technology\"],\"slug\":\"cloudflare-d1-docs-c76520f\",\"createdAt\":\"2026-03-03T00:00:00.000Z\",\"category\":{\"id\":2,\"name\":\"Technology\",\"slug\":\"technology\"}}],\"meta\":{\"limit\":50,\"offset\":0}}"
+      }
+    },
+    {
+      "name": "resources_q_description",
+      "path": "/api/resources?q=montr%C3%A9al",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[{\"id\":2,\"url\":\"https://example.fr/cafe\",\"title\":\"Café Crème: L'Été à Paris\",\"description\":\"Une journée à Montréal — ÉTÉ\",\"type\":\"Link\",\"tags\":[\"philosophy\"],\"slug\":\"cafe-creme-l-ete-a-paris-7929524\",\"createdAt\":\"2026-03-02T08:00:00.999Z\",\"category\":{\"id\":7,\"name\":\"Philosophy & Culture\",\"slug\":\"philosophy\"}}],\"meta\":{\"limit\":50,\"offset\":0}}"
+      }
+    },
+    {
+      "name": "resources_q_eszett",
+      "path": "/api/resources?q=GROSSE",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[],\"meta\":{\"limit\":50,\"offset\":0}}"
+      }
+    },
+    {
+      "name": "resources_q_umlaut",
+      "path": "/api/resources?q=%C3%BCber",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[{\"id\":7,\"url\":\"https://de.example.org/strasse\",\"title\":\"ÜBER Große Straße\",\"description\":\"Groß und klein\",\"type\":\"Link\",\"tags\":[\"other\"],\"slug\":\"uber-gro-e-stra-e-2e0ba82\",\"createdAt\":\"2026-03-05T23:59:59.999Z\",\"category\":{\"id\":12,\"name\":\"Other\",\"slug\":\"other\"}}],\"meta\":{\"limit\":50,\"offset\":0}}"
+      }
+    },
+    {
+      "name": "resources_q_wins_over_category",
+      "path": "/api/resources?q=rust&category=japan",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[{\"id\":4,\"url\":\"https://doc.rust-lang.org/book/\",\"title\":\"Rust — The Book\",\"description\":\"Tabs\\there, a new\\nline, a backslash C:\\\\path and a 'quote' \\\"double\\\"\",\"type\":\"Link\",\"tags\":[\"technology\",\"rust lang\",\"with \\\"quote\\\"\",\"comma, here\",\"{braces}\"],\"slug\":\"rust-the-book-f4441b1\",\"createdAt\":\"2026-02-28T14:59:59.500Z\",\"category\":{\"id\":2,\"name\":\"Technology\",\"slug\":\"technology\"}}],\"meta\":{\"limit\":50,\"offset\":0}}"
+      }
+    },
+    {
+      "name": "resources_q_empty",
+      "path": "/api/resources?q=&category=other",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[{\"id\":7,\"url\":\"https://de.example.org/strasse\",\"title\":\"ÜBER Große Straße\",\"description\":\"Groß und klein\",\"type\":\"Link\",\"tags\":[\"other\"],\"slug\":\"uber-gro-e-stra-e-2e0ba82\",\"createdAt\":\"2026-03-05T23:59:59.999Z\",\"category\":{\"id\":12,\"name\":\"Other\",\"slug\":\"other\"}},{\"id\":8,\"url\":\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\",\"title\":\"A renamed video\",\"description\":\"YouTube video by Someone\",\"type\":\"Link\",\"tags\":[\"other\"],\"slug\":\"a-video-0424974\",\"createdAt\":\"2026-03-05T19:32:03.400Z\",\"category\":{\"id\":12,\"name\":\"Other\",\"slug\":\"other\"}},{\"id\":5,\"url\":\"mailto:someone@example.com\",\"title\":\"Email me\",\"description\":\"A row the newer core rules reject (non-http URL)\",\"type\":\"Link\",\"tags\":[\"other\"],\"slug\":\"email-me-2b922b8\",\"createdAt\":\"2026-01-15T12:00:00.000Z\",\"category\":{\"id\":12,\"name\":\"Other\",\"slug\":\"other\"}}],\"meta\":{\"limit\":50,\"offset\":0}}"
+      }
+    },
+    {
+      "name": "resources_q_none",
+      "path": "/api/resources?q=zzzz",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[],\"meta\":{\"limit\":50,\"offset\":0}}"
+      }
+    },
+    {
+      "name": "categories",
+      "path": "/api/categories",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"success\":true,\"data\":[{\"id\":1,\"name\":\"AI & ML\",\"slug\":\"ai-ml\",\"seeded\":true,\"createdAt\":\"2025-11-01T09:00:00.123Z\"},{\"id\":3,\"name\":\"Africa\",\"slug\":\"africa\",\"seeded\":true,\"createdAt\":\"2025-11-01T09:02:00.123Z\"},{\"id\":11,\"name\":\"Books & Writing\",\"slug\":\"books\",\"seeded\":true,\"createdAt\":\"2025-11-01T09:10:00.123Z\"},{\"id\":5,\"name\":\"Business & Finance\",\"slug\":\"business\",\"seeded\":true,\"createdAt\":\"2025-11-01T09:04:00.123Z\"},{\"id\":13,\"name\":\"Cooking & Food\",\"slug\":\"cooking\",\"seeded\":false,\"createdAt\":\"2025-11-02T09:12:00.123Z\"},{\"id\":9,\"name\":\"Design & UX\",\"slug\":\"design\",\"seeded\":true,\"createdAt\":\"2025-11-01T09:08:00.123Z\"},{\"id\":4,\"name\":\"Geopolitics & Politics\",\"slug\":\"geopolitics\",\"seeded\":true,\"createdAt\":\"2025-11-01T09:03:00.123Z\"},{\"id\":8,\"name\":\"Japan\",\"slug\":\"japan\",\"seeded\":true,\"createdAt\":\"2025-11-01T09:07:00.123Z\"},{\"id\":12,\"name\":\"Other\",\"slug\":\"other\",\"seeded\":true,\"createdAt\":\"2025-11-01T09:11:00.123Z\"},{\"id\":7,\"name\":\"Philosophy & Culture\",\"slug\":\"philosophy\",\"seeded\":true,\"createdAt\":\"2025-11-01T09:06:00.123Z\"},{\"id\":6,\"name\":\"Science\",\"slug\":\"science\",\"seeded\":true,\"createdAt\":\"2025-11-01T09:05:00.123Z\"},{\"id\":2,\"name\":\"Technology\",\"slug\":\"technology\",\"seeded\":true,\"createdAt\":\"2025-11-01T09:01:00.123Z\"},{\"id\":10,\"name\":\"Tools & Products\",\"slug\":\"tools\",\"seeded\":true,\"createdAt\":\"2025-11-01T09:09:00.123Z\"},{\"id\":14,\"name\":\"日本語 & Café\",\"slug\":\"nihongo\",\"seeded\":false,\"createdAt\":\"2025-11-02T09:13:00.123Z\"}]}"
+      }
+    },
+    {
+      "name": "weather_no_location",
+      "path": "/api/weather",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"temperature\":null,\"label\":null,\"icon\":null,\"city\":null}"
+      }
+    },
+    {
+      "name": "weather_ok",
+      "path": "/api/weather?lat=35.68&lon=139.69",
+      "upstream": {
+        "https://api.open-meteo.com/v1/forecast?latitude=35.68&longitude=139.69&current=temperature_2m,weathercode&timezone=auto": {
+          "status": 200,
+          "body": "{\"current\":{\"temperature_2m\":12.5,\"weathercode\":61}}"
+        },
+        "https://nominatim.openstreetmap.org/reverse?lat=35.68&lon=139.69&format=json": {
+          "status": 200,
+          "body": "{\"address\":{\"city\":\"Tokyo\",\"county\":\"X\"}}"
+        }
+      },
+      "fetched": [
+        "https://api.open-meteo.com/v1/forecast?latitude=35.68&longitude=139.69&current=temperature_2m,weathercode&timezone=auto",
+        "https://nominatim.openstreetmap.org/reverse?lat=35.68&lon=139.69&format=json"
+      ],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": "public, max-age=1800, s-maxage=1800",
+        "body": "{\"temperature\":13,\"label\":\"light rain\",\"icon\":\"☁\",\"city\":\"Tokyo\"}"
+      }
+    },
+    {
+      "name": "weather_env_default_negative_zero",
+      "path": "/api/weather",
+      "env": {
+        "WEATHER_LAT": "64.1",
+        "WEATHER_LON": "-21.9"
+      },
+      "upstream": {
+        "https://api.open-meteo.com/v1/forecast?latitude=64.1&longitude=-21.9&current=temperature_2m,weathercode&timezone=auto": {
+          "status": 200,
+          "body": "{\"current\":{\"temperature_2m\":-0.4,\"weathercode\":73}}"
+        },
+        "https://nominatim.openstreetmap.org/reverse?lat=64.1&lon=-21.9&format=json": {
+          "status": 200,
+          "body": "{\"address\":{\"town\":\"Reykjavík\"}}"
+        }
+      },
+      "fetched": [
+        "https://api.open-meteo.com/v1/forecast?latitude=64.1&longitude=-21.9&current=temperature_2m,weathercode&timezone=auto",
+        "https://nominatim.openstreetmap.org/reverse?lat=64.1&lon=-21.9&format=json"
+      ],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": "public, max-age=1800, s-maxage=1800",
+        "body": "{\"temperature\":0,\"label\":\"snow\",\"icon\":\"❄\",\"city\":\"Reykjavík\"}"
+      }
+    },
+    {
+      "name": "weather_city_fails_unknown_code",
+      "path": "/api/weather?lat=1&lon=2",
+      "upstream": {
+        "https://api.open-meteo.com/v1/forecast?latitude=1&longitude=2&current=temperature_2m,weathercode&timezone=auto": {
+          "status": 200,
+          "body": "{\"current\":{\"temperature_2m\":-2.5,\"weathercode\":42}}"
+        },
+        "https://nominatim.openstreetmap.org/reverse?lat=1&lon=2&format=json": {
+          "status": 503,
+          "body": "busy"
+        }
+      },
+      "fetched": [
+        "https://api.open-meteo.com/v1/forecast?latitude=1&longitude=2&current=temperature_2m,weathercode&timezone=auto",
+        "https://nominatim.openstreetmap.org/reverse?lat=1&lon=2&format=json"
+      ],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": "public, max-age=1800, s-maxage=1800",
+        "body": "{\"temperature\":-2,\"label\":\"cloudy\",\"icon\":\"☁\",\"city\":null}"
+      }
+    },
+    {
+      "name": "weather_meteo_fails",
+      "path": "/api/weather?lat=1&lon=3",
+      "upstream": {
+        "https://api.open-meteo.com/v1/forecast?latitude=1&longitude=3&current=temperature_2m,weathercode&timezone=auto": {
+          "status": 500,
+          "body": "{}"
+        },
+        "https://nominatim.openstreetmap.org/reverse?lat=1&lon=3&format=json": "throw"
+      },
+      "fetched": [
+        "https://api.open-meteo.com/v1/forecast?latitude=1&longitude=3&current=temperature_2m,weathercode&timezone=auto",
+        "https://nominatim.openstreetmap.org/reverse?lat=1&lon=3&format=json"
+      ],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"temperature\":null,\"label\":null,\"icon\":null,\"city\":null}"
+      }
+    },
+    {
+      "name": "location_countries",
+      "path": "/api/location?type=countries",
+      "upstream": {
+        "https://countriesnow.space/api/v0.1/countries/iso": {
+          "status": 200,
+          "body": "{\"error\":false,\"msg\":\"countries and ISO codes retrieved\",\"data\":[{\"name\":\"Zambia\",\"Iso2\":\"AX\",\"Iso3\":\"XXX\"},{\"name\":\"Åland Islands\",\"Iso2\":\"BX\",\"Iso3\":\"XXX\"},{\"name\":\"United States\",\"Iso2\":\"CX\",\"Iso3\":\"XXX\"},{\"name\":\"Côte d'Ivoire\",\"Iso2\":\"DX\",\"Iso3\":\"XXX\"},{\"name\":\"Curaçao\",\"Iso2\":\"EX\",\"Iso3\":\"XXX\"},{\"name\":\"Cuba\",\"Iso2\":\"FX\",\"Iso3\":\"XXX\"},{\"name\":\"Guinea-Bissau\",\"Iso2\":\"GX\",\"Iso3\":\"XXX\"},{\"name\":\"Guinea\",\"Iso2\":\"HX\",\"Iso3\":\"XXX\"},{\"name\":\"Saint Helena\",\"Iso2\":\"IX\",\"Iso3\":\"XXX\"},{\"name\":\"Saint Barthélemy\",\"Iso2\":\"JX\",\"Iso3\":\"XXX\"},{\"name\":\"Saint-Martin\",\"Iso2\":\"KX\",\"Iso3\":\"XXX\"},{\"name\":\"St. Lucia\",\"Iso2\":\"LX\",\"Iso3\":\"XXX\"},{\"name\":\"United Kingdom\",\"Iso2\":\"MX\",\"Iso3\":\"XXX\"},{\"name\":\"Japan\",\"Iso2\":\"NX\",\"Iso3\":\"XXX\"},{\"name\":\"Réunion\",\"Iso2\":\"OX\",\"Iso3\":\"XXX\"},{\"name\":\"Bosnia and Herzegovina\",\"Iso2\":\"PX\",\"Iso3\":\"XXX\"},{\"name\":\"Congo (Kinshasa)\",\"Iso2\":\"QX\",\"Iso3\":\"XXX\"},{\"name\":\"Congo\",\"Iso2\":\"RX\",\"Iso3\":\"XXX\"},{\"name\":\"Türkiye\",\"Iso2\":\"SX\",\"Iso3\":\"XXX\"},{\"name\":\"Afghanistan\",\"Iso2\":\"TX\",\"Iso3\":\"XXX\"},{\"name\":\"South Africa\",\"Iso2\":\"UX\",\"Iso3\":\"XXX\"},{\"name\":\"São Tomé and Príncipe\",\"Iso2\":\"VX\",\"Iso3\":\"XXX\"},{\"name\":\"Timor-Leste\",\"Iso2\":\"WX\",\"Iso3\":\"XXX\"},{\"name\":\"Viet Nam\",\"Iso2\":\"XX\",\"Iso3\":\"XXX\"},{\"name\":\"Åruba Test\",\"Iso2\":\"YX\",\"Iso3\":\"XXX\"}]}"
+        }
+      },
+      "fetched": [
+        "https://countriesnow.space/api/v0.1/countries/iso"
+      ],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": "public, max-age=86400",
+        "body": "[{\"name\":\"Afghanistan\",\"iso2\":\"TX\"},{\"name\":\"Åland Islands\",\"iso2\":\"BX\"},{\"name\":\"Åruba Test\",\"iso2\":\"YX\"},{\"name\":\"Bosnia and Herzegovina\",\"iso2\":\"PX\"},{\"name\":\"Congo\",\"iso2\":\"RX\"},{\"name\":\"Congo (Kinshasa)\",\"iso2\":\"QX\"},{\"name\":\"Côte d'Ivoire\",\"iso2\":\"DX\"},{\"name\":\"Cuba\",\"iso2\":\"FX\"},{\"name\":\"Curaçao\",\"iso2\":\"EX\"},{\"name\":\"Guinea\",\"iso2\":\"HX\"},{\"name\":\"Guinea-Bissau\",\"iso2\":\"GX\"},{\"name\":\"Japan\",\"iso2\":\"NX\"},{\"name\":\"Réunion\",\"iso2\":\"OX\"},{\"name\":\"Saint Barthélemy\",\"iso2\":\"JX\"},{\"name\":\"Saint Helena\",\"iso2\":\"IX\"},{\"name\":\"Saint-Martin\",\"iso2\":\"KX\"},{\"name\":\"São Tomé and Príncipe\",\"iso2\":\"VX\"},{\"name\":\"South Africa\",\"iso2\":\"UX\"},{\"name\":\"St. Lucia\",\"iso2\":\"LX\"},{\"name\":\"Timor-Leste\",\"iso2\":\"WX\"},{\"name\":\"Türkiye\",\"iso2\":\"SX\"},{\"name\":\"United Kingdom\",\"iso2\":\"MX\"},{\"name\":\"United States\",\"iso2\":\"CX\"},{\"name\":\"Viet Nam\",\"iso2\":\"XX\"},{\"name\":\"Zambia\",\"iso2\":\"AX\"}]"
+      }
+    },
+    {
+      "name": "location_countries_fails",
+      "path": "/api/location?type=countries",
+      "upstream": {
+        "https://countriesnow.space/api/v0.1/countries/iso": {
+          "status": 429,
+          "body": "{}"
+        }
+      },
+      "fetched": [
+        "https://countriesnow.space/api/v0.1/countries/iso"
+      ],
+      "response": {
+        "status": 502,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "null"
+      }
+    },
+    {
+      "name": "location_search",
+      "path": "/api/location?type=search&query=T%C5%8Dky%C5%8D%20bay&iso2=jp",
+      "upstream": {
+        "https://geocoding-api.open-meteo.com/v1/search?name=T%C5%8Dky%C5%8D%20bay&count=20&language=en&format=json": {
+          "status": 200,
+          "body": "{\"results\":[{\"name\":\"Tokyo\",\"admin1\":\"Tokyo\",\"latitude\":35.6895,\"longitude\":139.69171,\"country_code\":\"JP\"},{\"name\":\"Tokyo Bay\",\"latitude\":35.5,\"longitude\":139.8,\"country_code\":\"jp\"},{\"name\":\"Tokyo\",\"admin1\":\"Ohio\",\"latitude\":40,\"longitude\":-83,\"country_code\":\"US\"},{\"name\":\"Tōkyō 0\",\"admin1\":\"Kantō\",\"latitude\":35,\"longitude\":139.1,\"country_code\":\"JP\"},{\"name\":\"Tōkyō 1\",\"admin1\":\"Kantō\",\"latitude\":35.1,\"longitude\":139.10999999999999,\"country_code\":\"JP\"},{\"name\":\"Tōkyō 2\",\"admin1\":\"Kantō\",\"latitude\":35.2,\"longitude\":139.12,\"country_code\":\"JP\"},{\"name\":\"Tōkyō 3\",\"admin1\":\"Kantō\",\"latitude\":35.3,\"longitude\":139.13,\"country_code\":\"JP\"},{\"name\":\"Tōkyō 4\",\"admin1\":\"Kantō\",\"latitude\":35.4,\"longitude\":139.14,\"country_code\":\"JP\"},{\"name\":\"Tōkyō 5\",\"admin1\":\"Kantō\",\"latitude\":35.5,\"longitude\":139.15,\"country_code\":\"JP\"},{\"name\":\"Tōkyō 6\",\"admin1\":\"Kantō\",\"latitude\":35.6,\"longitude\":139.16,\"country_code\":\"JP\"},{\"name\":\"Tōkyō 7\",\"admin1\":\"Kantō\",\"latitude\":35.7,\"longitude\":139.17,\"country_code\":\"JP\"},{\"name\":\"Tōkyō 8\",\"admin1\":\"Kantō\",\"latitude\":35.8,\"longitude\":139.18,\"country_code\":\"JP\"}]}"
+        }
+      },
+      "fetched": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=T%C5%8Dky%C5%8D%20bay&count=20&language=en&format=json"
+      ],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "[{\"name\":\"Tokyo\",\"admin1\":\"Tokyo\",\"lat\":35.6895,\"lon\":139.69171},{\"name\":\"Tokyo Bay\",\"admin1\":null,\"lat\":35.5,\"lon\":139.8},{\"name\":\"Tōkyō 0\",\"admin1\":\"Kantō\",\"lat\":35,\"lon\":139.1},{\"name\":\"Tōkyō 1\",\"admin1\":\"Kantō\",\"lat\":35.1,\"lon\":139.10999999999999},{\"name\":\"Tōkyō 2\",\"admin1\":\"Kantō\",\"lat\":35.2,\"lon\":139.12},{\"name\":\"Tōkyō 3\",\"admin1\":\"Kantō\",\"lat\":35.3,\"lon\":139.13},{\"name\":\"Tōkyō 4\",\"admin1\":\"Kantō\",\"lat\":35.4,\"lon\":139.14},{\"name\":\"Tōkyō 5\",\"admin1\":\"Kantō\",\"lat\":35.5,\"lon\":139.15}]"
+      }
+    },
+    {
+      "name": "location_search_upstream_error",
+      "path": "/api/location?type=search&query=Tokyo&iso2=JP",
+      "upstream": {
+        "https://geocoding-api.open-meteo.com/v1/search?name=Tokyo&count=20&language=en&format=json": {
+          "status": 500,
+          "body": ""
+        }
+      },
+      "fetched": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Tokyo&count=20&language=en&format=json"
+      ],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "[]"
+      }
+    },
+    {
+      "name": "location_search_throws",
+      "path": "/api/location?type=search&query=Osaka&iso2=JP",
+      "upstream": {
+        "https://geocoding-api.open-meteo.com/v1/search?name=Osaka&count=20&language=en&format=json": "throw"
+      },
+      "fetched": [
+        "https://geocoding-api.open-meteo.com/v1/search?name=Osaka&count=20&language=en&format=json"
+      ],
+      "response": {
+        "status": 502,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "null"
+      }
+    },
+    {
+      "name": "location_search_short",
+      "path": "/api/location?type=search&query=T&iso2=JP",
+      "fetched": [],
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "[]"
+      }
+    },
+    {
+      "name": "location_unknown_type",
+      "path": "/api/location?type=nope",
+      "fetched": [],
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "cacheControl": null,
+        "body": "{\"error\":\"unknown type\"}"
+      }
+    }
+  ]
+}
