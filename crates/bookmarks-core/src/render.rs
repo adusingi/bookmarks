@@ -5,7 +5,7 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::js::{collapse_js_space, js_trim, js_trim_end, json_quote, utf16_cut, utf16_len};
+use crate::js::{collapse_js_space, js_trim, js_trim_end, json_quote, utf16_len, utf16_prefix};
 
 /// Longest one-line frontmatter description, in UTF-16 code units.
 const ONE_LINE_MAX: usize = 160;
@@ -65,22 +65,16 @@ fn yaml_string_array(values: &[String]) -> String {
 /// Collapse a (possibly multi-line) description to one line of at most 160
 /// UTF-16 code units, ending with `…` when cut, as a quoted YAML scalar.
 ///
-/// When the cut splits a surrogate pair, `JSON.stringify` writes the lone
-/// half as a `\udXXX` escape; this does the same, for byte parity.
+/// The cut never splits a character (TS could leave a lone surrogate, which
+/// `JSON.stringify` wrote as an invalid-YAML `\udXXX` escape).
 fn one_line_quoted(value: &str) -> String {
     let collapsed = collapse_js_space(value);
     let flat = js_trim(&collapsed);
     if utf16_len(flat) <= ONE_LINE_MAX {
         return json_quote(flat);
     }
-    match utf16_cut(flat, ONE_LINE_MAX - 1) {
-        (cut, None) => json_quote(&format!("{}…", js_trim_end(&cut))),
-        (cut, Some(high)) => {
-            let quoted = json_quote(&cut);
-            let open = &quoted[..quoted.len() - 1];
-            format!("{open}\\u{high:04x}…\"")
-        }
-    }
+    let cut = utf16_prefix(flat, ONE_LINE_MAX - 1);
+    json_quote(&format!("{}…", js_trim_end(cut)))
 }
 
 fn plural(n: usize, one: &'static str, many: &'static str) -> &'static str {

@@ -6,7 +6,7 @@ ticket_type: feature
 status: done
 blocked_by: []
 branch: feat/bookmark-core
-timestamp: 2026-12-06T10:38:10+09:00
+timestamp: 2026-12-06T10:41:09+09:00
 ---
 
 # 01 — Golden fixtures + bookmarks-core crate
@@ -63,5 +63,6 @@ Part of [the map](/docs/rust-agent/map.md).
   Metadata parse uses `lol_html` (streaming, stops at `</head>`/`<body>`, 512 KiB cap) +
   `htmlize` for entities.
 - **Intended differences** (named in the tests and the crate README): http(s)-only URLs
-  (3 concept rows); `<head>`-only metadata (2 pages); host-based enrichment path (6 URLs).
+  (3 concept rows); `<head>`-only metadata (2 pages); host-based enrichment path (6 URLs);
+  CTO review: text cuts never split a surrogate pair (1 render row, 2 truncate rows).
 - **Not measured yet:** metadata-parse CPU time in the Worker (ticket 02).

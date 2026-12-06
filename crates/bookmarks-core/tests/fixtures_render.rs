@@ -43,12 +43,32 @@ struct RootCase {
     text: String,
 }
 
+/// Intended difference (crate README): TS splits surrogate pairs (invalid
+/// YAML / U+FFFD); Rust cuts at a char boundary. `(name, TS text, Rust text)`
+/// as a replacement inside the fixture text.
+const KNOWN_DIFFS: [(&str, &str, &str); 1] =
+    [("description_cut_splits_emoji", "\\ud83d…\"", "…\"")];
+
 #[test]
 fn render_matches_typescript() {
     let f: Fixture = common::fixture("render.json");
+    let mut seen_diffs = 0;
     for c in &f.link {
-        assert_eq!(render_link_concept(&c.link), c.text, "link {}", c.name);
+        let want = match KNOWN_DIFFS.iter().find(|d| d.0 == c.name) {
+            Some((_, ts, rust)) => {
+                assert!(
+                    c.text.contains(ts),
+                    "{}: TS changed; drop the known diff",
+                    c.name
+                );
+                seen_diffs += 1;
+                c.text.replacen(ts, rust, 1)
+            }
+            None => c.text.clone(),
+        };
+        assert_eq!(render_link_concept(&c.link), want, "link {}", c.name);
     }
+    assert_eq!(seen_diffs, KNOWN_DIFFS.len());
     for c in &f.category_index {
         let got = render_category_index(&c.category, &c.links);
         assert_eq!(got, c.text, "category {}", c.name);

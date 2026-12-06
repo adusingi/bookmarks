@@ -13,39 +13,22 @@ pub fn utf16_len(s: &str) -> usize {
     s.chars().map(char::len_utf16).sum()
 }
 
-/// `s.slice(0, end)` in JavaScript, as Node writes it as UTF-8.
+/// The longest prefix of `s` of at most `end` UTF-16 code units, cut at a
+/// character boundary.
 ///
-/// When `end` falls inside a surrogate pair, JavaScript keeps a lone high
-/// surrogate, and Node writes it as U+FFFD. This function does the same, so
-/// the output bytes match.
+/// Like `s.slice(0, end)` in JavaScript, except that when `end` falls inside
+/// a surrogate pair the partial character is dropped. JavaScript keeps a lone
+/// surrogate there (invalid YAML, U+FFFD when written as UTF-8).
 #[must_use]
-pub fn utf16_prefix(s: &str, end: usize) -> String {
-    let (mut out, dangling) = utf16_cut(s, end);
-    if dangling.is_some() {
-        out.push(char::REPLACEMENT_CHARACTER);
-    }
-    out
-}
-
-/// `s.slice(0, end)` in JavaScript as whole characters, plus the lone high
-/// surrogate JavaScript would keep when `end` splits a surrogate pair.
-#[must_use]
-pub fn utf16_cut(s: &str, end: usize) -> (String, Option<u16>) {
-    let mut out = String::with_capacity(s.len().min(end * 3));
+pub fn utf16_prefix(s: &str, end: usize) -> &str {
     let mut units = 0;
-    for c in s.chars() {
-        let n = c.len_utf16();
-        if units + n > end {
-            if units < end {
-                let mut pair = [0u16; 2];
-                return (out, Some(c.encode_utf16(&mut pair)[0]));
-            }
-            break;
+    for (i, c) in s.char_indices() {
+        units += c.len_utf16();
+        if units > end {
+            return &s[..i];
         }
-        out.push(c);
-        units += n;
     }
-    (out, None)
+    s
 }
 
 /// ECMAScript `WhiteSpace` + `LineTerminator`: the set that `\s`, `trim()`
@@ -130,7 +113,7 @@ mod tests {
     #[test]
     fn utf16_counts_surrogate_pairs() {
         assert_eq!(utf16_len("a🚀"), 3);
-        assert_eq!(utf16_prefix("a🚀b", 2), "a\u{FFFD}");
+        assert_eq!(utf16_prefix("a🚀b", 2), "a");
         assert_eq!(utf16_prefix("a🚀b", 3), "a🚀");
         assert_eq!(utf16_prefix("ab", 10), "ab");
     }

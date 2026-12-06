@@ -40,14 +40,27 @@ fn category_reply_matches_typescript() {
             c.raw
         );
     }
+    // Intended difference (crate README): TS splits surrogate pairs (invalid
+    // YAML / U+FFFD); Rust cuts at a char boundary. TS rows that end in
+    // U+FFFD + "..." are expected without the U+FFFD.
+    let mut seen_diffs = 0;
     for c in &f.truncate_description {
+        let want = c.output.as_ref().map(|out| {
+            if out.ends_with("\u{FFFD}...") {
+                seen_diffs += 1;
+                out.replace("\u{FFFD}...", "...")
+            } else {
+                out.clone()
+            }
+        });
         assert_eq!(
             truncate_description(c.input.as_deref()),
-            c.output,
+            want,
             "{:?}",
             c.input
         );
     }
+    assert_eq!(seen_diffs, 2, "the two surrogate-splitting rows");
 }
 
 #[derive(Deserialize)]

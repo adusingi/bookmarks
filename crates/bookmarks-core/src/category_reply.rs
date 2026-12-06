@@ -68,7 +68,9 @@ pub fn extract_category_slug<S: AsRef<str>>(raw: &str, slugs: &[S]) -> String {
 }
 
 /// Cut a description to [`MAX_DESCRIPTION_LEN`] UTF-16 code units: longer
-/// text keeps its first 997 units plus `...`. Empty or missing gives `None`.
+/// text keeps its first 997 units (fewer when that would split a surrogate
+/// pair; the partial character is dropped) plus `...`. Empty or missing
+/// gives `None`.
 #[must_use]
 pub fn truncate_description(description: Option<&str>) -> Option<String> {
     let description = description.filter(|d| !d.is_empty())?;

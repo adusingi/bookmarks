@@ -30,7 +30,7 @@ impl OkfConcept { pub fn validate(&self) -> Result<(), Error>; }
 pub fn validate_title(&str) -> Result<(), Error>;
 pub fn validate_description(&str) -> Result<(), Error>;
 
-// OKF render (lib/okf/render.ts), byte-identical text
+// OKF render (lib/okf/render.ts), byte-identical text (one documented exception)
 pub fn render_link_concept(link: &RenderLink) -> String;
 pub fn render_category_index(category: &RenderCategory, links: &[RenderLink]) -> String;
 pub fn render_root_index(source_label: &str, generated_at: &str,
@@ -126,7 +126,7 @@ HTML parser does.
 ## Differences from the TypeScript code
 
 All slug, concept (valid inputs), render and category-reply fixtures match
-byte for byte. These are the intended differences:
+byte for byte, except the rows named below. These are the intended differences:
 
 | Area | TypeScript | Rust | Why |
 |---|---|---|---|
@@ -136,7 +136,7 @@ byte for byte. These are the intended differences:
 | Metadata: meta tags in `<body>` | Found | Ignored (the scan stops at `<body>`) | Bounded CPU; fixture `meta-in-body.html`. A meta between `</head>` and `<body>` (which parse5 moves back into the head) is also ignored. |
 | Enrichment path | Regexes anywhere in the string: `netflix.com` and `dropbox.com` (contain "x.com"), `notyoutube.com`, `?ref=youtube.com` count as social/YouTube; `YOUTUBE.com` and `watch?feature=x&v=id` are not YouTube | Host (or subdomain) match on the parsed URL; YouTube = `/watch?v=<id>` (any query position), `/shorts/<id>`, `youtu.be/<id>` | The regex was wrong for real hosts. Only affects which metadata API is tried first; the page fallback is unchanged. 6 rows in `enrichment.json`. |
 | Category reply: JSON nesting | `JSON.parse` has no depth limit | serde_json limit (128 levels) → `other` | Not a real AI reply shape. |
-| Lone UTF-16 surrogates | JS strings can hold them | Rust strings cannot | Input arrives as UTF-8, so it cannot carry one. Where TS creates one by cutting a surrogate pair, Rust reproduces the bytes TS writes: the OKF description keeps `JSON.stringify`'s `\udXXX` escape; `truncate_description` gives U+FFFD (what Node writes as UTF-8). |
+| Cutting text at a surrogate pair (OKF one-line description at 159 UTF-16 units, `truncate_description` at 997) | TS splits surrogate pairs (invalid YAML / U+FFFD): the OKF description gets a lone `\udXXX` escape, `truncate_description` a U+FFFD | Rust cuts at a char boundary: same UTF-16 budget, the partial character is dropped | Valid UTF-8 and YAML, no U+FFFD. 1 render row (`description_cut_splits_emoji`), 2 truncate rows. |
 | Unicode tables | V8 `toLowerCase` + ICU NFKD | Rust std `to_lowercase` + `unicode-normalization` | Same on every fixture (accents, ligatures, fullwidth, `İ`, `ǅ`, `K`, `ℌ`, CJK, emoji). Could only drift for characters assigned in a future Unicode version. |
 
 Kept on purpose (parity, not bugs worth a slug or data change): a title of
