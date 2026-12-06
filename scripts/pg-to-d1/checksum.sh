@@ -2,41 +2,44 @@
 # Row counts and checksums of the Bookmarks data, the same on Postgres and
 # D1, to prove the move kept every row (map decision D6, ticket 08).
 #
-#   checksum.sh pg <DATABASE_URL>
-#   checksum.sh d1 [wrangler d1 execute flags…]     e.g. --remote, --local,
-#                                                   --local --persist-to DIR
+#   checksum.sh pg <DATABASE_URL>        Postgres, with a local psql
+#   checksum.sh pg-json <pg-rows.json>   Postgres rows exported with
+#                                        checksum-rows.sql (no network
+#                                        access to the database needed)
+#   checksum.sh d1 [wrangler flags…]     D1: --remote, --local, or
+#                                        --local --persist-to DIR
 #
 # Prints two lines, for example:
 #   categories 14 3f1c…   (id, name, slug, created_at)
 #   resources 10 9ab2…    (id, url, slug, created_at)
-# Run both sides and compare the output; it must be identical.
+# Run it on both sides and compare: the output must be identical.
 #
-# Each row becomes one compact JSON array, rows in id order, and the sha256
-# is taken over those lines. jq writes both sides, so string escapes do not
+# Each row becomes one compact JSON array, rows in id order, and sha256 is
+# taken over those lines. jq writes both sides, so string escapes do not
 # depend on the database. created_at is the D1 canonical text
-# YYYY-MM-DDTHH:MM:SS.ffffffZ (UTC, microseconds); Postgres builds the same
-# text from its timestamptz. D1 database name: $D1_DATABASE (default
-# bookmarks). Needs jq; the d1 side runs wrangler from the repo root.
+# YYYY-MM-DDTHH:MM:SS.ffffffZ (UTC, microseconds); checksum-rows.sql builds
+# the same text from the Postgres timestamptz. D1 database name:
+# $D1_DATABASE (default bookmarks). Needs jq; the d1 side runs wrangler from
+# the repo root.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$HERE/../.." && pwd)"
 DB="${D1_DATABASE:-bookmarks}"
 
 sha256() {
   if command -v sha256sum >/dev/null; then sha256sum | cut -d' ' -f1; else shasum -a 256 | cut -d' ' -f1; fi
 }
 
-# stdin: a JSON array of row arrays; prints "<count> <sha256>".
+# stdin: {"categories": [rows], "resources": [rows]}; prints the two lines.
 summarise() {
-  local rows
-  rows="$(cat)"
-  printf '%s %s\n' "$(jq 'length' <<<"$rows")" "$(jq -c '.[]' <<<"$rows" | sha256)"
-}
-
-PG_TS="to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')"
-
-pg_rows() { # $1 url, $2 table, $3 text column
-  psql "$1" -X -A -t -v ON_ERROR_STOP=1 -c "SELECT coalesce(json_agg(json_build_array(id, $3, slug, $PG_TS) ORDER BY id), '[]') FROM $2"
+  local all table
+  all="$(cat)"
+  for table in categories resources; do
+    printf '%s %s %s\n' "$table" \
+      "$(jq ".$table | length" <<<"$all")" \
+      "$(jq -c ".$table[]" <<<"$all" | sha256)"
+  done
 }
 
 d1_rows() { # $1 table, $2 text column, rest: wrangler flags
@@ -50,17 +53,23 @@ d1_rows() { # $1 table, $2 text column, rest: wrangler flags
 case "${1:-}" in
   pg)
     url="${2:?usage: checksum.sh pg <DATABASE_URL>}"
-    echo "categories $(pg_rows "$url" categories name | summarise)"
-    echo "resources $(pg_rows "$url" resources url | summarise)"
+    psql "$url" -X -A -t -v ON_ERROR_STOP=1 -f "$HERE/checksum-rows.sql" | summarise
+    ;;
+  pg-json)
+    summarise <"${2:?usage: checksum.sh pg-json <pg-rows.json>}"
     ;;
   d1)
     shift
     [ "$#" -gt 0 ] || { echo "usage: checksum.sh d1 --remote|--local [flags]" >&2; exit 2; }
-    echo "categories $(d1_rows categories name "$@" | summarise)"
-    echo "resources $(d1_rows resources url "$@" | summarise)"
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "$tmp"' EXIT
+    d1_rows categories name "$@" >"$tmp/c.json"
+    d1_rows resources url "$@" >"$tmp/r.json"
+    jq -n -c --slurpfile c "$tmp/c.json" --slurpfile r "$tmp/r.json" \
+      '{categories: $c[0], resources: $r[0]}' | summarise
     ;;
   *)
-    sed -n '2,19p' "$0" >&2
+    sed -n '2,23p' "$0" >&2
     exit 2
     ;;
 esac

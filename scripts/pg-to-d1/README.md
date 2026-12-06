@@ -30,8 +30,9 @@ scripts/pg-to-d1/checksum.sh d1 --remote
 
 | File | Job |
 |---|---|
-| `checksum.sh` | row counts and sha256 of `categories` (id, name, slug, created_at) and `resources` (id, url, slug, created_at), on Postgres (`pg <url>`) or D1 (`d1 --remote` / `--local`); the same rows give the same lines |
-| `dry-run.sh [data.sql]` | the whole move on this machine: a throwaway Postgres with the data (default: the frozen fixtures), `pg_dump --data-only`, the importer, a fresh local D1, then `checksum.sh` on both sides; fails if they differ |
+| `checksum.sh` | row counts and sha256 of `categories` (id, name, slug, created_at) and `resources` (id, url, slug, created_at), on Postgres (`pg <url>`, or `pg-json <file>` from `checksum-rows.sql`) or D1 (`d1 --remote` / `--local`); the same rows give the same lines |
+| `checksum-rows.sql` | the Postgres side as plain SQL, for a server that has only `psql` (for example `docker exec -i <container> psql … -XAt < checksum-rows.sql > pg-rows.json`) |
+| `dry-run.sh [data.sql]` | the whole move on this machine: a throwaway Postgres with the data (default: the frozen fixtures), `pg_dump --data-only`, the importer, a fresh local D1, `checksum.sh` on both sides, then a `wrangler d1 export` restored into a second local D1 (the rollback backup); fails if anything differs |
 | `postgres-schema.sql` | the final schema of the retired Postgres app (frozen in ticket 08), for throwaway databases |
 
 The full cutover and the self-hoster path are in
