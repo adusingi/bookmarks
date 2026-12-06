@@ -2,7 +2,7 @@
 type: Runbook
 title: RUNBOOK — Bookmarks
 description: Operational notes for Bookmarks on Cloudflare (one Rust Worker + D1) — local setup, checks, CI and deploy, the one-time cutover from Dokploy, rollback, releasing the CLI, Postgres → D1 for self-hosters, owner login recovery, revoking agent access, usage metrics and publishing to the MCP Registry.
-timestamp: 2026-12-06T15:11:58+09:00
+timestamp: 2026-12-06T17:02:54+09:00
 ---
 
 # RUNBOOK — Bookmarks
@@ -12,6 +12,9 @@ database (`bookmarks`). The Worker serves the pages, `/api/v1`, the legacy GET A
 sign-in, OAuth, `/mcp`, `/utcp` and the agent documents. `wrangler.jsonc` is at the
 repo root: run every `wrangler` command there, as `pnpm exec wrangler …` (the
 version pinned in `package.json`).
+
+**Owner's last steps after the move** (sign in, Claude, iPhone Shortcut, bookmarklet, API
+tokens): [runbook/owner-guide.md](runbook/owner-guide.md).
 
 ## Ports at a glance
 

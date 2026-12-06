@@ -6,7 +6,7 @@ ticket_type: feature
 status: done
 blocked_by: [02]
 branch: feat/human-auth
-timestamp: 2026-12-06T15:00:00+09:00
+timestamp: 2026-12-06T17:02:54+09:00
 ---
 
 # 05 — Human auth: magic link, Google, password fallback
@@ -30,7 +30,7 @@ Part of [the map](/docs/rust-agent/map.md) (D3, D5).
 ## Done when
 
 - [x] Tests: token single use and expiry, wrong email gets the same reply, Google with an unverified or other email refused
-- [ ] Magic link received in a real inbox from `noreply@mobayilo.com` (owner checks) — owner
+- [x] Magic link received in a real inbox from `noreply@mobayilo.com` (owner confirmed 2026-12-06, production)
 - [x] Admin and `/save` refuse requests without a session; logout works (the guard `auth::page_owner` + `auth::login_redirect` is tested; the `/admin` and `/save` pages call it in tickets 03 and 04)
 - [x] `cargo` checks green
 
