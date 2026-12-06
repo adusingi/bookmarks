@@ -14,6 +14,7 @@
 #![forbid(unsafe_code)]
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
+pub mod agents;
 pub mod api;
 pub mod auth;
 pub mod backend;
@@ -21,6 +22,7 @@ pub mod enrich;
 pub mod host;
 pub mod http;
 pub mod legacy;
+pub mod mcp;
 pub mod okf;
 pub mod router;
 pub mod store;

@@ -4,7 +4,8 @@ The tool registry of Bookmarks (map decision D7): every capability an agent
 or a client gets is one tool, defined once, with a name, an agent-facing
 description, a `schemars` input and output schema, a scope (`public` or
 `write`), MCP-style effect hints and a REST binding. The REST API
-(`/api/v1`, ticket 02), MCP (ticket 06) and the CLI (ticket 07) are views of
+(`/api/v1`, ticket 02), MCP, UTCP, the A2A card and `llms.txt` (ticket 07)
+and the CLI (ticket 10) are views of
 this one list. No Worker or HTTP types: plain Rust, tested natively.
 
 | Tool | Scope | REST | Input → output |
@@ -49,6 +50,24 @@ writes), shared component schemas, and the error envelope.
 `tests/registry.rs` proves that the document's method + path + operationId
 set is exactly the registry, that every `$ref` resolves, that the router
 reaches each tool with its example, and that schemas are self-contained.
+
+## Agent views (ticket 07)
+
+`agents` builds the other documents from the same list, for an origin:
+`mcp_tool` (MCP `tools/list` entry with hints), `utcp_manual` (UTCP 1.0,
+`http` call templates on `/api/v1`, bearer `${BOOKMARKS_TOKEN}` on write
+tools, `X-Bookmarks-Surface: utcp`), `agent_card` (A2A 1.0) and `llms_txt`.
+The MCP revisions served (`PROTOCOL_VERSIONS`) and `INSTRUCTIONS` live here
+too. `tests/drift.rs` proves OpenAPI, UTCP, MCP and the card list the same
+tools in the same order with the same input schemas once `$ref`s are
+resolved; `tests/agent_docs.rs` checks each document's shape.
+
+Every input refuses unknown fields (`deny_unknown_fields`, schema
+`additionalProperties: false`), so a typo is an error, never dropped.
+`UpdateBookmarkInput` lists its fields rather than flattening
+`BookmarkPatch`, because serde cannot refuse unknown fields through
+`flatten`. `"default": null` is removed from schemas (the TypeScript UTCP
+client refuses `null` values).
 
 ```sh
 cargo test -p bookmarks-tools

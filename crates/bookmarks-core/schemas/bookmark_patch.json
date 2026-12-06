@@ -30,5 +30,6 @@
       "maxLength": 500,
       "minLength": 1
     }
-  }
+  },
+  "additionalProperties": false
 }

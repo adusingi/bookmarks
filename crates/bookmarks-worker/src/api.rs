@@ -17,7 +17,7 @@ use crate::http::{MAX_BODY_BYTES, Request, Response};
 /// Path prefix of the versioned API.
 pub const PREFIX: &str = "/api/v1";
 /// Path of the OpenAPI document.
-pub const OPENAPI_PATH: &str = "/api/v1/openapi.json";
+pub const OPENAPI_PATH: &str = bookmarks_tools::agents::OPENAPI_PATH;
 
 /// `{ "success": false, "error": { "code", "message" } }`, in this order.
 #[derive(serde::Serialize)]
@@ -127,7 +127,15 @@ async fn dispatch(host: &dyn Host, req: &Request) -> Result<(Response, bool), To
     let input = build_input(tool, &params, &req.query_pairs(), &req.body)?;
     let backend = HostBackend { host };
     let data = tool.call(&backend, input).await?;
-    let res = match tool.rest.output {
+    // A zip route answers JSON to a caller that asks only for JSON (UTCP).
+    let wants_json = req
+        .header("accept")
+        .is_some_and(|a| a.contains("application/json") && !a.contains("application/zip"));
+    let output = match tool.rest.output {
+        RestOutput::Zip if wants_json => RestOutput::Json,
+        other => other,
+    };
+    let res = match output {
         RestOutput::Json | RestOutput::JsonCreated => {
             let created = tool.rest.output == RestOutput::JsonCreated
                 && serde_json::from_str::<Created>(data.get()).is_ok_and(|c| c.created);
@@ -176,6 +184,9 @@ fn not_allowed(methods: &[&str]) -> Response {
 fn preflight() -> Response {
     Response::empty(204)
         .header("access-control-allow-methods", "GET, OPTIONS")
-        .header("access-control-allow-headers", "Content-Type")
+        .header(
+            "access-control-allow-headers",
+            "Content-Type, X-Bookmarks-Surface",
+        )
         .header("access-control-max-age", "86400")
 }

@@ -84,7 +84,7 @@ impl Backend for Echo {
         })
     }
     async fn update_bookmark(&self, input: UpdateBookmarkInput) -> Result<Bookmark, ToolError> {
-        input.patch.validate()?;
+        input.patch().validate()?;
         Ok(bookmark())
     }
     async fn delete_bookmark(&self, input: IdInput) -> Result<Deleted, ToolError> {
@@ -114,4 +114,32 @@ fn examples_are_valid_inputs_and_bad_input_is_400() {
     let list = tool("list_bookmarks").unwrap();
     let err = pollster::block_on(list.call(&Echo, json!({"nope": 1})));
     assert_eq!(err.unwrap_err().code, "invalid_request");
+}
+
+/// Every tool refuses unknown input fields (a typo must not be dropped
+/// silently), on every interface: the schema says so and the parser does.
+/// `update_bookmark` lists its fields instead of flattening a patch, since
+/// serde cannot refuse unknown fields through `flatten`.
+#[test]
+fn inputs_refuse_unknown_fields() {
+    for t in &TOOLS {
+        let schema = t.input_schema().to_value();
+        assert_eq!(schema["additionalProperties"], false, "{}", t.name);
+        let mut input = t.example_input();
+        input["surprise"] = json!(1);
+        let err = pollster::block_on(t.call(&Echo, input)).unwrap_err();
+        assert_eq!(err.code, "invalid_request", "{}", t.name);
+        assert!(
+            err.message.contains("surprise"),
+            "{}: {}",
+            t.name,
+            err.message
+        );
+    }
+    // `description: null` still clears; a missing one keeps.
+    let parsed: UpdateBookmarkInput =
+        serde_json::from_value(json!({"id": 1, "description": null})).unwrap();
+    assert_eq!(parsed.patch().description, Some(None));
+    let parsed: UpdateBookmarkInput = serde_json::from_value(json!({"id": 1})).unwrap();
+    assert_eq!(parsed.patch().description, None);
 }

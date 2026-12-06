@@ -116,13 +116,10 @@ async fn save_existing(
         category_source: source(input.category_slug.is_some()).to_owned(),
         notes: Vec::new(),
     };
-    let patch = UpdateBookmarkInput {
-        id: existing.id,
-        patch: bookmarks_core::BookmarkPatch {
-            title: input.title,
-            description: input.description.map(Some),
-            category_slug: input.category_slug,
-        },
+    let patch = bookmarks_core::BookmarkPatch {
+        title: input.title,
+        description: input.description.map(Some),
+        category_slug: input.category_slug,
     };
     let bookmark = apply(host, existing, patch).await?;
     Ok(SaveResult {
@@ -136,9 +133,8 @@ async fn save_existing(
 async fn apply(
     host: &dyn Host,
     current: Bookmark,
-    input: UpdateBookmarkInput,
+    patch: bookmarks_core::BookmarkPatch,
 ) -> Result<Bookmark, ToolError> {
-    let patch = input.patch;
     let mut category_id = current.category.id;
     let mut category_slug = current.category.slug.clone();
     let mut tags = current.tags.clone();
@@ -173,8 +169,9 @@ async fn apply(
 
 /// `update_bookmark`.
 pub async fn update(host: &dyn Host, input: UpdateBookmarkInput) -> Result<Bookmark, ToolError> {
-    input.patch.validate()?;
-    let p = &input.patch;
+    let patch = input.patch();
+    patch.validate()?;
+    let p = &patch;
     if p.title.is_none() && p.description.is_none() && p.category_slug.is_none() {
         return Err(ToolError::invalid(
             "Nothing to update: send title, description or categorySlug",
@@ -183,7 +180,7 @@ pub async fn update(host: &dyn Host, input: UpdateBookmarkInput) -> Result<Bookm
     let current = bookmarks::by_id(host, input.id)
         .await?
         .ok_or_else(|| ToolError::not_found("No such bookmark"))?;
-    apply(host, current, input).await
+    apply(host, current, patch).await
 }
 
 /// `delete_bookmark`.

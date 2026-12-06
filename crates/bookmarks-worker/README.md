@@ -20,14 +20,19 @@ The Cloudflare Worker of Bookmarks (ticket 02 of
   authorization server for MCP clients, `/admin/tokens`. See
   [Agent auth](#agent-auth-ticket-06).
 
-HTML pages come with ticket 03; the MCP server with ticket 07; the domain
-and the data move with ticket 08.
+- Agent surface (ticket 07): `/mcp` (MCP, Streamable HTTP), `/utcp`
+  (UTCP manual), `/.well-known/agent-card.json` (A2A) and `/llms.txt`,
+  all generated from the registry. See [Agent surface](#agent-surface-ticket-07).
+
+HTML pages come with ticket 03; the domain and the data move with ticket 08.
 
 ## Layout
 
 | Module | Job |
 |---|---|
-| `router` | `/api/v1` → `api`, legacy paths → rate limit → `legacy`, `/login*` and `/logout` → `auth`, `/.well-known/oauth-*` and `/oauth/*` → `auth::oauth`, `/admin/tokens*` → `auth::admin`, else 404 |
+| `router` | `/api/v1` → `api`, legacy paths → rate limit → `legacy`, `/login*` and `/logout` → `auth`, `/.well-known/oauth-*` and `/oauth/*` → `auth::oauth`, `/admin/tokens*` → `auth::admin`, `/mcp` → `mcp`, `/utcp` + agent card + `/llms.txt` → `agents`, else 404 |
+| `mcp/` | the MCP server: transport, Origin check, CORS, rate limit, auth (`mod.rs`), era and header rules (`era.rs`), methods (`methods.rs`), JSON-RPC errors (`rpc.rs`) |
+| `agents` | serves the UTCP manual, the A2A card and `llms.txt` (built by `bookmarks_tools::agents`) |
 | `api` | registry dispatch: CORS, rate limit, owner auth, body cap, envelope, 201/405/zip |
 | `auth/` | `OwnerAuth` (the only write gate), sessions, CSRF, the sign-in routes, ZeptoMail, Google; `pat` (personal tokens), `oauth/` (the OAuth server), `admin` (`/admin/tokens`) |
 | `backend/` | the `Backend` trait of the registry over `store/` and `enrich/` |
@@ -58,7 +63,8 @@ then `npx wrangler@latest d1 execute bookmarks --local --file /tmp/import.sql`.
 | Setting | Kind | Meaning |
 |---|---|---|
 | `DB` | D1 binding | the database (`migrations/` at the repo root) |
-| `API_RATE_LIMITER` | Rate Limiting binding | 60 calls / 60 s per client IP, `/api/v1` and legacy |
+| `API_RATE_LIMITER` | Rate Limiting binding | 60 calls / 60 s per client IP: `/api/v1`, legacy, `/mcp` (every POST) and the discovery documents |
+| `MCP_ALLOWED_ORIGINS` | var | optional, comma-separated: more browser origins allowed to call `/mcp` (own origin and `localhost` always are) |
 | `AUTH_RATE_LIMITER` | Rate Limiting binding | 5 sign-in attempts / 60 s per client IP |
 | `OWNER_EMAIL` | secret | the owner's address: the only one that gets a magic link or passes Google |
 | `ZEPTOMAIL_SEND_MAIL_TOKEN` | secret | ZeptoMail "Send Mail" token; unset → the magic link is written to the Worker log, and `ADMIN_PASSWORD` is allowed |
@@ -102,7 +108,8 @@ The sign-in routes have tests in `tests/auth_login.rs`,
 `tests/auth_session.rs` and `tests/auth_google.rs`. Each API route has tests in `tests/api.rs`, `tests/categories.rs`,
 `tests/save.rs` and `tests/okf.rs`; the legacy routes in `tests/legacy.rs`;
 agent auth in `tests/agent_pat.rs`, `tests/agent_oauth.rs`,
-`tests/agent_oauth_checks.rs` and `tests/agent_cimd.rs`.
+`tests/agent_oauth_checks.rs` and `tests/agent_cimd.rs`; the agent surface
+in `tests/mcp_protocol.rs`, `tests/mcp_auth.rs` and `tests/agent_drift.rs`.
 
 ## Owner auth (ticket 05)
 
@@ -238,15 +245,140 @@ draft-ietf-oauth-client-id-metadata-document-00.
   more (network retries); this server treats any reuse as theft, as OAuth
   2.1 §4.14.2 suggests for public clients.
 
-### Checklist for ticket 07 (`/mcp`)
+## Agent surface (ticket 07)
 
-- Call `OwnerAuth::from_request(host, req)` on `/mcp`: an OAuth token is
-  accepted there only if its audience is `<origin>/mcp`; then
-  `.require(AccessScope::Write)` for write tools, and answer auth errors
-  with `auth::with_challenge(req, &err, res)` (it builds the right
-  `resource_metadata` URL for `/mcp`).
-- Open CORS (and `Authorization` in the allowed headers) on `/mcp` for
-  browser clients like the MCP Inspector.
+Every document is a view of the registry (`bookmarks_tools::agents`), with
+URLs on the request's own origin. Drift tests:
+`crates/bookmarks-tools/tests/drift.rs` (OpenAPI, UTCP, MCP and the card
+list the same tools with the same input schemas) and `tests/agent_drift.rs`
+(the served documents are those views; every UTCP route answers).
+
+| Route | What |
+|---|---|
+| `POST /mcp` | MCP server, Streamable HTTP, stateless, JSON responses |
+| `GET /utcp` | UTCP 1.0 manual: `http` call templates on `/api/v1` |
+| `GET /.well-known/agent-card.json` | A2A 1.0 agent card: skills = tools; MCP, UTCP and OpenAPI as card extensions |
+| `GET /llms.txt` | plain-text guide for agents (llmstxt.org) |
+
+### MCP (`/mcp`)
+
+- Revisions: **2026-07-28** (per-request `_meta`, `MCP-Protocol-Version` /
+  `Mcp-Method` / `Mcp-Name` headers checked against the body, base64 form
+  decoded, `server/discover`, `resultType`) and the older `initialize`
+  handshake for **2025-11-25, 2025-06-18, 2025-03-26** (no header is read
+  as 2025-03-26, as the spec allows). No session id is minted;
+  `Mcp-Session-Id` and `Last-Event-ID` are ignored.
+- Methods: `initialize` (legacy), `server/discover`, `ping`, `tools/list`
+  (input and output schemas, `readOnlyHint`, `destructiveHint`,
+  `idempotentHint`, `openWorldHint`), `tools/call` through the same
+  `ToolDef::call` and backend as REST. Results carry the JSON as text
+  content and as `structuredContent`; `export_okf` returns the files as JSON.
+- Transport: one message per POST; notifications → 202; batches → -32600
+  (no revision served after 2025-03-26 has them); GET, DELETE → 405.
+- Auth: only `Authorization: Bearer` (PAT, or an OAuth token whose audience
+  is `<origin>/mcp`); the session cookie is ignored. A token that is sent
+  must be valid, even on a public tool (401 `invalid_token`). A write tool
+  without a token → **HTTP 401** with `WWW-Authenticate: Bearer
+  resource_metadata="<origin>/.well-known/oauth-protected-resource/mcp"`,
+  so clients start OAuth; a read token → **403** with
+  `error="insufficient_scope", scope="read write"`.
+- Origin check (DNS rebinding): a browser `Origin` must be this site,
+  `localhost`/`127.0.0.1`/`[::1]` (any port), or listed in
+  `MCP_ALLOWED_ORIGINS`; else 403. CORS: the origin is echoed (`*` without
+  one), `Authorization`, `MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name`,
+  `Mcp-Session-Id` allowed, `WWW-Authenticate` exposed.
+- Every POST counts against `API_RATE_LIMITER`; bodies over 64 KiB → 413.
+
+| Case | HTTP | JSON-RPC `error.code` |
+|---|---|---|
+| Body is not JSON | 400 | -32700 |
+| Batch, missing `jsonrpc`/`method`, `id: null` | 400 | -32600 |
+| Unknown method | 200 legacy / 404 modern | -32601 |
+| Unknown tool, `params` or `arguments` not an object, no tool name, modern `_meta` incomplete | 200 legacy / 400 modern | -32602 |
+| Header missing or not matching the body (modern) | 400 | -32020 |
+| Unsupported protocol version | 400 | -32022 (with `data.supported`) |
+| No token / bad token on a write tool | 401 + challenge | -31401 (`data.code`) |
+| Read token on a write tool | 403 + challenge | -31403 |
+| Rate limited | 429 + `Retry-After` | -31429 |
+| Tool failure (bad input, unknown field, not found, conflict) | 200 | result with `isError: true` and `code: message` text |
+
+The auth and rate-limit codes are outside the JSON-RPC reserved range, as
+MCP 2026-07-28 asks for new codes; clients act on the HTTP status.
+
+```sh
+B=http://localhost:8787
+curl -s $B/mcp -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+curl -s $B/mcp -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search_bookmarks","arguments":{"q":"d1"}}}'
+curl -si $B/mcp -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"save_bookmark","arguments":{"url":"https://example.com/"}}}'
+# 401 + WWW-Authenticate: Bearer resource_metadata="…/.well-known/oauth-protected-resource/mcp"
+curl -s $B/mcp -H "$T" -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"save_bookmark","arguments":{"url":"https://example.com/"}}}'
+
+npx -y @modelcontextprotocol/inspector --cli $B/mcp --transport http --method tools/list
+npx -y @modelcontextprotocol/inspector --cli $B/mcp --transport http \
+  --header "Authorization: Bearer bkm_…" --method tools/call \
+  --tool-name save_bookmark --tool-arg url=https://developers.cloudflare.com/d1/
+```
+
+**Add it to Claude.** Claude Code: `claude mcp add --transport http
+bookmarks https://bookmarks.mobayilo.com/mcp`, then `/mcp` → authenticate
+(the browser opens the consent page; sign in as the owner and press Allow).
+Claude (web and desktop): Settings → Connectors → Add custom connector →
+URL `https://bookmarks.mobayilo.com/mcp`; Claude runs OAuth the same way.
+Without OAuth, a client that can send headers may use a personal access
+token: `claude mcp add --transport http bookmarks <url>/mcp --header
+"Authorization: Bearer bkm_…"`.
+
+### UTCP (`/utcp`)
+
+- `utcp_version` 1.0.0, one manual named `bookmarks`. Each tool's
+  `tool_call_template` is `http` on its `/api/v1` route; `{id}` is filled
+  from the `id` argument; GET and DELETE send the other arguments as the
+  query; POST and PATCH send the `body` argument as JSON (`body_field`).
+- Every template sends `X-Bookmarks-Surface: utcp`, so metrics (ticket 09)
+  can count UTCP calls apart from other REST calls.
+- Write tools declare `auth: {auth_type: api_key, var_name: Authorization,
+  api_key: "Bearer ${BOOKMARKS_TOKEN}"}`. python-utcp namespaces variables
+  by manual name: set `bookmarks_BOOKMARKS_TOKEN` (client `variables` or
+  the environment) to a personal access token. Read tools need nothing.
+- `export_okf` sends `Accept: application/json`; the REST route then
+  answers the JSON envelope instead of the zip.
+
+```python
+client = await UtcpClient.create(config={
+    "manual_call_templates": [{"name": "bookmarks", "call_template_type": "http",
+                               "url": "https://bookmarks.mobayilo.com/utcp", "http_method": "GET"}],
+    "variables": {"bookmarks_BOOKMARKS_TOKEN": "bkm_…"},
+})
+await client.call_tool("bookmarks.search_bookmarks", {"q": "d1"})
+await client.call_tool("bookmarks.save_bookmark", {"body": {"url": "https://example.com/"}})
+```
+
+### Agent card and llms.txt
+
+```sh
+curl -s $B/.well-known/agent-card.json
+curl -s $B/llms.txt
+```
+
+The card (A2A 1.0, `a2a.proto` JSON names) has an empty
+`supportedInterfaces` (there is no A2A endpoint), the three interfaces as
+`capabilities.extensions`, `securitySchemes` (`personalToken` bearer,
+`oauth` authorization code + PKCE with the AS metadata URL) and
+`securityRequirements` on each write skill.
+
+### Discovery `<link>` tags for the board HTML (ticket 03 adds them)
+
+```html
+<link rel="alternate" type="text/plain" title="Guide for AI agents" href="/llms.txt">
+<link rel="service-desc" type="application/openapi+json" title="Bookmarks API (OpenAPI 3.1)" href="/api/v1/openapi.json">
+<link rel="alternate" type="application/json" title="UTCP manual" href="/utcp">
+<link rel="alternate" type="application/json" title="A2A agent card" href="/.well-known/agent-card.json">
+<link rel="mcp-server" href="/mcp">
+```
 
 ## Decisions
 
@@ -292,7 +424,7 @@ draft-ietf-oauth-client-id-metadata-document-00.
 
 Worker size (`worker-build --release`, `opt-level = 3`, LTO, `wasm-opt`):
 `index_bg.wasm` 2,053,303 bytes, **777 KB gzip**, plus `index.js` 28 KB.
-After ticket 06: 2,262,483 bytes, 856 KB gzip.
+After ticket 06: 2,262,483 bytes, 856 KB gzip. After ticket 07: 2,334,648 bytes, 884 KB gzip.
 The free plan limit is 3 MB compressed.
 
 `wrangler dev` has no CPU-time counter, so these are the **wall times** of
