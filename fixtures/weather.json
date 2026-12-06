@@ -1,0 +1,515 @@
+{
+  "generator": "scripts/gen-fixtures.ts",
+  "cases": [
+    {
+      "code": -1,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 0,
+      "label": "clear",
+      "icon": "☀"
+    },
+    {
+      "code": 1,
+      "label": "mostly clear",
+      "icon": "☀"
+    },
+    {
+      "code": 2,
+      "label": "partly cloudy",
+      "icon": "⛅"
+    },
+    {
+      "code": 3,
+      "label": "overcast",
+      "icon": "☁"
+    },
+    {
+      "code": 4,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 5,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 6,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 7,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 8,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 9,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 10,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 11,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 12,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 13,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 14,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 15,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 16,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 17,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 18,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 19,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 20,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 21,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 22,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 23,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 24,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 25,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 26,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 27,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 28,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 29,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 30,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 31,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 32,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 33,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 34,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 35,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 36,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 37,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 38,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 39,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 40,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 41,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 42,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 43,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 44,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 45,
+      "label": "foggy",
+      "icon": "☁"
+    },
+    {
+      "code": 46,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 47,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 48,
+      "label": "foggy",
+      "icon": "☁"
+    },
+    {
+      "code": 49,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 50,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 51,
+      "label": "light drizzle",
+      "icon": "☁"
+    },
+    {
+      "code": 52,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 53,
+      "label": "drizzle",
+      "icon": "☁"
+    },
+    {
+      "code": 54,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 55,
+      "label": "drizzle",
+      "icon": "☁"
+    },
+    {
+      "code": 56,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 57,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 58,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 59,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 60,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 61,
+      "label": "light rain",
+      "icon": "☁"
+    },
+    {
+      "code": 62,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 63,
+      "label": "rain",
+      "icon": "☁"
+    },
+    {
+      "code": 64,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 65,
+      "label": "heavy rain",
+      "icon": "☁"
+    },
+    {
+      "code": 66,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 67,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 68,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 69,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 70,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 71,
+      "label": "light snow",
+      "icon": "❄"
+    },
+    {
+      "code": 72,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 73,
+      "label": "snow",
+      "icon": "❄"
+    },
+    {
+      "code": 74,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 75,
+      "label": "heavy snow",
+      "icon": "❄"
+    },
+    {
+      "code": 76,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 77,
+      "label": "sleet",
+      "icon": "❄"
+    },
+    {
+      "code": 78,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 79,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 80,
+      "label": "showers",
+      "icon": "☁"
+    },
+    {
+      "code": 81,
+      "label": "showers",
+      "icon": "☁"
+    },
+    {
+      "code": 82,
+      "label": "heavy showers",
+      "icon": "☁"
+    },
+    {
+      "code": 83,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 84,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 85,
+      "label": "snow showers",
+      "icon": "❄"
+    },
+    {
+      "code": 86,
+      "label": "snow showers",
+      "icon": "❄"
+    },
+    {
+      "code": 87,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 88,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 89,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 90,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 91,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 92,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 93,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 94,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 95,
+      "label": "thunderstorm",
+      "icon": "⚡"
+    },
+    {
+      "code": 96,
+      "label": "thunderstorm",
+      "icon": "⚡"
+    },
+    {
+      "code": 97,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 98,
+      "label": "cloudy",
+      "icon": "☁"
+    },
+    {
+      "code": 99,
+      "label": "thunderstorm",
+      "icon": "⚡"
+    },
+    {
+      "code": 100,
+      "label": "cloudy",
+      "icon": "☁"
+    }
+  ]
+}

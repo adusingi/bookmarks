@@ -1,0 +1,358 @@
+{
+  "generator": "scripts/gen-fixtures.ts",
+  "link": [
+    {
+      "name": "basic",
+      "link": {
+        "url": "https://developers.cloudflare.com/d1/",
+        "title": "Cloudflare D1",
+        "description": "Serverless SQL.",
+        "type": "Link",
+        "tags": [
+          "technology"
+        ],
+        "slug": "cloudflare-d1-1a2b3c4",
+        "createdAt": "2026-12-06T01:02:03.456Z",
+        "category": {
+          "name": "Technology",
+          "slug": "technology"
+        }
+      },
+      "text": "---\ntype: Link\ntitle: \"Cloudflare D1\"\ndescription: \"Serverless SQL.\"\nresource: \"https://developers.cloudflare.com/d1/\"\ncategory: \"technology\"\ntags: [\"technology\"]\nslug: \"cloudflare-d1-1a2b3c4\"\ntimestamp: 2026-12-06T01:02:03.456Z\n---\n\n# Cloudflare D1\n\n<https://developers.cloudflare.com/d1/>\n\nServerless SQL.\n\n**Category:** [Technology](/technology/index.md)\n"
+    },
+    {
+      "name": "null_description",
+      "link": {
+        "url": "https://developers.cloudflare.com/d1/",
+        "title": "Cloudflare D1",
+        "description": null,
+        "type": "Link",
+        "tags": [
+          "technology"
+        ],
+        "slug": "cloudflare-d1-1a2b3c4",
+        "createdAt": "2026-12-06T01:02:03.456Z",
+        "category": {
+          "name": "Technology",
+          "slug": "technology"
+        }
+      },
+      "text": "---\ntype: Link\ntitle: \"Cloudflare D1\"\nresource: \"https://developers.cloudflare.com/d1/\"\ncategory: \"technology\"\ntags: [\"technology\"]\nslug: \"cloudflare-d1-1a2b3c4\"\ntimestamp: 2026-12-06T01:02:03.456Z\n---\n\n# Cloudflare D1\n\n<https://developers.cloudflare.com/d1/>\n\n**Category:** [Technology](/technology/index.md)\n"
+    },
+    {
+      "name": "empty_description",
+      "link": {
+        "url": "https://developers.cloudflare.com/d1/",
+        "title": "Cloudflare D1",
+        "description": "",
+        "type": "Link",
+        "tags": [
+          "technology"
+        ],
+        "slug": "cloudflare-d1-1a2b3c4",
+        "createdAt": "2026-12-06T01:02:03.456Z",
+        "category": {
+          "name": "Technology",
+          "slug": "technology"
+        }
+      },
+      "text": "---\ntype: Link\ntitle: \"Cloudflare D1\"\nresource: \"https://developers.cloudflare.com/d1/\"\ncategory: \"technology\"\ntags: [\"technology\"]\nslug: \"cloudflare-d1-1a2b3c4\"\ntimestamp: 2026-12-06T01:02:03.456Z\n---\n\n# Cloudflare D1\n\n<https://developers.cloudflare.com/d1/>\n\n**Category:** [Technology](/technology/index.md)\n"
+    },
+    {
+      "name": "escapes",
+      "link": {
+        "url": "https://developers.cloudflare.com/d1/",
+        "title": "Quote \" backslash \\ tab \t nl \n cr \r bs \b ff \f nul \u0000 us \u001f del  ls   ps  ",
+        "description": "Serverless SQL.",
+        "type": "Link",
+        "tags": [
+          "a\"b",
+          "c\\d",
+          "東京"
+        ],
+        "slug": "cloudflare-d1-1a2b3c4",
+        "createdAt": "2026-12-06T01:02:03.456Z",
+        "category": {
+          "name": "Technology",
+          "slug": "technology"
+        }
+      },
+      "text": "---\ntype: Link\ntitle: \"Quote \\\" backslash \\\\ tab \\t nl \\n cr \\r bs \\b ff \\f nul \\u0000 us \\u001f del  ls   ps  \"\ndescription: \"Serverless SQL.\"\nresource: \"https://developers.cloudflare.com/d1/\"\ncategory: \"technology\"\ntags: [\"a\\\"b\", \"c\\\\d\", \"東京\"]\nslug: \"cloudflare-d1-1a2b3c4\"\ntimestamp: 2026-12-06T01:02:03.456Z\n---\n\n# Quote \" backslash \\ tab \t nl \n cr \r bs \b ff \f nul \u0000 us \u001f del  ls   ps  \n\n<https://developers.cloudflare.com/d1/>\n\nServerless SQL.\n\n**Category:** [Technology](/technology/index.md)\n"
+    },
+    {
+      "name": "multiline_long_description",
+      "link": {
+        "url": "https://developers.cloudflare.com/d1/",
+        "title": "Cloudflare D1",
+        "description": "  First line.\n\n  Second   line with\ttabs.\r\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \n",
+        "type": "Link",
+        "tags": [
+          "technology"
+        ],
+        "slug": "cloudflare-d1-1a2b3c4",
+        "createdAt": "2026-12-06T01:02:03.456Z",
+        "category": {
+          "name": "Technology",
+          "slug": "technology"
+        }
+      },
+      "text": "---\ntype: Link\ntitle: \"Cloudflare D1\"\ndescription: \"First line. Second line with tabs. word word word word word word word word word word word word word word word word word word word word word word word word word…\"\nresource: \"https://developers.cloudflare.com/d1/\"\ncategory: \"technology\"\ntags: [\"technology\"]\nslug: \"cloudflare-d1-1a2b3c4\"\ntimestamp: 2026-12-06T01:02:03.456Z\n---\n\n# Cloudflare D1\n\n<https://developers.cloudflare.com/d1/>\n\nFirst line.\n\n  Second   line with\ttabs.\r\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n\n**Category:** [Technology](/technology/index.md)\n"
+    },
+    {
+      "name": "description_exactly_160",
+      "link": {
+        "url": "https://developers.cloudflare.com/d1/",
+        "title": "Cloudflare D1",
+        "description": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "type": "Link",
+        "tags": [
+          "technology"
+        ],
+        "slug": "cloudflare-d1-1a2b3c4",
+        "createdAt": "2026-12-06T01:02:03.456Z",
+        "category": {
+          "name": "Technology",
+          "slug": "technology"
+        }
+      },
+      "text": "---\ntype: Link\ntitle: \"Cloudflare D1\"\ndescription: \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\nresource: \"https://developers.cloudflare.com/d1/\"\ncategory: \"technology\"\ntags: [\"technology\"]\nslug: \"cloudflare-d1-1a2b3c4\"\ntimestamp: 2026-12-06T01:02:03.456Z\n---\n\n# Cloudflare D1\n\n<https://developers.cloudflare.com/d1/>\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n**Category:** [Technology](/technology/index.md)\n"
+    },
+    {
+      "name": "description_161",
+      "link": {
+        "url": "https://developers.cloudflare.com/d1/",
+        "title": "Cloudflare D1",
+        "description": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "type": "Link",
+        "tags": [
+          "technology"
+        ],
+        "slug": "cloudflare-d1-1a2b3c4",
+        "createdAt": "2026-12-06T01:02:03.456Z",
+        "category": {
+          "name": "Technology",
+          "slug": "technology"
+        }
+      },
+      "text": "---\ntype: Link\ntitle: \"Cloudflare D1\"\ndescription: \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy…\"\nresource: \"https://developers.cloudflare.com/d1/\"\ncategory: \"technology\"\ntags: [\"technology\"]\nslug: \"cloudflare-d1-1a2b3c4\"\ntimestamp: 2026-12-06T01:02:03.456Z\n---\n\n# Cloudflare D1\n\n<https://developers.cloudflare.com/d1/>\n\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n**Category:** [Technology](/technology/index.md)\n"
+    },
+    {
+      "name": "description_cut_before_space",
+      "link": {
+        "url": "https://developers.cloudflare.com/d1/",
+        "title": "Cloudflare D1",
+        "description": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz tail words",
+        "type": "Link",
+        "tags": [
+          "technology"
+        ],
+        "slug": "cloudflare-d1-1a2b3c4",
+        "createdAt": "2026-12-06T01:02:03.456Z",
+        "category": {
+          "name": "Technology",
+          "slug": "technology"
+        }
+      },
+      "text": "---\ntype: Link\ntitle: \"Cloudflare D1\"\ndescription: \"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz…\"\nresource: \"https://developers.cloudflare.com/d1/\"\ncategory: \"technology\"\ntags: [\"technology\"]\nslug: \"cloudflare-d1-1a2b3c4\"\ntimestamp: 2026-12-06T01:02:03.456Z\n---\n\n# Cloudflare D1\n\n<https://developers.cloudflare.com/d1/>\n\nzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz tail words\n\n**Category:** [Technology](/technology/index.md)\n"
+    },
+    {
+      "name": "description_cut_splits_emoji",
+      "link": {
+        "url": "https://developers.cloudflare.com/d1/",
+        "title": "Cloudflare D1",
+        "description": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee🚀🚀🚀",
+        "type": "Link",
+        "tags": [
+          "technology"
+        ],
+        "slug": "cloudflare-d1-1a2b3c4",
+        "createdAt": "2026-12-06T01:02:03.456Z",
+        "category": {
+          "name": "Technology",
+          "slug": "technology"
+        }
+      },
+      "text": "---\ntype: Link\ntitle: \"Cloudflare D1\"\ndescription: \"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\\ud83d…\"\nresource: \"https://developers.cloudflare.com/d1/\"\ncategory: \"technology\"\ntags: [\"technology\"]\nslug: \"cloudflare-d1-1a2b3c4\"\ntimestamp: 2026-12-06T01:02:03.456Z\n---\n\n# Cloudflare D1\n\n<https://developers.cloudflare.com/d1/>\n\neeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee🚀🚀🚀\n\n**Category:** [Technology](/technology/index.md)\n"
+    },
+    {
+      "name": "unicode_whitespace",
+      "link": {
+        "url": "https://developers.cloudflare.com/d1/",
+        "title": "Cloudflare D1",
+        "description": " ﻿a b　cd᠎e ",
+        "type": "Link",
+        "tags": [
+          "technology"
+        ],
+        "slug": "cloudflare-d1-1a2b3c4",
+        "createdAt": "2026-12-06T01:02:03.456Z",
+        "category": {
+          "name": "Technology",
+          "slug": "technology"
+        }
+      },
+      "text": "---\ntype: Link\ntitle: \"Cloudflare D1\"\ndescription: \"a b cd᠎e\"\nresource: \"https://developers.cloudflare.com/d1/\"\ncategory: \"technology\"\ntags: [\"technology\"]\nslug: \"cloudflare-d1-1a2b3c4\"\ntimestamp: 2026-12-06T01:02:03.456Z\n---\n\n# Cloudflare D1\n\n<https://developers.cloudflare.com/d1/>\n\na b　cd᠎e\n\n**Category:** [Technology](/technology/index.md)\n"
+    },
+    {
+      "name": "japanese",
+      "link": {
+        "url": "https://developers.cloudflare.com/d1/",
+        "title": "東京の天気",
+        "description": "「晴れ」のち曇り",
+        "type": "Link",
+        "tags": [],
+        "slug": "cloudflare-d1-1a2b3c4",
+        "createdAt": "2026-12-06T01:02:03.456Z",
+        "category": {
+          "name": "Japan",
+          "slug": "japan"
+        }
+      },
+      "text": "---\ntype: Link\ntitle: \"東京の天気\"\ndescription: \"「晴れ」のち曇り\"\nresource: \"https://developers.cloudflare.com/d1/\"\ncategory: \"japan\"\ntags: []\nslug: \"cloudflare-d1-1a2b3c4\"\ntimestamp: 2026-12-06T01:02:03.456Z\n---\n\n# 東京の天気\n\n<https://developers.cloudflare.com/d1/>\n\n「晴れ」のち曇り\n\n**Category:** [Japan](/japan/index.md)\n"
+    },
+    {
+      "name": "other_type",
+      "link": {
+        "url": "https://developers.cloudflare.com/d1/",
+        "title": "Cloudflare D1",
+        "description": "Serverless SQL.",
+        "type": "Video",
+        "tags": [
+          "technology"
+        ],
+        "slug": "cloudflare-d1-1a2b3c4",
+        "createdAt": "2026-12-06T01:02:03.456Z",
+        "category": {
+          "name": "Technology",
+          "slug": "technology"
+        }
+      },
+      "text": "---\ntype: Video\ntitle: \"Cloudflare D1\"\ndescription: \"Serverless SQL.\"\nresource: \"https://developers.cloudflare.com/d1/\"\ncategory: \"technology\"\ntags: [\"technology\"]\nslug: \"cloudflare-d1-1a2b3c4\"\ntimestamp: 2026-12-06T01:02:03.456Z\n---\n\n# Cloudflare D1\n\n<https://developers.cloudflare.com/d1/>\n\nServerless SQL.\n\n**Category:** [Technology](/technology/index.md)\n"
+    }
+  ],
+  "categoryIndex": [
+    {
+      "name": "empty",
+      "category": {
+        "name": "Technology",
+        "slug": "technology"
+      },
+      "links": [],
+      "text": "# Technology\n\n0 links in this category.\n\n\n[← All categories](/index.md)\n"
+    },
+    {
+      "name": "one",
+      "category": {
+        "name": "Technology",
+        "slug": "technology"
+      },
+      "links": [
+        {
+          "url": "https://developers.cloudflare.com/d1/",
+          "title": "Cloudflare D1",
+          "description": "Serverless SQL.",
+          "type": "Link",
+          "tags": [
+            "technology"
+          ],
+          "slug": "cloudflare-d1-1a2b3c4",
+          "createdAt": "2026-12-06T01:02:03.456Z",
+          "category": {
+            "name": "Technology",
+            "slug": "technology"
+          }
+        }
+      ],
+      "text": "# Technology\n\n1 link in this category.\n\n- [Cloudflare D1](/technology/cloudflare-d1-1a2b3c4.md) — <https://developers.cloudflare.com/d1/>\n\n[← All categories](/index.md)\n"
+    },
+    {
+      "name": "two",
+      "category": {
+        "name": "Japan",
+        "slug": "japan"
+      },
+      "links": [
+        {
+          "url": "https://developers.cloudflare.com/d1/",
+          "title": "Cloudflare D1",
+          "description": "Serverless SQL.",
+          "type": "Link",
+          "tags": [
+            "technology"
+          ],
+          "slug": "cloudflare-d1-1a2b3c4",
+          "createdAt": "2026-12-06T01:02:03.456Z",
+          "category": {
+            "name": "Japan",
+            "slug": "japan"
+          }
+        },
+        {
+          "url": "https://developers.cloudflare.com/d1/",
+          "title": "東京 [guide]",
+          "description": "Serverless SQL.",
+          "type": "Link",
+          "tags": [
+            "technology"
+          ],
+          "slug": "guide-abcdef0",
+          "createdAt": "2026-12-06T01:02:03.456Z",
+          "category": {
+            "name": "Japan",
+            "slug": "japan"
+          }
+        }
+      ],
+      "text": "# Japan\n\n2 links in this category.\n\n- [Cloudflare D1](/japan/cloudflare-d1-1a2b3c4.md) — <https://developers.cloudflare.com/d1/>\n- [東京 [guide]](/japan/guide-abcdef0.md) — <https://developers.cloudflare.com/d1/>\n\n[← All categories](/index.md)\n"
+    }
+  ],
+  "rootIndex": [
+    {
+      "name": "empty",
+      "sourceLabel": "news.infiniwa.com",
+      "generatedAt": "2026-12-06T00:00:00.000Z",
+      "populated": [],
+      "totalLinks": 0,
+      "text": "# Bookmarks — Knowledge Bundle\n\nOKF v0.1 bundle of curated links from news.infiniwa.com. One markdown file per link, grouped into a folder per category.\n\n_Generated 2026-12-06T00:00:00.000Z — 0 links across 0 categories._\n\n## Categories\n\n"
+    },
+    {
+      "name": "one",
+      "sourceLabel": "news.infiniwa.com",
+      "generatedAt": "2026-12-06T00:00:00.000Z",
+      "populated": [
+        {
+          "category": {
+            "name": "Technology",
+            "slug": "technology"
+          },
+          "count": 1
+        }
+      ],
+      "totalLinks": 1,
+      "text": "# Bookmarks — Knowledge Bundle\n\nOKF v0.1 bundle of curated links from news.infiniwa.com. One markdown file per link, grouped into a folder per category.\n\n_Generated 2026-12-06T00:00:00.000Z — 1 link across 1 category._\n\n## Categories\n\n- [Technology](/technology/index.md) — 1 link\n"
+    },
+    {
+      "name": "many",
+      "sourceLabel": "a local database",
+      "generatedAt": "2026-12-06T09:30:00.000Z",
+      "populated": [
+        {
+          "category": {
+            "name": "Technology",
+            "slug": "technology"
+          },
+          "count": 12
+        },
+        {
+          "category": {
+            "name": "Japan",
+            "slug": "japan"
+          },
+          "count": 1
+        }
+      ],
+      "totalLinks": 13,
+      "text": "# Bookmarks — Knowledge Bundle\n\nOKF v0.1 bundle of curated links from a local database. One markdown file per link, grouped into a folder per category.\n\n_Generated 2026-12-06T09:30:00.000Z — 13 links across 2 categories._\n\n## Categories\n\n- [Technology](/technology/index.md) — 12 links\n- [Japan](/japan/index.md) — 1 link\n"
+    }
+  ]
+}

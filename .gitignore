@@ -51,3 +51,6 @@ agent/.env
 **/__pycache__/
 *.pyc
 *.pyo
+
+# Rust
+/target/

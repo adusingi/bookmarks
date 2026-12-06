@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EnrichmentPath",
+  "description": "How a saved URL gets its title and description.",
+  "oneOf": [
+    {
+      "description": "A YouTube video: the metadata API, then YouTube oEmbed, then the page.",
+      "type": "string",
+      "const": "youtube"
+    },
+    {
+      "description": "Another social-media page: the metadata API, then the page.",
+      "type": "string",
+      "const": "social"
+    },
+    {
+      "description": "Any other page: its own HTML.",
+      "type": "string",
+      "const": "web"
+    }
+  ]
+}

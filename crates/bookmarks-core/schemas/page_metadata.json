@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PageMetadata",
+  "description": "What a page says about itself.",
+  "type": "object",
+  "properties": {
+    "description": {
+      "description": "The description, if the page has one.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "title": {
+      "description": "The title; never missing (falls back to the URL's domain).",
+      "type": "string"
+    }
+  },
+  "required": [
+    "title"
+  ]
+}

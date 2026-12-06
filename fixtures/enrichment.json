@@ -1,0 +1,85 @@
+{
+  "generator": "scripts/gen-fixtures.ts",
+  "cases": [
+    {
+      "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "path": "youtube"
+    },
+    {
+      "url": "https://youtu.be/dQw4w9WgXcQ",
+      "path": "youtube"
+    },
+    {
+      "url": "https://www.youtube.com/shorts/abc_DEF-123",
+      "path": "youtube"
+    },
+    {
+      "url": "https://m.youtube.com/watch?v=dQw4w9WgXcQ&t=10",
+      "path": "youtube"
+    },
+    {
+      "url": "https://music.youtube.com/watch?v=abc",
+      "path": "youtube"
+    },
+    {
+      "url": "https://www.youtube.com/watch?feature=share&v=abc",
+      "path": "social"
+    },
+    {
+      "url": "https://www.youtube.com/@channel",
+      "path": "social"
+    },
+    {
+      "url": "https://YOUTUBE.com/watch?v=abc",
+      "path": "social"
+    },
+    {
+      "url": "https://www.tiktok.com/@user/video/123",
+      "path": "social"
+    },
+    {
+      "url": "https://www.instagram.com/p/xyz/",
+      "path": "social"
+    },
+    {
+      "url": "https://twitter.com/user/status/1",
+      "path": "social"
+    },
+    {
+      "url": "https://x.com/user/status/1",
+      "path": "social"
+    },
+    {
+      "url": "https://www.facebook.com/page",
+      "path": "social"
+    },
+    {
+      "url": "https://fb.watch/abc/",
+      "path": "social"
+    },
+    {
+      "url": "https://www.netflix.com/title/1",
+      "path": "social"
+    },
+    {
+      "url": "https://www.dropbox.com/s/abc",
+      "path": "social"
+    },
+    {
+      "url": "https://example.com/?ref=youtube.com",
+      "path": "social"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust",
+      "path": "web"
+    },
+    {
+      "url": "https://developers.cloudflare.com/d1/",
+      "path": "web"
+    },
+    {
+      "url": "https://notyoutube.com/watch?v=abc",
+      "path": "youtube"
+    }
+  ]
+}

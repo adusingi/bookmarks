@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Category",
+  "description": "A category as stored.",
+  "type": "object",
+  "properties": {
+    "createdAt": {
+      "description": "ISO 8601 creation time, stored as text.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Database id.",
+      "type": "integer",
+      "format": "int64"
+    },
+    "name": {
+      "description": "Display name, unique.",
+      "type": "string"
+    },
+    "seeded": {
+      "description": "True for the categories the install starts with.",
+      "type": "boolean"
+    },
+    "slug": {
+      "description": "URL slug, unique, `[a-z0-9-]+`.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "slug",
+    "seeded",
+    "createdAt"
+  ]
+}

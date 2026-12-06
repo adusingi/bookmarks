@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OkfConcept",
+  "description": "A validated OKF v0.1 concept for one link.",
+  "type": "object",
+  "properties": {
+    "categorySlug": {
+      "description": "The slug of the link's category.",
+      "type": "string"
+    },
+    "description": {
+      "description": "At most 1000 UTF-16 code units, or null.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "resource": {
+      "description": "The link: an absolute http(s) URL.",
+      "type": "string"
+    },
+    "slug": {
+      "description": "`<title-slug>-<url-hash>`, see [`concept_slug`].",
+      "type": "string"
+    },
+    "tags": {
+      "description": "Non-empty tags. Defaults to `[categorySlug]`.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "timestamp": {
+      "description": "ISO 8601 creation time, when known.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "title": {
+      "description": "1 to 500 UTF-16 code units.",
+      "type": "string"
+    },
+    "type": {
+      "description": "Always `Link`.",
+      "$ref": "#/$defs/ConceptKind"
+    }
+  },
+  "required": [
+    "type",
+    "title",
+    "resource",
+    "categorySlug",
+    "tags",
+    "slug"
+  ],
+  "$defs": {
+    "ConceptKind": {
+      "description": "The OKF concept type of a saved link. There is one.",
+      "oneOf": [
+        {
+          "description": "A curated link.",
+          "type": "string",
+          "const": "Link"
+        }
+      ]
+    }
+  }
+}

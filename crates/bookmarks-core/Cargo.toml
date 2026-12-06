@@ -1,0 +1,25 @@
+[package]
+name = "bookmarks-core"
+version = "0.1.0"
+description = "Pure domain logic of Bookmarks: URL rules, slugs, OKF concepts and render, metadata parse, category-reply parse."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+htmlize = { version = "1.1.0", default-features = false, features = ["unescape"] }
+lol_html = "3.0.3"
+schemars = { version = "1.2.3", default-features = false, features = ["derive", "std"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = { version = "0.11.0", default-features = false }
+thiserror = "2.0.21"
+unicode-normalization = { version = "0.1.26", default-features = false }
+url = "2.5.9"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+proptest = "1.11.0"

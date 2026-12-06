@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BuildConceptInput",
+  "description": "The raw input [`build_okf_concept`] turns into an [`OkfConcept`].",
+  "type": "object",
+  "properties": {
+    "categorySlug": {
+      "description": "The category slug.",
+      "type": "string"
+    },
+    "description": {
+      "description": "The description, if any.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "tags": {
+      "description": "Tags; empty or missing means `[categorySlug]`.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "default": null,
+      "items": {
+        "type": "string"
+      }
+    },
+    "title": {
+      "description": "The title.",
+      "type": "string"
+    },
+    "url": {
+      "description": "The link URL.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "url",
+    "title",
+    "categorySlug"
+  ]
+}

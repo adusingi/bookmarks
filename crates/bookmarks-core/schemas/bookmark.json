@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bookmark",
+  "description": "A saved link as stored and returned by the read API.",
+  "type": "object",
+  "properties": {
+    "category": {
+      "description": "The bookmark's category.",
+      "$ref": "#/$defs/CategoryRef"
+    },
+    "createdAt": {
+      "description": "ISO 8601 creation time, stored as text.",
+      "type": "string"
+    },
+    "description": {
+      "description": "The description, if any.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "description": "Database id.",
+      "type": "integer",
+      "format": "int64"
+    },
+    "slug": {
+      "description": "The concept slug, unique.",
+      "type": "string"
+    },
+    "tags": {
+      "description": "Tags.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "title": {
+      "description": "The title.",
+      "type": "string"
+    },
+    "type": {
+      "description": "The OKF concept type (`Link`).",
+      "type": "string"
+    },
+    "url": {
+      "description": "The link URL, unique.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "url",
+    "title",
+    "type",
+    "tags",
+    "slug",
+    "createdAt",
+    "category"
+  ],
+  "$defs": {
+    "CategoryRef": {
+      "description": "The short category object embedded in a [`Bookmark`].",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Database id.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "name": {
+          "description": "Display name.",
+          "type": "string"
+        },
+        "slug": {
+          "description": "URL slug.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "slug"
+      ]
+    }
+  }
+}
