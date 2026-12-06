@@ -2,7 +2,7 @@
 type: Reference
 title: "bookmarks-worker — auth"
 description: Owner sign-in (magic link, Google, password fallback), sessions and CSRF, personal access tokens, the who-am-I route and the OAuth 2.1 server for MCP clients.
-timestamp: 2026-12-06T17:30:00+09:00
+timestamp: 2026-12-06T15:11:58+09:00
 ---
 
 # bookmarks-worker — auth

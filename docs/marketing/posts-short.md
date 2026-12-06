@@ -3,7 +3,7 @@ type: Launch Post
 title: Short posts for X and Bluesky
 description: Three short launch posts (each under 280 characters, so they fit X and Bluesky's 300) with the image to attach.
 tags: [marketing, launch, x, bluesky]
-timestamp: 2026-12-06T15:20:00+09:00
+timestamp: 2026-12-06T15:11:58+09:00
 ---
 
 # Short posts (X, Bluesky)

@@ -3,7 +3,7 @@ type: Launch Post
 title: LinkedIn post
 description: A LinkedIn launch post about Bookmarks as an agent-ready app, with the lessons of building one registry for MCP, UTCP and REST.
 tags: [marketing, launch, linkedin]
-timestamp: 2026-12-06T15:20:00+09:00
+timestamp: 2026-12-06T15:11:58+09:00
 ---
 
 # LinkedIn

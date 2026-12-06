@@ -6,7 +6,7 @@ ticket_type: feature
 status: in-progress
 blocked_by: [08]
 branch: feat/distribution-metrics
-timestamp: 2026-12-06T15:50:00+09:00
+timestamp: 2026-12-06T15:11:58+09:00
 ---
 
 # 09 — Distribution and usage metrics

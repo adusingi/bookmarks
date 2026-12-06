@@ -3,7 +3,7 @@ type: Brief
 title: Positioning and facts
 description: The one-line pitch, who Bookmarks is for, and the facts every launch text may claim (with where each is proven), plus what not to claim.
 tags: [marketing, positioning]
-timestamp: 2026-12-06T15:20:00+09:00
+timestamp: 2026-12-06T15:11:58+09:00
 ---
 
 # Positioning and facts

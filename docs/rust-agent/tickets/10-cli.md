@@ -6,7 +6,7 @@ ticket_type: feature
 status: in-progress
 blocked_by: [08]
 branch: feat/cli
-timestamp: 2026-12-06T15:40:00+09:00
+timestamp: 2026-12-06T15:11:58+09:00
 ---
 
 # 10 — The bookmarks CLI
