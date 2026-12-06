@@ -4,7 +4,7 @@
 
 use bookmarks_core::{Bookmark, BookmarkPatch, Category};
 use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 
 /// Default page size of list and search.
 pub const DEFAULT_LIMIT: u32 = 50;
@@ -147,16 +147,51 @@ pub struct SaveResult {
     pub enrichment: Enrichment,
 }
 
-/// Input of `update_bookmark`: the id plus the fields to change.
+/// Input of `update_bookmark`: the id plus the fields to change. A missing
+/// field keeps its value; a `null` description clears it. Unknown fields are
+/// refused (the fields are listed here, not flattened from
+/// [`BookmarkPatch`], because serde cannot refuse unknown fields through
+/// `flatten`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct UpdateBookmarkInput {
     /// The bookmark's numeric id.
     #[schemars(range(min = 1))]
     pub id: i64,
-    /// The fields to change; at least one.
-    #[serde(flatten)]
-    pub patch: BookmarkPatch,
+    /// New title, 1 to 500 UTF-16 code units.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(length(min = 1, max = 500))]
+    pub title: Option<String>,
+    /// New description (at most 1000 UTF-16 code units), or `null` to clear.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[schemars(with = "Option<String>")]
+    pub description: Option<Option<String>>,
+    /// The slug of an existing category.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(length(min = 1, max = 50), regex(pattern = r"^[a-z0-9-]+$"))]
+    pub category_slug: Option<String>,
+}
+
+impl UpdateBookmarkInput {
+    /// The changes as a `bookmarks-core` patch.
+    #[must_use]
+    pub fn patch(&self) -> BookmarkPatch {
+        BookmarkPatch {
+            title: self.title.clone(),
+            description: self.description.clone(),
+            category_slug: self.category_slug.clone(),
+        }
+    }
+}
+
+/// A present field (even `null`) becomes `Some(value)`; serde's `default`
+/// gives `None` for a missing one.
+fn present<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Option<String>>, D::Error> {
+    Option::<String>::deserialize(d).map(Some)
 }
 
 /// Input of tools that take a numeric id only.

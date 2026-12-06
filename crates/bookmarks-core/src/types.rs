@@ -64,7 +64,7 @@ pub struct Bookmark {
 /// Input to save a link. Missing title and description are filled from the
 /// page; a missing category is picked by the AI provider (or `other`).
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct NewBookmark {
     /// An absolute http(s) URL.
     #[schemars(url, length(max = 8192))]
@@ -86,7 +86,7 @@ pub struct NewBookmark {
 /// Input to change a link. A missing field keeps its value; a `null`
 /// description clears it.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, JsonSchema)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct BookmarkPatch {
     /// New title, 1 to 500 UTF-16 code units.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -108,6 +108,7 @@ pub struct BookmarkPatch {
 
 /// Input to create or rename a category.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct CategoryInput {
     /// Display name, 1 to 100 UTF-16 code units.
     #[schemars(length(min = 1, max = 100))]

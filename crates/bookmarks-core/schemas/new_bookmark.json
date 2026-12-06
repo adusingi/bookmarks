@@ -41,6 +41,7 @@
       "maxLength": 8192
     }
   },
+  "additionalProperties": false,
   "required": [
     "url"
   ]
