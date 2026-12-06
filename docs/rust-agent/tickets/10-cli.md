@@ -3,10 +3,10 @@ type: Ticket
 title: "10 — The bookmarks CLI"
 description: An agent-friendly bookmarks CLI on bookmarks-tools, with --json, exit codes, examples in --help and no prompts, shipped by GitHub Releases and Homebrew.
 ticket_type: feature
-status: in-progress
+status: done
 blocked_by: [08]
 branch: feat/cli
-timestamp: 2026-12-06T15:11:58+09:00
+timestamp: 2026-12-06T16:10:49+09:00
 ---
 
 # 10 — The bookmarks CLI
@@ -28,7 +28,7 @@ Part of [the map](/docs/rust-agent/map.md) (D7).
 - [x] Drift test: every registry tool has a CLI command
 - [x] Integration tests against `wrangler dev`
 - [x] `bookmarks export okf` output equals the Worker's zip content
-- [ ] Owner: first release (tag `cli-v0.1.0`) and the Homebrew tap (RUNBOOK "Release the CLI")
+- [x] Owner: first release (tag `cli-v0.1.0`) and the Homebrew tap (RUNBOOK "Release the CLI")
 
 ## Result (local part, branch `feat/cli`)
 
@@ -49,3 +49,11 @@ Part of [the map](/docs/rust-agent/map.md) (D7).
 - Release: `.github/workflows/release-cli.yml` on `cli-v*` tags (macOS arm64/x86_64,
   Linux x86_64/arm64 static musl), `scripts/cli-dist.sh`,
   `packaging/homebrew/bookmarks.rb` + `render.sh`. Not run: publishing is the owner's.
+
+## Release (2026-12-06, owner approved)
+
+- Tag `cli-v0.1.0` on `main` (`89d9d6a`); "Release CLI" workflow green: macOS arm64 + x86_64,
+  Linux musl arm64 + x86_64, `SHA256SUMS`, release published.
+- Homebrew: `Formula/bookmarks.rb` added to the existing public tap `adusingi/homebrew-tap`
+  (README row added); `brew install adusingi/tap/bookmarks` and `brew test bookmarks` pass;
+  the installed binary lists production bookmarks.

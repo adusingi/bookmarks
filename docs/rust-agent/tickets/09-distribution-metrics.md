@@ -6,7 +6,7 @@ ticket_type: feature
 status: in-progress
 blocked_by: [08]
 branch: feat/distribution-metrics
-timestamp: 2026-12-06T15:11:58+09:00
+timestamp: 2026-12-06T16:10:49+09:00
 ---
 
 # 09 — Distribution and usage metrics
@@ -53,3 +53,11 @@ Part of [the map](/docs/rust-agent/map.md).
   [DIFF.md](/docs/rust-agent/screenshots/DIFF.md). `llms.txt` and the agent card are
   unchanged: `/agents` is for people, agents already have those documents.
 - **Launch kit**: [docs/marketing/](/docs/marketing/index.md).
+
+## Publish (2026-12-06, owner approved)
+
+- MCP Registry: `com.mobayilo/bookmarks` 0.1.0 published (DNS proof on mobayilo.com, world-time's
+  key) and listed as `active`.
+- `/agents` CLI install line is now `brew install adusingi/tap/bookmarks`.
+- Left for the owner: the Analytics read token and the RUNBOOK queries; production launch
+  screenshots (`pnpm screenshots:agents https://bookmarks.mobayilo.com`); the launch posts.
