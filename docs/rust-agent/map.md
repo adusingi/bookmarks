@@ -3,7 +3,7 @@ type: Map
 title: "Map: Bookmarks — Rust Worker + agent-ready"
 description: Why and how curator-board becomes Bookmarks, one Rust Cloudflare Worker with D1 that people and AI agents can use, with decisions, architecture and ticket order.
 tags: [rust, cloudflare-workers, d1, mcp, utcp, a2a, oauth, agents]
-timestamp: 2026-12-06T19:16:03+09:00
+timestamp: 2026-12-06T21:41:14+09:00
 ---
 
 # Map: Bookmarks — Rust Worker + agent-ready
@@ -15,9 +15,10 @@ timestamp: 2026-12-06T19:16:03+09:00
 - Published: MCP Registry `com.mobayilo/bookmarks` 0.1.0; CLI `cli-v0.1.0` + Homebrew tap
   (`brew install adusingi/tap/bookmarks`); ready-made iOS Shortcut on `/capture`.
 - Owner checks passed: magic link, Claude custom connector, iPhone Shortcut (Safari and X).
-- Ticket 09 stays `in-progress` for items the owner deferred: the `CLOUDFLARE_API_TOKEN` repo
-  secret (until then deploy with local wrangler), the Analytics read token, and the launch
-  posts. Steps: [docs/runbook/owner-guide.md](/docs/runbook/owner-guide.md), sections 5–7.
+- **The plan is finished: tickets 00–10 are done.** Owner-only follow-ups (CI deploy token,
+  Analytics read token, launch posts) are tracked in
+  [issue #14](https://github.com/adusingi/bookmarks/issues/14); steps in
+  [docs/runbook/owner-guide.md](/docs/runbook/owner-guide.md), sections 5–7.
 
 ## GitHub issues
 
