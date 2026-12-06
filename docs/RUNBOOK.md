@@ -1,278 +1,290 @@
 ---
 type: Runbook
 title: RUNBOOK — Bookmarks
-description: Operational notes for Bookmarks — local setup, database, commands, owner login recovery and revoking agent access for the Rust Worker.
-timestamp: 2026-12-06T18:00:00+09:00
+description: Operational notes for Bookmarks on Cloudflare (one Rust Worker + D1) — local setup, checks, CI and deploy, the one-time cutover from Dokploy, rollback, Postgres → D1 for self-hosters, owner login recovery and revoking agent access.
+timestamp: 2026-12-06T15:10:00+09:00
 ---
 
 # RUNBOOK — Bookmarks
-*Last updated: 2026-12-06*
 
-Operational notes for the current Bookmarks codebase.
+Bookmarks is one Rust Cloudflare Worker (`crates/bookmarks-worker`) with one D1
+database (`bookmarks`). The Worker serves the pages, `/api/v1`, the legacy GET API,
+sign-in, OAuth, `/mcp`, `/utcp` and the agent documents. `wrangler.jsonc` is at the
+repo root: run every `wrangler` command there, as `pnpm exec wrangler …` (the
+version pinned in `package.json`).
 
-## Current Runtime Shape
+## Ports at a glance
 
-The repo runs as:
-
-- `board` — Next.js 16 web app and API
-- `postgres` — PostgreSQL 16
-- `agent` — TypeScript/Node.js Telegram bot
-
-Auth model:
-
-- machine write auth uses `BOARD_API_SECRET`
-- human admin auth uses `ADMIN_PASSWORD` plus session login
-
-## Ports At A Glance
-
-| Service | Port | URL |
+| What | Port | URL |
 |---|---|---|
-| Board app | 3000 | http://localhost:3000 |
-| PostgreSQL (Docker) | 5436 | localhost:5436 |
-| Drizzle Studio | 4983 | http://localhost:4983 |
+| `wrangler dev` (Worker + local D1) | 8787 | http://localhost:8787 |
 
-Local PostgreSQL uses `5436` to avoid conflicts with other local projects.
+## First-time local setup
 
-## First-Time Local Setup
-
-### 1. Start PostgreSQL
+Tools: Rust 1.99.1 with `wasm32-unknown-unknown`, `worker-build` 0.9.0
+(`cargo install worker-build --version 0.9.0 --locked`), Node 24, pnpm 12.21.
 
 ```bash
-docker compose up -d
+pnpm install
+cp .dev.vars.example .dev.vars          # set OWNER_EMAIL and ADMIN_PASSWORD (12+ chars)
+pnpm exec wrangler d1 migrations apply bookmarks --local
+pnpm exec wrangler dev                  # web build + worker-build, serves :8787
 ```
 
-### 2. Configure the board app
+Without `ZEPTOMAIL_SEND_MAIL_TOKEN` the magic link is printed in the `wrangler dev`
+log, and the password form works. Optional sample data (the frozen fixtures):
 
 ```bash
-cp .env.example .env.local
+cargo run -p bookmarks-pg-to-d1 -- fixtures/pg/dump.sql --out /tmp/import.sql
+pnpm exec wrangler d1 execute bookmarks --local --file /tmp/import.sql
 ```
 
-Required board values:
+Local D1 state is in `.wrangler/` (gitignored). Delete it to start again.
 
-- `DATABASE_URL`
-- `BOARD_API_SECRET`
-- `ADMIN_PASSWORD`
-
-Optional:
-
-- `ADMIN_SESSION_SECRET`
-
-### 3. Install Node dependencies
+## Checks (the same as CI)
 
 ```bash
-pnpm install --ignore-scripts
+cargo fmt --all --check
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo clippy --locked -p bookmarks-core -p bookmarks-tools -p bookmarks-worker \
+  --target wasm32-unknown-unknown -- -D warnings
+cargo test --locked --workspace
+pnpm lint && pnpm typecheck && pnpm web:build     # the build must print no warning
+pnpm exec wrangler deploy --dry-run --env= --outdir /tmp/bookmarks-worker          # production
+pnpm exec wrangler deploy --dry-run --env=preview --outdir /tmp/bookmarks-preview  # preview
+pnpm check:conflicts                             # no merge-conflict markers
+actionlint                                       # after editing .github/
+scripts/pg-to-d1/dry-run.sh                      # Postgres → D1 move, locally
 ```
 
-### 4. Prepare the database
+## D1 database
 
 ```bash
-pnpm db:migrate
-pnpm db:backfill
-pnpm db:seed
+pnpm exec wrangler d1 migrations list bookmarks --remote
+pnpm exec wrangler d1 execute bookmarks --remote --command "SELECT count(*) FROM resources"
+pnpm exec wrangler d1 export bookmarks --remote --output bookmarks-$(date +%Y%m%d).sql   # backup
+pnpm exec wrangler d1 time-travel info bookmarks                                         # restore points
 ```
 
-### 5. Start the board
+New migrations go in `migrations/` (`NNNN_name.sql`) and must only add (tables,
+columns, indexes): `deploy.yml` applies them before the new code, and the code from
+before a migration must keep working, so a Worker rollback stays safe.
 
+The preview has its own database: use `bookmarks-preview` with `--env preview` in the
+commands above (for example `pnpm exec wrangler d1 migrations list bookmarks-preview --remote --env preview`).
+
+## CI and deploy (GitHub Actions)
+
+| Event | Workflow | What runs |
+|---|---|---|
+| Pull request, push to a feature branch | `ci.yml` | no conflict markers (`pnpm check:conflicts`), fmt, clippy (native + wasm32), test, lint, typecheck, web build (no warnings), `wrangler deploy --dry-run` for production and preview |
+| Push to `development` | `deploy.yml` | the CI checks, then `d1 migrations apply bookmarks-preview --remote --env preview` and `wrangler deploy --env preview` |
+| Push to `main` | `deploy.yml` | the CI checks, then `d1 migrations apply bookmarks --remote` and `wrangler deploy` |
+
+- The preview is a separate Worker, `bookmarks-preview`
+  (`https://bookmarks-preview.<subdomain>.workers.dev`), with its own D1
+  `bookmarks-preview`, its own rate limiters (namespace ids 1004, 1005) and its own
+  secrets (`pnpm exec wrangler secret put <NAME> --env preview`). It never reads or
+  writes production data; test writes, tokens and OAuth there.
+- Repository secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. The deploy job
+  stops with an error while they are missing or while `wrangler.jsonc` has the
+  placeholder D1 id of its environment. The jobs use the GitHub environments `production` and `preview`
+  (created on the first run; add protection rules there if you want them).
+- Every action is pinned to a commit SHA. Tool versions are pinned in
+  `.github/actions/setup/action.yml` (Rust 1.99.1, worker-build 0.9.0,
+  wasm-bindgen-cli 0.2.130, Node 24, pnpm 12.21.0). Bump them with your local tools.
+- Release: `git push origin development`, then
+  `git switch main && git merge --ff-only development && git push origin main`.
+- Manual deploy from a logged-in machine (`pnpm exec wrangler login`):
+  `pnpm exec wrangler d1 migrations apply bookmarks --remote && pnpm exec wrangler deploy --env=`
+  (`--env=` is the production top level; `--env preview` the preview).
+
+## Cutover: news.infiniwa.com (Dokploy) → bookmarks.mobayilo.com (owner, one time)
+
+Production today: Docker Compose (Next.js board, Postgres, Telegram bot) on Dokploy at
+host.infiniwa.com, domain news.infiniwa.com. Do the steps in order; each one is safe
+to stop after. Until step 5, readers still use Dokploy. Before you start, run the
+local rehearsal: `scripts/pg-to-d1/dry-run.sh` must end with `OK`.
+
+**1. Token, secrets, both databases.**
 ```bash
-pnpm dev
+pnpm exec wrangler login
+pnpm exec wrangler d1 create bookmarks           # its database_id → top-level d1_databases in wrangler.jsonc
+pnpm exec wrangler d1 create bookmarks-preview   # its database_id → env.preview.d1_databases
+# commit both ids on development
+pnpm exec wrangler d1 migrations apply bookmarks --remote
+pnpm exec wrangler d1 migrations apply bookmarks-preview --remote --env preview
+gh secret set CLOUDFLARE_API_TOKEN               # dashboard → API Tokens → "Edit Cloudflare Workers"
+                                                 # + Account › D1 › Edit + Zone › Workers Routes › Edit (mobayilo.com)
+gh secret set CLOUDFLARE_ACCOUNT_ID
+for s in OWNER_EMAIL ZEPTOMAIL_SEND_MAIL_TOKEN ANTHROPIC_API_KEY SUPADATA_API_KEY; do
+  pnpm exec wrangler secret put "$s"             # production; answer yes if it offers to create the Worker
+  pnpm exec wrangler secret put "$s" --env preview   # the preview Worker bookmarks-preview
+done                                             # optional: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, OPENAI_API_KEY
 ```
+Confirm that no other Worker in the account uses rate-limit `namespace_id` 1002–1005
+(world-time uses 1001); else pick free numbers in `wrangler.jsonc`. For Google on the
+preview, add `https://bookmarks-preview.<subdomain>.workers.dev/login/google/callback`.
+Check: `pnpm exec wrangler d1 execute bookmarks --remote --command "SELECT count(*) FROM categories"` → 12
+(the same for `bookmarks-preview --env preview`); `pnpm exec wrangler secret list` and
+`pnpm exec wrangler secret list --env preview` show the names.
 
-Board URL: [http://localhost:3000](http://localhost:3000)
-
-### 6. Start the Telegram bot
-
-In a second terminal:
-
+**2. Export production and rehearse into a throwaway D1.** On host.infiniwa.com
+(`<pg>` = the Postgres container, `docker ps --format '{{.Names}}' | grep postgres`;
+`<user>`/`<db>` = `POSTGRES_USER`/`POSTGRES_DB` of the Dokploy compose, probably `curator_board`):
 ```bash
-cp agent/.env.example agent/.env
-pnpm agent:start
+docker exec <pg> pg_dump -U <user> --data-only --no-owner --table=categories --table=resources <db> > prod.sql
+docker exec -i <pg> psql -U <user> -d <db> -XAt < checksum-rows.sql > prod-rows.json   # file from scripts/pg-to-d1/
 ```
-
-Required agent values:
-
-- `TELEGRAM_BOT_TOKEN`
-- `TELEGRAM_OWNER_ID`
-- `BOARD_API_SECRET`
-- `BOARD_API_URL=http://localhost:3000`
-
-Optional:
-
-- `AI_PROVIDER` (`auto`, `anthropic`, `openai`, or `none`)
-- `AI_MODEL`
-- `ANTHROPIC_API_KEY`
-- `OPENAI_API_KEY`
-- `SUPADATA_API_KEY`
-- `CLAUDE_MODEL` (legacy Anthropic override; `AI_MODEL` takes precedence)
-
-## Daily Development
-
-Start the database:
-
+Copy both files to your machine, then:
 ```bash
-docker compose up -d
+scripts/pg-to-d1/dry-run.sh prod.sql           # local: must end with OK
+cargo run -p bookmarks-pg-to-d1 -- prod.sql --out import.sql --report import-report.md
+pnpm exec wrangler d1 create bookmarks-rehearsal       # not in wrangler.jsonc; deleted below
+for f in migrations/*.sql; do pnpm exec wrangler d1 execute bookmarks-rehearsal --remote --file "$f"; done
+pnpm exec wrangler d1 execute bookmarks-rehearsal --remote --file import.sql
+scripts/pg-to-d1/checksum.sh pg-json prod-rows.json
+D1_DATABASE=bookmarks-rehearsal scripts/pg-to-d1/checksum.sh d1 --remote
+pnpm exec wrangler d1 export bookmarks-rehearsal --remote --output rehearsal.sql   # rollback rehearsal (below)
+pnpm exec wrangler d1 delete bookmarks-rehearsal
 ```
+The rehearsal uses its own database, so production data never reaches the preview
+Worker (whose database `bookmarks-preview` holds only test data).
+Check: the two outputs are identical (row counts and sha256 of
+(id, url, slug, created_at) and of the categories). Read `import-report.md`: every
+row is imported; the listed rows only break today's stricter rules.
 
-Start the web app:
+**3. First deploy, on workers.dev.** On `development`: set `"workers_dev": true` in
+`wrangler.jsonc`, commit, push, then fast-forward `main` and push it (see "Release").
+Check: both Actions runs are green; with `W=https://bookmarks.<subdomain>.workers.dev`:
+`curl -s $W/api/categories | jq ".data | length"` → 12; `$W/` and `$W/login` load; the magic
+link arrives from `noreply@mobayilo.com`; `curl -s $W/mcp -H 'content-type: application/json'
+-d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | jq '.result.tools | length'` → 10.
+Test writes (save, edit, tokens, MCP OAuth) on the preview Worker, not here: the
+import in step 4 runs once, on a production database without bookmarks (it refuses
+one that has them). Signing in here is fine.
 
+**4. Freeze writes, final export, import.** In Dokploy stop the `agent` service (the
+Telegram bot, the only writer) and make no admin edits. The board keeps serving reads.
+Repeat the two `docker exec` commands of step 2 (`prod-final.sql`, `prod-final-rows.json`), then:
 ```bash
-pnpm dev
+cargo run -p bookmarks-pg-to-d1 -- prod-final.sql --out import.sql --report import-report.md
+pnpm exec wrangler d1 export bookmarks --remote --output before-import.sql
+pnpm exec wrangler d1 execute bookmarks --remote --file import.sql
+scripts/pg-to-d1/checksum.sh pg-json prod-final-rows.json
+scripts/pg-to-d1/checksum.sh d1 --remote
+diff <(curl -s https://news.infiniwa.com/api/categories) <(curl -s $W/api/categories)
+diff <(curl -s https://news.infiniwa.com/api/resources) <(curl -s $W/api/resources)
 ```
+Check: the checksum outputs are identical and both `diff`s print nothing. Write down
+the highest bookmark id (`SELECT max(id) FROM resources`); rollback needs it.
 
-Only start the bot locally when you need to test ingestion:
+**5. DNS.** Note the current DNS record of `news.infiniwa.com` (rollback needs it).
+- bookmarks.mobayilo.com → the Worker: add
+  `"routes": [{ "pattern": "bookmarks.mobayilo.com", "custom_domain": true }]` and set
+  `"workers_dev": false` in `wrangler.jsonc`; commit on `development`, release to
+  `main`. Wrangler creates the DNS record and the certificate. If you use Google
+  sign-in, add `https://bookmarks.mobayilo.com/login/google/callback` to the OAuth client.
+- news.infiniwa.com → 301: the `infiniwa.com` zone must be on Cloudflare (if it is not,
+  add it on the free plan first: this is the only path that keeps working after Dokploy
+  is gone). Set the `news` record to Proxied (keep its target, the Dokploy server). Rules →
+  Redirect Rules → Create: filter `(http.host eq "news.infiniwa.com")`, URL redirect,
+  Dynamic, `concat("https://bookmarks.mobayilo.com", http.request.uri.path)`,
+  status 301, Preserve query string on.
 
-```bash
-pnpm agent:start
-```
+Check: `curl -sI 'https://news.infiniwa.com/?category=japan'` → `301` and
+`location: https://bookmarks.mobayilo.com/?category=japan`; the same for
+`/api/resources?q=rust`; `https://bookmarks.mobayilo.com/` serves the board.
 
-## Database
+**6. Soak 14 days.** Stop the Dokploy compose (board, Postgres, bot) but keep it and
+its volume. Keep `prod-final.sql` and `before-import.sql` safe. Daily: Workers
+Observability (errors, CPU time per request against the 10 ms free-plan limit).
+After 14 quiet days the owner removes the Dokploy service and its volume and revokes
+the Telegram bot token (BotFather). The preview Worker and its database stay; they
+serve every `development` push from now on.
 
-### Local credentials
+## Rollback
 
-```text
-Host:     localhost
-Port:     5436
-User:     curator_board
-Password: curator_board
-Database: curator_board
-```
+- **A bad Worker release.** `pnpm exec wrangler deployments list`, then
+  `pnpm exec wrangler rollback <version-id> --message "why"`. Always give the version
+  id: development uploads versions too. A rollback restores code and assets, not
+  data or migrations. Then revert the bad commit on `main`, or the next deploy brings it back.
+- **Bad data in D1.** Export first (`wrangler d1 export … --output now.sql`), then
+  `pnpm exec wrangler d1 time-travel restore bookmarks --timestamp <RFC 3339 time>`
+  (restore points: `time-travel info`; 7 days on the free plan, 30 on paid).
+- **Back to Dokploy** (during the soak, after step 5):
+  1. Export D1 first: `pnpm exec wrangler d1 export bookmarks --remote --output rollback-$(date +%Y%m%dT%H%M).sql`.
+  2. List what was saved after the import (max id from step 4):
+     `pnpm exec wrangler d1 execute bookmarks --remote --command "SELECT id, url, title, created_at FROM resources WHERE id > <max id> ORDER BY id"`.
+  3. Start the Dokploy compose (Postgres, board, bot).
+  4. Disable the news.infiniwa.com Redirect Rule (the record still points at Dokploy),
+     or restore the DNS record you noted. Check: `curl -sI https://news.infiniwa.com/` → 200.
+  5. Remove the custom domain: delete `routes` from `wrangler.jsonc`, commit, release
+     (or Worker → Settings → Domains & Routes → remove; then commit the config
+     change, so CI does not add it again).
+  6. Save the URLs from step 2 again through the Telegram bot.
+- **Rehearse it** before step 5: restore the D1 export from step 2 into an empty local
+  D1 and compare it with production Postgres (`dry-run.sh` does the same with local data):
+  ```bash
+  pnpm exec wrangler d1 execute bookmarks --local --persist-to /tmp/rehearsal --file rehearsal.sql
+  scripts/pg-to-d1/checksum.sh d1 --local --persist-to /tmp/rehearsal   # = checksum.sh pg-json prod-rows.json
+  ```
+  Then toggle a Redirect Rule on a test hostname (on: `curl -sI` → 301; off: the origin answers).
 
-### Commands
+## Postgres → D1 for self-hosters
 
-```bash
-pnpm db:migrate    # apply schema migrations
-pnpm db:backfill   # fill OKF type/tags/slug on existing rows, finalize slug NOT NULL + UNIQUE
-pnpm db:seed       # seed default categories
-pnpm db:generate
-pnpm db:studio
-```
+For installs of the old Docker Compose version (Next.js + Postgres + Telegram bot):
 
-**Run order matters** on an existing (already-populated) database:
-`db:migrate` → `db:backfill` → `db:seed`. Migration `0001` adds `slug` as nullable so it is safe on
-populated tables; `db:backfill` then fills every slug and promotes the column to `NOT NULL` + `UNIQUE`.
-The production container runs all three automatically on boot (see `Dockerfile` `CMD`). Both
-`db:migrate` and `db:backfill` are idempotent.
+1. Deploy the new version without data: README "Self-host on Cloudflare" (D1, migrations,
+   secrets, `wrangler deploy`). Do not save bookmarks yet.
+2. Export the old database (from the old compose folder):
+   ```bash
+   docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" --data-only --no-owner --table=categories --table=resources "$POSTGRES_DB"' > dump.sql
+   docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -XAt' < scripts/pg-to-d1/checksum-rows.sql > pg-rows.json
+   ```
+3. Rehearse locally: `scripts/pg-to-d1/dry-run.sh dump.sql` (needs Postgres client and
+   server tools, `jq` and Rust) must end with `OK`.
+4. Import and prove it:
+   ```bash
+   cargo run -p bookmarks-pg-to-d1 -- dump.sql --out import.sql --report import-report.md
+   pnpm exec wrangler d1 execute bookmarks --remote --file import.sql
+   scripts/pg-to-d1/checksum.sh pg-json pg-rows.json
+   scripts/pg-to-d1/checksum.sh d1 --remote          # must print the same two lines
+   ```
+5. What changes: the Telegram bot and `BOARD_API_SECRET` are gone. Save with the
+   bookmarklet or the iOS Shortcut, and give agents a personal access token
+   (`/admin/tokens`) or OAuth (`/mcp`). `ADMIN_PASSWORD` is only the fallback sign-in;
+   the owner signs in by magic link to `OWNER_EMAIL`.
+6. Stop the old compose stack; keep its volume until you are sure.
 
-### OKF bundle
+See [`scripts/pg-to-d1/README.md`](../scripts/pg-to-d1/README.md) for what the importer keeps.
 
-Every resource is a valid OKF v0.1 concept (see `docs/adr/0004-okf-native-resources.md`). Regenerate the
-markdown projection under `knowledge/` (git-ignored, environment-specific) from the DB:
-
-```bash
-pnpm okf:export
-```
-
-### Connect with `psql`
-
-```bash
-psql postgresql://curator_board:curator_board@localhost:5436/curator_board
-```
-
-## Docker Compose
-
-### Local
-
-`docker-compose.yml` runs PostgreSQL only.
-
-```bash
-docker compose up -d
-docker compose down
-docker compose down -v
-docker compose logs -f postgres
-docker compose ps
-```
-
-### Production-style stack
-
-`docker-compose.prod.yml` defines:
-
-- `postgres`
-- `board`
-- `agent`
-
-The board container:
-
-- builds from the repo root `Dockerfile`
-- exposes port `3000` internally
-- runs with `HOSTNAME=0.0.0.0`
-- reads `BOARD_API_SECRET` and a container-local `DATABASE_URL`
-
-The agent container:
-
-- builds from `agent/Dockerfile`
-- talks to the board via `BOARD_API_URL=http://board:3000`
-- uses `BOARD_API_SECRET` for machine writes
-- runs `pnpm exec tsx agent/main.ts`
-
-## Board Commands
-
-```bash
-pnpm dev
-pnpm build
-pnpm start
-pnpm lint
-```
-
-## Agent Commands
-
-```bash
-pnpm agent:start
-```
-
-## API Reference
-
-### Public read endpoints
-
-| Method | Endpoint | Auth | Purpose |
-|---|---|---|---|
-| GET | `/api/resources` | none | List resources |
-| GET | `/api/categories` | none | List categories |
-
-Each resource is returned with its full OKF concept fields (`type`, `tags`, `slug`) alongside
-`url`/`title`/`description`/`category`.
-
-Supported `GET /api/resources` filters:
-
-- `?category=<slug>`
-- `?q=<query>`
-- `?limit=<n>`
-- `?offset=<n>`
-
-### Protected write endpoints
-
-| Method | Endpoint | Auth | Purpose |
-|---|---|---|---|
-| POST | `/api/resources` | `x-api-key` | Create or upsert resource |
-| PATCH | `/api/resources/:id` | `x-api-key` or admin session | Update title, description, or category |
-| DELETE | `/api/resources/:id` | `x-api-key` or admin session | Delete a resource |
-| POST | `/api/categories` | `x-api-key` or admin session | Create a category |
-| PATCH | `/api/categories/:id` | `x-api-key` or admin session | Update a category |
-
-## Owner login recovery (Rust Worker, ticket 05)
+## Owner login recovery
 
 The Worker signs the owner in by magic link to `OWNER_EMAIL` (ZeptoMail) or by
 Google. If email fails (ZeptoMail down, token revoked, mail lost) and Google is
 not set up, use the `ADMIN_PASSWORD` fallback. The password works only while no
-email provider is set. Run from `crates/bookmarks-worker`:
+email provider is set. Run from the repo root:
 
 ```bash
 # 1. Set a password of 12 or more characters.
-npx wrangler@latest secret put ADMIN_PASSWORD
+pnpm exec wrangler secret put ADMIN_PASSWORD
 # 2. Turn the email provider off, so the password form appears on /login.
-npx wrangler@latest secret delete ZEPTOMAIL_SEND_MAIL_TOKEN
+pnpm exec wrangler secret delete ZEPTOMAIL_SEND_MAIL_TOKEN
 ```
 
 3. Open `/login` and use "Sign in with password".
-4. When email works again: `npx wrangler@latest secret put ZEPTOMAIL_SEND_MAIL_TOKEN`
-   (this turns the password off again), then `npx wrangler@latest secret delete ADMIN_PASSWORD`.
+4. When email works again: `pnpm exec wrangler secret put ZEPTOMAIL_SEND_MAIL_TOKEN`
+   (this turns the password off again), then `pnpm exec wrangler secret delete ADMIN_PASSWORD`.
 
 With no email provider, a magic-link request also writes the link to the Worker
-log (Workers Observability, or `npx wrangler@latest tail`). Only the Cloudflare
+log (Workers Observability, or `pnpm exec wrangler tail`). Only the Cloudflare
 account owner can read it.
 
-To sign out every browser: `npx wrangler@latest d1 execute bookmarks --remote
+To sign out every browser: `pnpm exec wrangler d1 execute bookmarks --remote
 --command "UPDATE sessions SET revoked_at = unixepoch() * 1000 WHERE revoked_at IS NULL"`.
 
-## Revoke all agent access (Rust Worker, ticket 06)
+## Revoke all agent access
 
 Personal access tokens (`bkm_…`) and OAuth connections (MCP clients:
 access tokens `bkma_…`, refresh tokens `bkmr_…`) are listed on
@@ -281,13 +293,23 @@ token and every connected app at once, press **Revoke all agent access**
 on the same page. Browser sessions stay signed in.
 
 If you cannot sign in (or suspect a leaked database copy), revoke everything
-from the command line. Run from `crates/bookmarks-worker`:
+from the command line (repo root):
 
 ```bash
-npx wrangler@latest d1 execute bookmarks --remote --command "UPDATE personal_tokens SET revoked_at = unixepoch() * 1000 WHERE revoked_at IS NULL"
-npx wrangler@latest d1 execute bookmarks --remote --command "DELETE FROM oauth_tokens; UPDATE oauth_grants SET revoked_at = unixepoch() * 1000 WHERE revoked_at IS NULL"
+pnpm exec wrangler d1 execute bookmarks --remote --command "UPDATE personal_tokens SET revoked_at = unixepoch() * 1000 WHERE revoked_at IS NULL"
+pnpm exec wrangler d1 execute bookmarks --remote --command "DELETE FROM oauth_tokens; UPDATE oauth_grants SET revoked_at = unixepoch() * 1000 WHERE revoked_at IS NULL"
 ```
 
 Connected apps must then ask for consent again; scripts need a new token.
 The database stores only SHA-256 hashes of tokens, so a copy of it cannot be
 used to call the API.
+
+## Troubleshooting
+
+- **Deploy job: "Set the CLOUDFLARE_API_TOKEN …" or "placeholder D1 database_id".**
+  Cutover step 1 is not done.
+- **`d1 execute … import.sql` fails on a FOREIGN KEY.** The database already has
+  bookmarks: the import runs once, on a fresh database (it replaces the 12 seeded categories).
+- **`wrangler dev` cannot sign in.** Check `.dev.vars` (`OWNER_EMAIL`; `ADMIN_PASSWORD`
+  12+ characters with no `ZEPTOMAIL_SEND_MAIL_TOKEN`).
+- **`429` while testing.** The rate limits are 60 API calls and 5 sign-ins per minute per IP.

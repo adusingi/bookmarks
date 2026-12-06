@@ -13,5 +13,5 @@
     "types": ["node"]
   },
   "include": ["**/*.ts", "**/*.mts"],
-  "exclude": ["node_modules", "web", "target", "crates/*/build", ".claude"]
+  "exclude": ["node_modules", "web", "target", "crates/*/build", ".claude", ".wrangler"]
 }

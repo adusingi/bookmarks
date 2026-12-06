@@ -1,6 +1,5 @@
-// ESLint for the TypeScript that remains after Next.js was removed
-// (ticket 03): the browser script (web/), the screenshot and fixture
-// scripts and the Postgres tools (db/).
+// ESLint for the TypeScript of the repo: the browser script (web/), the
+// screenshot and fixture scripts and the OKF reference code (lib/okf/).
 import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
@@ -14,7 +13,7 @@ export default defineConfig([
     "target/**",
     // worker-build output and wrangler state of the Rust Worker.
     "crates/*/build/**",
-    "crates/*/.wrangler/**",
+    ".wrangler/**",
   ]),
   js.configs.recommended,
   ...tseslint.configs.recommended,

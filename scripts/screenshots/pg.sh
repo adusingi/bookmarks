@@ -18,13 +18,8 @@ case "${1:-}" in
     pg_ctl -D "$DIR/data" -l "$DIR/log" -w \
       -o "-p $PORT -k $DIR -c listen_addresses=localhost -c timezone=UTC" start >/dev/null
     createdb -h localhost -p "$PORT" -U postgres bookmarks
-    for f in "$ROOT"/db/migrations/*.sql; do
-      sed 's/--> statement-breakpoint//g' "$f" | psql -q -h localhost -p "$PORT" -U postgres -v ON_ERROR_STOP=1 bookmarks
-    done
-    psql -q -h localhost -p "$PORT" -U postgres -v ON_ERROR_STOP=1 bookmarks <<'SQL'
-ALTER TABLE resources ALTER COLUMN slug SET NOT NULL;
-ALTER TABLE resources ADD CONSTRAINT resources_slug_unique UNIQUE (slug);
-SQL
+    psql -q -h localhost -p "$PORT" -U postgres -v ON_ERROR_STOP=1 bookmarks \
+      -f "$ROOT/scripts/pg-to-d1/postgres-schema.sql"
     psql -q -h localhost -p "$PORT" -U postgres -v ON_ERROR_STOP=1 bookmarks -f "$ROOT/scripts/screenshots/seed.sql" >/dev/null
     echo "postgres://postgres@localhost:$PORT/bookmarks"
     ;;
