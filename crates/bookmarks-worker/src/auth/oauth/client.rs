@@ -3,16 +3,14 @@
 //! (`bkmc_…`). Redirect URIs match exactly, except the port of a loopback
 //! `http` URI (OAuth 2.1 §8.4.2).
 
-use serde::Deserialize;
 use url::{Host as UrlHost, Url};
 
+use super::cimd::{cimd_url, fetch_cimd};
 use crate::auth::pat::{int, text};
-use crate::host::{Host, HostError, Outbound};
+use crate::host::{Host, HostError};
 
 /// A CIMD copy younger than this is used without a new fetch.
 pub const CIMD_CACHE_MS: i64 = 10 * 60 * 1000;
-/// Largest metadata document read.
-const CIMD_MAX_BYTES: usize = 16 * 1024;
 /// Most redirect URIs one client may have.
 pub const MAX_REDIRECT_URIS: usize = 10;
 /// Longest client id, redirect URI or name kept.
@@ -168,66 +166,6 @@ fn stored(client_id: &str, row: &crate::host::Row) -> Option<Client> {
     })
 }
 
-/// A client id URL per the CIMD draft: `https`, a path, a DNS host (no IP
-/// literal, no `localhost`: SSRF), no credentials, fragment or dot segments.
-fn cimd_url(client_id: &str) -> Option<Url> {
-    let url = Url::parse(client_id).ok()?;
-    let ok = url.scheme() == "https"
-        && url.as_str() == client_id
-        && client_id.len() <= MAX_URI_LEN
-        && url.path() != "/"
-        && url.fragment().is_none()
-        && url.username().is_empty()
-        && url.password().is_none()
-        && url.port().is_none()
-        && matches!(url.host(), Some(UrlHost::Domain(d)) if d.contains('.') && !is_loopback(&url));
-    ok.then_some(url)
-}
-
-#[derive(Deserialize)]
-struct Document {
-    client_id: String,
-    client_name: Option<String>,
-    redirect_uris: Vec<String>,
-    token_endpoint_auth_method: Option<String>,
-    client_secret: Option<serde_json::Value>,
-}
-
-async fn fetch_cimd(host: &dyn Host, client_id: &str) -> Result<Client, ClientError> {
-    let req = Outbound::get(client_id, 5_000, CIMD_MAX_BYTES).header("accept", "application/json");
-    let invalid = ClientError::Invalid("the client metadata document could not be used");
-    let res = host.fetch(&req).await.map_err(|_| invalid)?;
-    if res.status != 200 || res.truncated {
-        return Err(invalid);
-    }
-    let doc: Document = serde_json::from_slice(&res.body).map_err(|_| invalid)?;
-    let public = doc
-        .token_endpoint_auth_method
-        .as_deref()
-        .is_none_or(|m| m == "none");
-    let valid = doc.client_id == client_id
-        && public
-        && doc.client_secret.is_none()
-        && doc
-            .client_name
-            .as_deref()
-            .is_some_and(|n| !n.trim().is_empty())
-        && !doc.redirect_uris.is_empty()
-        && doc.redirect_uris.len() <= MAX_REDIRECT_URIS
-        && doc.redirect_uris.iter().all(|u| valid_redirect_uri(u));
-    if !valid {
-        return Err(invalid);
-    }
-    let client = Client {
-        client_id: client_id.to_owned(),
-        client_name: clean_name(doc.client_name.as_deref()),
-        redirect_uris: doc.redirect_uris,
-        secret_hash: None,
-    };
-    save(host, &client, "cimd").await?;
-    Ok(client)
-}
-
 /// Insert or refresh a client row.
 ///
 /// # Errors
@@ -294,21 +232,6 @@ mod tests {
             "myapp:/cb",
         ] {
             assert!(!valid_redirect_uri(bad), "{bad}");
-        }
-    }
-
-    #[test]
-    fn cimd_urls() {
-        assert!(cimd_url("https://app.example.com/oauth/client.json").is_some());
-        for bad in [
-            "https://app.example.com/",
-            "https://127.0.0.1/c.json",
-            "https://localhost/c.json",
-            "https://app.example.com/a/../c.json",
-            "https://app.example.com:8443/c.json",
-            "http://app.example.com/c.json",
-        ] {
-            assert!(cimd_url(bad).is_none(), "{bad}");
         }
     }
 }

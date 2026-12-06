@@ -16,7 +16,9 @@
 //! clients such as the MCP Inspector call them; no cookies are read).
 
 mod authorize;
+mod cimd;
 pub mod client;
+pub mod grants;
 pub mod metadata;
 mod register;
 pub mod store;
