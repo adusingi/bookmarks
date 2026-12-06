@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.mobayilo/bookmarks",
+  "title": "Bookmarks (bookmarks.mobayilo.com)",
+  "description": "Search, read and save links on a personal bookmarks board. Reads are public; saving uses OAuth.",
+  "version": "0.1.0",
+  "websiteUrl": "https://bookmarks.mobayilo.com/agents",
+  "repository": {
+    "url": "https://github.com/adusingi/bookmarks",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://bookmarks.mobayilo.com/mcp"
+    }
+  ]
+}

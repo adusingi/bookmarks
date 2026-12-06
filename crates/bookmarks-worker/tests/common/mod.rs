@@ -14,6 +14,7 @@ use async_trait::async_trait;
 use bookmarks_worker::auth::{AccessScope, pat};
 use bookmarks_worker::host::{Host, HostError, Inbound, Outbound, Row, SqlValue};
 use bookmarks_worker::http::{Request, Response};
+use bookmarks_worker::usage::DataPoint;
 use rusqlite::types::{Value as Sql, ValueRef};
 use rusqlite::{Connection, ErrorCode};
 use serde_json::Value;
@@ -41,6 +42,8 @@ pub struct TestHost {
     pub background: RefCell<Vec<Outbound>>,
     pub now: Cell<i64>,
     pub logs: RefCell<Vec<String>>,
+    /// Usage data points written (Analytics Engine in the Worker).
+    pub usage: RefCell<Vec<DataPoint>>,
     /// A write-scope personal access token made by `new`.
     pub token: String,
 }
@@ -70,6 +73,7 @@ impl TestHost {
             // 2026-12-06T01:02:03.456Z
             now: Cell::new(1_796_518_923_456),
             logs: RefCell::default(),
+            usage: RefCell::default(),
             token: String::new(),
         };
         let token = host.make_pat(AccessScope::Write, None);
@@ -267,5 +271,9 @@ impl Host for TestHost {
 
     fn log(&self, line: &str) {
         self.logs.borrow_mut().push(line.to_owned());
+    }
+
+    fn write_usage(&self, point: &DataPoint) {
+        self.usage.borrow_mut().push(*point);
     }
 }

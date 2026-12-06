@@ -9,8 +9,10 @@
 //!   ticket 04).
 //! - `/save`: the bookmarklet's save window ([`save`], ticket 04); the
 //!   only page that takes a form `POST`.
+//! - `/agents`: "Use with your AI" ([`agents`], ticket 09), public.
 
 pub mod admin;
+pub mod agents;
 pub mod board;
 pub mod capture;
 pub mod format;
@@ -27,7 +29,10 @@ use crate::http::{Request, Response};
 /// Answer `req` when it is a page; `None` for every other path.
 pub async fn handle(host: &dyn Host, req: &Request) -> Option<Response> {
     let path = req.url.path();
-    if !matches!(path, "/" | "/admin" | "/capture" | save::PATH) {
+    if !matches!(
+        path,
+        "/" | "/admin" | "/capture" | save::PATH | agents::PATH
+    ) {
         return None;
     }
     if path == save::PATH {
@@ -43,6 +48,10 @@ pub async fn handle(host: &dyn Host, req: &Request) -> Option<Response> {
     Some(match path {
         "/" => board_page(host, req).await,
         "/capture" => capture_page(host, req).await,
+        agents::PATH => {
+            let origin = req.url.origin().ascii_serialization();
+            html(&agents::page(&origin)).header("cache-control", "public, max-age=300")
+        }
         _ => admin_page(host, req).await,
     })
 }

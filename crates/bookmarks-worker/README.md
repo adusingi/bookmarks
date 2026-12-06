@@ -30,6 +30,12 @@ The Cloudflare Worker of Bookmarks (ticket 02 of
 - Capture (ticket 04): `/capture` (the bookmarklet and the iOS Shortcut
   steps) and `/save` (the bookmarklet's window). See
   [Capture](#capture-ticket-04).
+- Distribution and metrics (ticket 09): `/agents` ("Use with your AI",
+  public, tool list from the registry), one Analytics Engine data point per
+  API call (`usage/`, binding `BOOKMARKS_USAGE`, no-op without it; fields
+  and queries in `docs/RUNBOOK.md`, "Usage metrics"), `server.json` (repo
+  root, checked by `tests/registry.rs`) and the registry proof route.
+  Tests: `tests/usage.rs`, `tests/agents_page.rs`, `tests/registry.rs`.
 
 The Worker config is [`wrangler.jsonc`](../../wrangler.jsonc) at the repo
 root; CI, deploy, the cutover and the data move are in
@@ -39,17 +45,19 @@ root; CI, deploy, the cutover and the data move are in
 
 | Module | Job |
 |---|---|
-| `router` | `/api/v1` → `api`, legacy paths → rate limit → `legacy`, `/login*` and `/logout` → `auth`, `/.well-known/oauth-*` and `/oauth/*` → `auth::oauth`, `/admin/tokens*` → `auth::admin`, `/mcp` → `mcp`, `/utcp` + agent card + `/llms.txt` → `agents`, `/`, `/admin`, `/capture` and `/save` → `pages`, else 404 |
+| `router` | `/api/v1` → `api`, legacy paths → rate limit → `legacy`, `/login*` and `/logout` → `auth`, `/.well-known/oauth-*` and `/oauth/*` → `auth::oauth`, `/admin/tokens*` → `auth::admin`, `/mcp` → `mcp`, `/utcp` + agent card + `/llms.txt` → `agents`, `/.well-known/mcp-registry-auth` → `registry`, `/`, `/admin`, `/capture`, `/save` and `/agents` → `pages`, else 404; every request goes through `usage::Meter` |
 | `mcp/` | the MCP server: transport, Origin check, CORS, rate limit, auth (`mod.rs`), era and header rules (`era.rs`), methods (`methods.rs`), JSON-RPC errors (`rpc.rs`) |
 | `agents` | serves the UTCP manual, the A2A card and `llms.txt` (built by `bookmarks_tools::agents`) |
 | `api` | registry dispatch: CORS, rate limit, owner auth, body cap, envelope, 201/405/zip; `/api/v1/token` goes to `auth::introspect` |
 | `auth/` | `OwnerAuth` (the only write gate), sessions, CSRF, the sign-in routes, ZeptoMail, Google; `pat` (personal tokens), `oauth/` (the OAuth server), `admin` (`/admin/tokens`) |
-| `pages/` | the HTML pages: `board` (`/`), `admin` (`/admin`, behind `auth::page_owner`), `capture` (`/capture`, the bookmarklet), `save` + `save_form` (`/save`), `format` (dates, short URLs), `theme` (the pre-paint script) |
+| `pages/` | the HTML pages: `board` (`/`), `admin` (`/admin`, behind `auth::page_owner`), `capture` (`/capture`, the bookmarklet), `save` + `save_form` (`/save`), `agents` (`/agents`, ticket 09), `format` (dates, short URLs), `theme` (the pre-paint script) |
 | `backend/` | the `Backend` trait of the registry over `store/` and `enrich/` |
 | `store/` | the SQL (D1 dialect, `?1` parameters) |
 | `enrich/` | page/Supadata/YouTube metadata and the AI category pick |
 | `legacy/` | the old routes, with JS `Number()`, `encodeURIComponent` and ICU-like sort |
 | `okf`, `zip` | the OKF bundle (same files as the retired `pnpm okf:export`) and a stored zip |
+| `usage/` | usage metrics (ticket 09): which surface and tool a request is (`classify`), the data point, `Meter` around every request in `router` |
+| `registry` | `/.well-known/mcp-registry-auth`, the MCP Registry's HTTP domain proof from `MCP_REGISTRY_AUTH` (404 when unset) |
 | `host`, `http` | the platform seam: plain request/response values and the `Host` trait |
 | `glue/` | wasm32 only: `#[event(fetch)]` and `Host` over D1, `fetch`, `waitUntil`, Cache API, rate limiters |
 

@@ -1,0 +1,234 @@
+/* ── Use with your AI (/agents, ticket 09) ────────────────────────────────
+   The board's frame, header and footer (base.css, board.css), the admin's
+   sections (admin.css) and the capture page's steps and code boxes
+   (capture.css); this file adds the page's own layout and the tool list. */
+
+/* A link inside running text (also on /capture). */
+.text-link {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent-strong) 45%, transparent);
+  text-underline-offset: 2px;
+  transition: text-decoration-color 120ms ease;
+}
+
+.text-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.agents-back {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 140ms ease;
+}
+
+.agents-back:hover {
+  color: var(--accent-strong);
+}
+
+/* Contents on the left, like the board's filters. */
+.agents-layout {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  flex: 1;
+  padding: 0 8px 8px;
+}
+
+.agents-toc {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  display: grid;
+  gap: 2px;
+  padding: 0 24px 0 0;
+}
+
+.agents-toc-link {
+  padding: 6px 0 6px 10px;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.agents-toc-link:hover {
+  color: var(--foreground);
+  border-color: var(--line-strong);
+}
+
+.agents-main {
+  min-width: 0;
+  padding: 0 0 0 32px;
+}
+
+.agents-main .admin-section {
+  scroll-margin-top: 16px;
+}
+
+.agents-main .admin-section:last-child {
+  margin-bottom: 0;
+}
+
+.agents-page code {
+  padding: 1px 5px;
+  background: var(--accent-wash);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  white-space: nowrap;
+}
+
+/* URLs and long values may break; short names and flags do not. */
+.agents-page code.capture-wrap {
+  white-space: normal;
+}
+
+.agents-lead {
+  margin: 0 0 12px;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.agents-lead + .admin-btn {
+  margin-top: 2px;
+}
+
+.agents-subtitle {
+  margin: 24px 0 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.agents-snippet-label {
+  margin: 16px 0 -4px;
+  color: var(--muted-soft);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.agents-lead + .agents-snippet-label {
+  margin-top: 4px;
+}
+
+/* The registry's tools: name, what it does (and its REST route), access. */
+.agents-tools {
+  display: grid;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.agents-tool {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.agents-tool:first-child {
+  border-top: none;
+  padding-top: 2px;
+}
+
+.agents-page .agents-tool-name {
+  justify-self: start;
+  color: var(--accent-strong);
+}
+
+.agents-tool-text {
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.agents-tool-route {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.agents-chip {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.agents-chip-owner {
+  border-color: var(--line-strong);
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+}
+
+/* Tablets: the contents become a row of links above the sections. */
+@media (max-width: 880px) {
+  .agents-layout {
+    grid-template-columns: 1fr;
+    padding: 0 4px 4px;
+  }
+
+  /* In line with the header's text, which sits 16 px in. */
+  .agents-toc {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    padding: 0 0 18px 16px;
+  }
+
+  .agents-toc .board-sidebar-label {
+    flex-basis: 100%;
+    margin-bottom: 4px;
+  }
+
+  .agents-toc-link {
+    padding: 2px 0;
+    border-left: none;
+  }
+
+  .agents-main {
+    padding: 0;
+  }
+}
+
+/* Phones: "← Board" stays beside the eyebrow (the board stacks that row
+   for its weather badge). */
+@media (max-width: 640px) {
+  .agents-page .board-header-top {
+    flex-direction: row;
+    align-items: baseline;
+  }
+}
+
+/* Phones: less frame, and each tool on its own lines. */
+@media (max-width: 560px) {
+  .agents-main .admin-section {
+    padding: 16px;
+  }
+
+  .agents-tool {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .agents-tool-text {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

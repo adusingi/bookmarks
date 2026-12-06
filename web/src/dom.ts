@@ -1,5 +1,11 @@
 /** Tiny DOM helpers: no framework, typed elements. */
 
+/**
+ * Sent with every API call of our own pages, so usage metrics count them as
+ * the `ui` surface (ticket 09; `crates/bookmarks-worker/src/usage`).
+ */
+export const UI_HEADERS = { "X-Bookmarks-Surface": "ui" } as const;
+
 type Attr = string | number | boolean | null | undefined;
 export type Child = Node | string | null | undefined | false;
 
