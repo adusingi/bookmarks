@@ -1,6 +1,6 @@
 /**
  * Golden fixtures: run today's TypeScript code and write its outputs to
- * `fixtures/*.json`. `crates/bookmark-core` tests read these files, so the
+ * `fixtures/*.json`. `crates/bookmarks-core` tests read these files, so the
  * Rust core is proven against the real TS behaviour, not against a copy of it.
  *
  * Run: `pnpm fixtures` (= `tsx scripts/gen-fixtures.ts`). Deterministic: no

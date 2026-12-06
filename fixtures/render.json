@@ -313,7 +313,7 @@
       "generatedAt": "2026-12-06T00:00:00.000Z",
       "populated": [],
       "totalLinks": 0,
-      "text": "# Curator Board — Knowledge Bundle\n\nOKF v0.1 bundle of curated links from news.infiniwa.com. One markdown file per link, grouped into a folder per category.\n\n_Generated 2026-12-06T00:00:00.000Z — 0 links across 0 categories._\n\n## Categories\n\n"
+      "text": "# Bookmarks — Knowledge Bundle\n\nOKF v0.1 bundle of curated links from news.infiniwa.com. One markdown file per link, grouped into a folder per category.\n\n_Generated 2026-12-06T00:00:00.000Z — 0 links across 0 categories._\n\n## Categories\n\n"
     },
     {
       "name": "one",
@@ -329,7 +329,7 @@
         }
       ],
       "totalLinks": 1,
-      "text": "# Curator Board — Knowledge Bundle\n\nOKF v0.1 bundle of curated links from news.infiniwa.com. One markdown file per link, grouped into a folder per category.\n\n_Generated 2026-12-06T00:00:00.000Z — 1 link across 1 category._\n\n## Categories\n\n- [Technology](/technology/index.md) — 1 link\n"
+      "text": "# Bookmarks — Knowledge Bundle\n\nOKF v0.1 bundle of curated links from news.infiniwa.com. One markdown file per link, grouped into a folder per category.\n\n_Generated 2026-12-06T00:00:00.000Z — 1 link across 1 category._\n\n## Categories\n\n- [Technology](/technology/index.md) — 1 link\n"
     },
     {
       "name": "many",
@@ -352,7 +352,7 @@
         }
       ],
       "totalLinks": 13,
-      "text": "# Curator Board — Knowledge Bundle\n\nOKF v0.1 bundle of curated links from a local database. One markdown file per link, grouped into a folder per category.\n\n_Generated 2026-12-06T09:30:00.000Z — 13 links across 2 categories._\n\n## Categories\n\n- [Technology](/technology/index.md) — 12 links\n- [Japan](/japan/index.md) — 1 link\n"
+      "text": "# Bookmarks — Knowledge Bundle\n\nOKF v0.1 bundle of curated links from a local database. One markdown file per link, grouped into a folder per category.\n\n_Generated 2026-12-06T09:30:00.000Z — 13 links across 2 categories._\n\n## Categories\n\n- [Technology](/technology/index.md) — 12 links\n- [Japan](/japan/index.md) — 1 link\n"
     }
   ]
 }

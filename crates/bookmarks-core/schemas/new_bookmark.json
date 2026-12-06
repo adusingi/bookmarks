@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NewBookmark",
+  "description": "Input to save a link. Missing title and description are filled from the\npage; a missing category is picked by the AI provider (or `other`).",
+  "type": "object",
+  "properties": {
+    "categorySlug": {
+      "description": "The slug of an existing category.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "maxLength": 50,
+      "minLength": 1,
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "description": {
+      "description": "At most 1000 UTF-16 code units.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "maxLength": 1000
+    },
+    "title": {
+      "description": "1 to 500 UTF-16 code units.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "maxLength": 500,
+      "minLength": 1
+    },
+    "url": {
+      "description": "An absolute http(s) URL.",
+      "type": "string",
+      "format": "uri",
+      "maxLength": 8192
+    }
+  },
+  "required": [
+    "url"
+  ]
+}

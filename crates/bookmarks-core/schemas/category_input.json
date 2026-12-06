@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CategoryInput",
+  "description": "Input to create or rename a category.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "description": "Display name, 1 to 100 UTF-16 code units.",
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1
+    },
+    "slug": {
+      "description": "URL slug, 1 to 50 characters of `[a-z0-9-]`.",
+      "type": "string",
+      "maxLength": 50,
+      "minLength": 1,
+      "pattern": "^[a-z0-9-]+$"
+    }
+  },
+  "required": [
+    "name",
+    "slug"
+  ]
+}
