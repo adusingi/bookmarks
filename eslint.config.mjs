@@ -1,7 +1,6 @@
 // ESLint for the TypeScript that remains after Next.js was removed
 // (ticket 03): the browser script (web/), the screenshot and fixture
-// scripts, the Postgres tools (db/) and the Telegram bot (agent/, removed
-// in ticket 04).
+// scripts and the Postgres tools (db/).
 import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";

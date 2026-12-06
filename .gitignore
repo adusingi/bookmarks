@@ -45,9 +45,6 @@ next-env.d.ts
 /knowledge/
 
 # Python
-agent/__pycache__/
-agent/.venv/
-agent/.env
 **/__pycache__/
 *.pyc
 *.pyo

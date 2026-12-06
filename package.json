@@ -9,7 +9,6 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p web/tsconfig.json",
     "screenshots": "tsx scripts/screenshots/capture.ts",
     "screenshots:diff": "tsx scripts/screenshots/diff.ts",
-    "agent:start": "tsx agent/main.ts",
     "db:migrate": "tsx --env-file .env.local db/migrate.ts",
     "db:seed": "tsx --env-file .env.local db/seed.ts",
     "db:backfill": "tsx --env-file .env.local db/backfill-okf.ts",
@@ -20,10 +19,7 @@
     "fixtures:screenshots-pg": "bash scripts/screenshots/pg.sh"
   },
   "dependencies": {
-    "cheerio": "^1.2.0",
-    "dotenv": "^17.4.2",
     "drizzle-orm": "^0.43.1",
-    "grammy": "^1.43.0",
     "postgres": "^3.4.4",
     "zod": "^3.24.0"
   },
@@ -32,6 +28,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^20",
     "@types/pngjs": "^6.0.5",
+    "cheerio": "^1.2.0",
     "drizzle-kit": "^0.30.0",
     "eslint": "^9",
     "pixelmatch": "^8.0.0",
