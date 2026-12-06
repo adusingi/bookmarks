@@ -13,6 +13,8 @@ use crate::host::{Host, HostError, Inbound, Outbound, Row, SqlValue};
 const DB_BINDING: &str = "DB";
 /// Rate Limiting binding of the APIs.
 const RATE_LIMIT_BINDING: &str = "API_RATE_LIMITER";
+/// Rate Limiting binding of the sign-in routes.
+const AUTH_RATE_LIMIT_BINDING: &str = "AUTH_RATE_LIMITER";
 
 /// The platform services of one request.
 pub struct WorkerHost<'a> {
@@ -24,6 +26,18 @@ impl<'a> WorkerHost<'a> {
     /// Wrap the request's environment and context.
     pub fn new(env: &'a Env, ctx: &'a Context) -> Self {
         Self { env, ctx }
+    }
+
+    async fn limit(&self, binding: &str, key: &str) -> Result<bool, HostError> {
+        let limiter = self
+            .env
+            .rate_limiter(binding)
+            .map_err(|e| fail(HostError::Storage, "rate limiter binding", &e))?;
+        let outcome = limiter
+            .limit(key.to_owned())
+            .await
+            .map_err(|e| fail(HostError::Storage, "rate limiter", &e))?;
+        Ok(outcome.success)
     }
 
     fn db(&self) -> Result<D1Database, HostError> {
@@ -106,10 +120,10 @@ impl Host for WorkerHost<'_> {
         ttl_seconds: u32,
     ) -> Result<String, HostError> {
         let cache = Cache::default();
-        if let Ok(Some(mut hit)) = cache.get(url, false).await {
-            if let Ok(text) = hit.text().await {
-                return Ok(text);
-            }
+        if let Ok(Some(mut hit)) = cache.get(url, false).await
+            && let Ok(text) = hit.text().await
+        {
+            return Ok(text);
         }
         let res = net::send(&Outbound::get(url, timeout_ms, 4 * 1024 * 1024)).await?;
         if !res.ok() || res.truncated {
@@ -133,16 +147,28 @@ impl Host for WorkerHost<'_> {
         Ok(text)
     }
 
+    fn fetch_in_background(&self, req: Outbound) {
+        self.ctx.wait_until(async move {
+            match net::send(&req).await {
+                Ok(res) if res.ok() => {}
+                Ok(res) => console_error!(
+                    "background {} {}: status {}: {}",
+                    req.method,
+                    req.url,
+                    res.status,
+                    String::from_utf8_lossy(&res.body)
+                ),
+                Err(e) => console_error!("background {} {}: {e:?}", req.method, req.url),
+            }
+        });
+    }
+
     async fn rate_limit(&self, key: &str) -> Result<bool, HostError> {
-        let limiter = self
-            .env
-            .rate_limiter(RATE_LIMIT_BINDING)
-            .map_err(|e| fail(HostError::Storage, "rate limiter binding", &e))?;
-        let outcome = limiter
-            .limit(key.to_owned())
-            .await
-            .map_err(|e| fail(HostError::Storage, "rate limiter", &e))?;
-        Ok(outcome.success)
+        self.limit(RATE_LIMIT_BINDING, key).await
+    }
+
+    async fn rate_limit_auth(&self, key: &str) -> Result<bool, HostError> {
+        self.limit(AUTH_RATE_LIMIT_BINDING, key).await
     }
 
     fn now_ms(&self) -> i64 {

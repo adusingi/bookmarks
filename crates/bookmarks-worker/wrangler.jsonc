@@ -1,8 +1,9 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   // The Rust Worker of Bookmarks (ticket 02 of docs/rust-agent/map.md).
-  // Ticket 02 serves the APIs only: /api/v1 (tool registry) and the legacy
-  // /api/* reads. The HTML pages come with ticket 03, the domain with 08.
+  // Ticket 02 serves the APIs: /api/v1 (tool registry) and the legacy
+  // /api/* reads; ticket 05 the sign-in routes. The HTML pages come with
+  // ticket 03, the domain with 08.
   // Run from this folder: `npx wrangler@latest dev` (see README.md).
   "name": "bookmarks",
   "main": "build/index.js",
@@ -12,7 +13,7 @@
   // Watch only the Rust sources (build/ is in this folder too).
   "build": {
     "command": "worker-build --release",
-    "watch_dir": ["src", "../bookmarks-core/src", "../bookmarks-tools/src"]
+    "watch_dir": ["src", "templates", "../bookmarks-core/src", "../bookmarks-tools/src"]
   },
   // The database. `wrangler d1 migrations apply bookmarks` runs
   // ../../migrations (schema + the 12 seeded categories). database_id is a
@@ -35,10 +36,20 @@
       "name": "API_RATE_LIMITER",
       "namespace_id": "1002",
       "simple": { "limit": 60, "period": 60 }
+    },
+    // Sign-in (ticket 05): 5 attempts per minute per client IP on the
+    // email, password, magic-link and Google routes. Same rule for the
+    // namespace_id as above (world-time 1001, the API 1002).
+    {
+      "name": "AUTH_RATE_LIMITER",
+      "namespace_id": "1003",
+      "simple": { "limit": 5, "period": 60 }
     }
   ],
   // Plain settings, empty means unset. Secrets (DEV_OWNER_TOKEN,
-  // ANTHROPIC_API_KEY, OPENAI_API_KEY, SUPADATA_API_KEY) are set with
+  // ANTHROPIC_API_KEY, OPENAI_API_KEY, SUPADATA_API_KEY, OWNER_EMAIL,
+  // ZEPTOMAIL_SEND_MAIL_TOKEN, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
+  // ADMIN_PASSWORD) are set with
   // `wrangler secret put`, or in .dev.vars for local dev; never here.
   "vars": {
     "AI_PROVIDER": "",

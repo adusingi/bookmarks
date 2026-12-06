@@ -31,10 +31,10 @@ pub(crate) fn category_not_found(slug: &str) -> ToolError {
 }
 
 async fn check_category(host: &dyn Host, slug: Option<&str>) -> Result<(), ToolError> {
-    if let Some(slug) = slug {
-        if categories::by_slug(host, slug).await?.is_none() {
-            return Err(category_not_found(slug));
-        }
+    if let Some(slug) = slug
+        && categories::by_slug(host, slug).await?.is_none()
+    {
+        return Err(category_not_found(slug));
     }
     Ok(())
 }

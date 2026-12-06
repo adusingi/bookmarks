@@ -110,7 +110,7 @@ async fn dispatch(host: &dyn Host, req: &Request) -> Result<(Response, bool), To
     };
     let public = tool.scope == Scope::Public;
     if tool.scope == Scope::Write {
-        OwnerAuth::from_request(host, req)?;
+        OwnerAuth::from_request(host, req).await?;
     }
     if req.body.len() > MAX_BODY_BYTES {
         return Err(ToolError::new(

@@ -11,6 +11,9 @@ pub enum ErrorKind {
     InvalidInput,
     /// The caller is not the owner (HTTP 401).
     Unauthorized,
+    /// The caller is the owner, but the request lacks a required proof such
+    /// as the CSRF token of a cookie session (HTTP 403).
+    Forbidden,
     /// The record or route does not exist (HTTP 404).
     NotFound,
     /// The route exists, but not for this HTTP method (HTTP 405).
@@ -34,6 +37,7 @@ impl ErrorKind {
         match self {
             Self::InvalidInput => 400,
             Self::Unauthorized => 401,
+            Self::Forbidden => 403,
             Self::NotFound => 404,
             Self::MethodNotAllowed => 405,
             Self::Conflict => 409,

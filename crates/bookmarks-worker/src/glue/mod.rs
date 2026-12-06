@@ -46,7 +46,7 @@ async fn fetch(
 fn to_worker(res: http::Response) -> worker::Result<worker::Response> {
     let headers = Headers::new();
     for (name, value) in &res.headers {
-        headers.set(name, value)?;
+        headers.append(name, value)?;
     }
     let builder = ResponseBuilder::new()
         .with_status(res.status)

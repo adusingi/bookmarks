@@ -1,10 +1,11 @@
-//! The Cloudflare Worker of Bookmarks (ticket 02).
+//! The Cloudflare Worker of Bookmarks (tickets 02 and 05).
 //!
 //! - `/api/v1`: the REST view of the tool registry ([`api`],
 //!   [`bookmarks_tools`]), run by [`backend`] over D1 ([`store`]), with
 //!   enrichment on save ([`enrich`]) and the OKF export ([`okf`]).
 //! - The old `/api/*` routes with the same JSON as the Next.js app ([`legacy`]).
-//! - Owner auth for write tools ([`auth`]); the rate limit on both APIs.
+//! - Owner sign-in and sessions, and owner auth for write tools ([`auth`]);
+//!   the rate limit on both APIs.
 //!
 //! Everything except `glue` is plain Rust over the [`host::Host`] trait and
 //! is tested natively with `cargo test` (SQLite runs the D1 migrations and

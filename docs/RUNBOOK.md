@@ -1,5 +1,12 @@
+---
+type: Runbook
+title: RUNBOOK — Bookmarks
+description: Operational notes for Bookmarks — local setup, database, commands, and owner login recovery for the Rust Worker.
+timestamp: 2026-12-06T15:00:00+09:00
+---
+
 # RUNBOOK — Bookmarks
-*Last updated: 2026-06-05*
+*Last updated: 2026-12-06*
 
 Operational notes for the current Bookmarks codebase.
 
@@ -239,3 +246,28 @@ Supported `GET /api/resources` filters:
 | DELETE | `/api/resources/:id` | `x-api-key` or admin session | Delete a resource |
 | POST | `/api/categories` | `x-api-key` or admin session | Create a category |
 | PATCH | `/api/categories/:id` | `x-api-key` or admin session | Update a category |
+
+## Owner login recovery (Rust Worker, ticket 05)
+
+The Worker signs the owner in by magic link to `OWNER_EMAIL` (ZeptoMail) or by
+Google. If email fails (ZeptoMail down, token revoked, mail lost) and Google is
+not set up, use the `ADMIN_PASSWORD` fallback. The password works only while no
+email provider is set. Run from `crates/bookmarks-worker`:
+
+```bash
+# 1. Set a password of 12 or more characters.
+npx wrangler@latest secret put ADMIN_PASSWORD
+# 2. Turn the email provider off, so the password form appears on /login.
+npx wrangler@latest secret delete ZEPTOMAIL_SEND_MAIL_TOKEN
+```
+
+3. Open `/login` and use "Sign in with password".
+4. When email works again: `npx wrangler@latest secret put ZEPTOMAIL_SEND_MAIL_TOKEN`
+   (this turns the password off again), then `npx wrangler@latest secret delete ADMIN_PASSWORD`.
+
+With no email provider, a magic-link request also writes the link to the Worker
+log (Workers Observability, or `npx wrangler@latest tail`). Only the Cloudflare
+account owner can read it.
+
+To sign out every browser: `npx wrangler@latest d1 execute bookmarks --remote
+--command "UPDATE sessions SET revoked_at = unixepoch() * 1000 WHERE revoked_at IS NULL"`.

@@ -12,15 +12,21 @@ publish.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+askama = "0.16"
 async-trait = "0.1"
+base64 = "0.22"
 bookmarks-core = { path = "../bookmarks-core" }
 bookmarks-tools = { path = "../bookmarks-tools" }
 crc32fast = { version = "1.5", default-features = false }
 futures-util = { version = "0.3", default-features = false }
+# Sign-in tokens and session ids (ticket 05). On wasm32 the `wasm_js`
+# backend reads crypto.getRandomValues.
+getrandom = "0.4"
 serde = { version = "1.0.229", features = ["derive"] }
 # float_roundtrip: upstream coordinates and temperatures must parse to the
 # exact f64 JavaScript saw, so the legacy JSON is byte-identical.
 serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
+sha2 = { version = "0.11.0", default-features = false }
 subtle = { version = "2.6", default-features = false }
 unicode-normalization = { version = "0.1.26", default-features = false }
 url = "2.5.9"
@@ -28,6 +34,7 @@ url = "2.5.9"
 # The Workers runtime glue only exists on wasm32; everything else is plain
 # Rust, tested natively with `cargo test`.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.4", features = ["wasm_js"] }
 worker = { version = "0.9", features = ["d1"] }
 
 [dev-dependencies]

@@ -12,24 +12,27 @@ The Cloudflare Worker of Bookmarks (ticket 02 of
   answer `410 Gone` with a pointer to `/api/v1`.
 - Enrichment on save, the OKF export zip, owner auth for writes, and a
   rate limit on both APIs.
+- Owner sign-in (ticket 05): `/login` (magic link over ZeptoMail, Google,
+  `ADMIN_PASSWORD` fallback), D1 sessions, CSRF, `/logout`. See
+  [Owner auth](#owner-auth-ticket-05).
 
-HTML pages come with ticket 03; real owner auth with tickets 05/06; the
-domain and the data move with ticket 08.
+HTML pages come with ticket 03; personal access tokens and MCP OAuth with
+ticket 06; the domain and the data move with ticket 08.
 
 ## Layout
 
 | Module | Job |
 |---|---|
-| `router` | `/api/v1` → `api`, legacy paths → rate limit → `legacy`, else 404 |
+| `router` | `/api/v1` → `api`, legacy paths → rate limit → `legacy`, `/login*` and `/logout` → `auth`, else 404 |
 | `api` | registry dispatch: CORS, rate limit, owner auth, body cap, envelope, 201/405/zip |
-| `auth` | `OwnerAuth`: the only write gate (one small module, replaced in 05/06) |
+| `auth/` | `OwnerAuth` (the only write gate), sessions, CSRF, the sign-in routes, ZeptoMail, Google |
 | `backend/` | the `Backend` trait of the registry over `store/` and `enrich/` |
 | `store/` | the SQL (D1 dialect, `?1` parameters) |
 | `enrich/` | page/Supadata/YouTube metadata and the AI category pick |
 | `legacy/` | the old routes, with JS `Number()`, `encodeURIComponent` and ICU-like sort |
 | `okf`, `zip` | the OKF bundle (same files as `pnpm okf:export`) and a stored zip |
 | `host`, `http` | the platform seam: plain request/response values and the `Host` trait |
-| `glue/` | wasm32 only: `#[event(fetch)]` and `Host` over D1, `fetch`, Cache API, rate limiter |
+| `glue/` | wasm32 only: `#[event(fetch)]` and `Host` over D1, `fetch`, `waitUntil`, Cache API, rate limiters |
 
 Everything except `glue/` is plain Rust, tested natively: `tests/common`
 implements `Host` over SQLite (`rusqlite`) running the same migrations and
@@ -39,7 +42,7 @@ SQL, with canned upstream answers.
 
 ```sh
 cd crates/bookmarks-worker
-echo 'DEV_OWNER_TOKEN=<16+ random characters>' > .dev.vars   # gitignored
+printf 'DEV_OWNER_TOKEN=<16+ random characters>\nOWNER_EMAIL=you@example.com\n' > .dev.vars   # gitignored
 npx wrangler@latest d1 migrations apply bookmarks --local
 npx wrangler@latest dev            # builds with worker-build, serves :8787
 ```
@@ -52,7 +55,12 @@ then `npx wrangler@latest d1 execute bookmarks --local --file /tmp/import.sql`.
 |---|---|---|
 | `DB` | D1 binding | the database (`migrations/` at the repo root) |
 | `API_RATE_LIMITER` | Rate Limiting binding | 60 calls / 60 s per client IP, `/api/v1` and legacy |
-| `DEV_OWNER_TOKEN` | secret | Bearer token for write tools; unset or shorter than 16 → every write is 401 |
+| `AUTH_RATE_LIMITER` | Rate Limiting binding | 5 sign-in attempts / 60 s per client IP |
+| `DEV_OWNER_TOKEN` | secret | Bearer token for write tools; unset or shorter than 16 → bearer writes are 401 (ticket 06 replaces it) |
+| `OWNER_EMAIL` | secret | the owner's address: the only one that gets a magic link or passes Google |
+| `ZEPTOMAIL_SEND_MAIL_TOKEN` | secret | ZeptoMail "Send Mail" token; unset → the magic link is written to the Worker log, and `ADMIN_PASSWORD` is allowed |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | secret | both set → "Continue with Google"; redirect URI `<origin>/login/google/callback` |
+| `ADMIN_PASSWORD` | secret | fallback sign-in, only while no email provider is set; 12+ characters |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | secret | AI category pick; none → `other` |
 | `AI_PROVIDER` | var | `anthropic`, `openai` or `none`; empty → the first key present |
 | `AI_MODEL` / `CLAUDE_MODEL` | var | model override; default `claude-haiku-5-5` / `gpt-4.1-mini` |
@@ -84,8 +92,56 @@ curl -X PATCH "$B/api/v1/categories/15" -H "$T" -H 'content-type: application/js
   -d '{"name":"Music & Sound","slug":"music"}'                      # update_category
 ```
 
-Each route has tests in `tests/api.rs`, `tests/categories.rs`,
+The sign-in routes have tests in `tests/auth_login.rs`,
+`tests/auth_session.rs` and `tests/auth_google.rs`. Each API route has tests in `tests/api.rs`, `tests/categories.rs`,
 `tests/save.rs` and `tests/okf.rs`; the legacy routes in `tests/legacy.rs`.
+
+## Owner auth (ticket 05)
+
+Sign-in methods, all for the one owner:
+
+- **Magic link** (`/login`): the email form answers every address the
+  same way (303 to `/login?sent=1`); only `OWNER_EMAIL` gets a link. The
+  link token is 32 random bytes, stored as SHA-256, single use, 15
+  minutes. The email goes out over `POST https://api.zeptomail.com/v1.1/email`
+  from `noreply@mobayilo.com`, sent in `waitUntil` so the reply takes the
+  same time for every address. Opening the link shows a confirm button; a
+  `GET` never signs in, so mail scanners cannot use the link up.
+- **Google** when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set:
+  authorization code flow with PKCE S256, `state` (single use, 10 min,
+  bound to the browser by a cookie) and `nonce`. The ID token comes straight
+  from Google's token endpoint over TLS; `iss`, `aud`, `exp`, `nonce`,
+  `email_verified` and `email == OWNER_EMAIL` are checked.
+- **`ADMIN_PASSWORD`** only while `ZEPTOMAIL_SEND_MAIL_TOKEN` is unset
+  (recovery, see `docs/RUNBOOK.md`); compared in constant time.
+
+A sign-in makes a session: 32 random bytes in the cookie
+`bookmarks_session` (`HttpOnly; Secure; SameSite=Lax; Path=/`, 14 days),
+SHA-256 in D1 (`migrations/0003_auth.sql`). `POST /logout` revokes the row.
+The sign-in forms carry a double-submit CSRF token (cookie
+`bookmarks_login_csrf`, `Path=/login`, `SameSite=Strict`). Sign-in `POST`s,
+the Google routes and magic-link use count against `AUTH_RATE_LIMITER`.
+
+### Contract for pages (tickets 03 and 04)
+
+```rust
+// None → not signed in: answer auth::login_redirect(req)
+// (303 to /login?next=<path and query>).
+let Some(session) = auth::page_owner(host, req).await else {
+    return auth::login_redirect(req);
+};
+let csrf = session.csrf_token(); // String, stable for the session
+```
+
+- Put `csrf` in `<meta name="csrf-token" content="…">`. Scripts send it as
+  the header `X-CSRF-Token` on `/api/v1` writes.
+- HTML forms send it as the hidden field `csrf_token`; a page that takes
+  its own form `POST` checks it with `session.verify_csrf(&field)`.
+- Sign-out is a form `POST /logout` with the hidden field `csrf_token`.
+
+`OwnerAuth::from_request` (write tools) accepts the `DEV_OWNER_TOKEN`
+bearer (no CSRF) or the session cookie; with the cookie, `POST`, `PUT`,
+`PATCH` and `DELETE` need `X-CSRF-Token`, else 403 `csrf_invalid`.
 
 ## Decisions
 
@@ -109,8 +165,11 @@ Each route has tests in `tests/api.rs`, `tests/categories.rs`,
   errors and preflights) and `openapi.json`. Writes have no CORS header, so a
   page on another origin cannot call them with a browser; the preflight
   allows only `GET`.
-- **Writes**: `OwnerAuth` compares the bearer token in constant time; with
-  no `DEV_OWNER_TOKEN` the install is read-only. Bodies over 64 KiB are 413.
+- **Writes**: `OwnerAuth` compares the bearer token in constant time, or
+  takes a live session with its CSRF token. Bodies over 64 KiB are 413.
+- **CSRF token**: SHA-256 of a fixed prefix and the session id. It needs no
+  storage, stays the same for the session, and differs from the stored
+  session hash.
 - **Enrichment budget**: each metadata request has a 10 s timeout; the page
   body is read as a stream and cut at 512 KiB (`MAX_HTML_BYTES`), the
   parse only reads the `<head>`. A cut page gives the note "The page is

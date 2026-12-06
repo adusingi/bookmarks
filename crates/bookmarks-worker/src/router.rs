@@ -1,9 +1,9 @@
-//! Top-level routing. Ticket 02 serves the APIs only; ticket 03 adds the
-//! HTML pages and static assets.
+//! Top-level routing. Ticket 02 serves the APIs; ticket 05 the sign-in
+//! routes; ticket 03 adds the HTML pages and static assets.
 
 use crate::host::Host;
 use crate::http::{Request, Response};
-use crate::{api, legacy};
+use crate::{api, auth, legacy};
 
 /// Answer `req`.
 pub async fn handle(host: &dyn Host, req: &Request) -> Response {
@@ -17,6 +17,10 @@ pub async fn handle(host: &dyn Host, req: &Request) -> Response {
             return legacy::old_error(429, "Too many requests").header("retry-after", "60");
         }
         return legacy::handle(host, req).await;
+    }
+    // Sign-in: /login, /login/*, /logout (ticket 05).
+    if auth::is_auth_path(path) {
+        return auth::handle(host, req).await;
     }
     Response::empty(404)
         .header("content-type", "text/plain; charset=utf-8")
