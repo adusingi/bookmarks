@@ -9,6 +9,8 @@
 use async_trait::async_trait;
 use serde_json::{Map, Value};
 
+use crate::usage::DataPoint;
+
 /// A platform failure. The detail was already logged by the host.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HostError {
@@ -170,4 +172,10 @@ pub trait Host {
 
     /// Log a line (`console.log` in the Worker).
     fn log(&self, line: &str);
+
+    /// Write one usage data point (Workers Analytics Engine, ticket 09)
+    /// without waiting. Never fails: without the binding (tests, a
+    /// self-hosted copy that did not add it) or on an error it does nothing
+    /// but log.
+    fn write_usage(&self, point: &DataPoint);
 }

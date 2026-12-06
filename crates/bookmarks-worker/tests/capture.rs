@@ -260,6 +260,9 @@ fn capture_page_has_the_bookmarklet_and_shortcut_steps() {
     );
     assert!(page.contains("window.open(&#39;https://bookmarks.test/save?url=&#39;"));
     assert!(page.contains("href=\"/admin/tokens\">Create a write token</a>"));
+    // Ticket 09: the Shortcut names its surface; the page links /agents.
+    assert!(page.contains("<code>X-Bookmarks-Surface</code> = <code>shortcut</code>"));
+    assert!(page.contains("href=\"/agents\">Use with your AI</a>"));
     assert!(
         page.contains(
             "<code class=\"capture-wrap\">https://bookmarks.test/api/v1/bookmarks</code>"

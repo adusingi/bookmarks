@@ -4,7 +4,7 @@
  * in `X-CSRF-Token`. A 401 (session gone) goes to the sign-in page.
  */
 
-import { find, isRecord, readJson } from "../dom";
+import { UI_HEADERS, find, isRecord, readJson } from "../dom";
 
 export type Result<T> = { ok: true; data: T } | { ok: false; message: string };
 
@@ -34,6 +34,7 @@ export async function call<T>(
       headers: {
         "Content-Type": "application/json",
         "X-CSRF-Token": csrfToken(),
+        ...UI_HEADERS,
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });

@@ -6,7 +6,7 @@
  * the location picker, and the chosen place is kept in localStorage.
  */
 
-import { find, h, isRecord, readJson, replaceChildren } from "./dom";
+import { UI_HEADERS, find, h, isRecord, readJson, replaceChildren } from "./dom";
 import { openLocationPicker, type SavedLocation } from "./location-picker";
 
 const LOCATION_KEY = "bookmarks-location";
@@ -54,7 +54,7 @@ function asWeather(value: unknown): Weather | null {
 export async function fetchWeather(lat?: number, lon?: number): Promise<Weather | null> {
   try {
     const q = lat !== undefined && lon !== undefined ? `?lat=${lat}&lon=${lon}` : "";
-    const res = await fetch(`/api/weather${q}`);
+    const res = await fetch(`/api/weather${q}`, { headers: UI_HEADERS });
     return res.ok ? asWeather(await readJson(res)) : null;
   } catch {
     return null;

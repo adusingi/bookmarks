@@ -4,10 +4,14 @@
 use async_trait::async_trait;
 use worker::js_sys;
 use worker::wasm_bindgen::JsValue;
-use worker::{Cache, Context, D1Database, Env, ResponseBuilder, console_error, console_log};
+use worker::{
+    AnalyticsEngineDataPointBuilder, Cache, Context, D1Database, Env, ResponseBuilder,
+    console_error, console_log,
+};
 
 use super::net;
 use crate::host::{Host, HostError, Inbound, Outbound, Row, SqlValue};
+use crate::usage::DataPoint;
 
 /// D1 database binding.
 const DB_BINDING: &str = "DB";
@@ -15,6 +19,8 @@ const DB_BINDING: &str = "DB";
 const RATE_LIMIT_BINDING: &str = "API_RATE_LIMITER";
 /// Rate Limiting binding of the sign-in routes.
 const AUTH_RATE_LIMIT_BINDING: &str = "AUTH_RATE_LIMITER";
+/// Workers Analytics Engine binding of the usage data points (ticket 09).
+const USAGE_BINDING: &str = "BOOKMARKS_USAGE";
 
 /// The platform services of one request.
 pub struct WorkerHost<'a> {
@@ -190,5 +196,22 @@ impl Host for WorkerHost<'_> {
 
     fn log(&self, line: &str) {
         console_log!("{line}");
+    }
+
+    fn write_usage(&self, point: &DataPoint) {
+        // No binding (a self-hosted copy without it): nothing to write.
+        let Ok(dataset) = self.env.analytics_engine(USAGE_BINDING) else {
+            return;
+        };
+        // writeDataPoint queues the point and returns at once; the runtime
+        // sends it after the response. An error is logged, never raised.
+        let built = AnalyticsEngineDataPointBuilder::new()
+            .indexes([point.index])
+            .blobs(point.blobs)
+            .doubles(point.doubles)
+            .write_to(&dataset);
+        if let Err(e) = built {
+            console_error!("usage data point: {e}");
+        }
     }
 }

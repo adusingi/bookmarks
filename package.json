@@ -13,7 +13,9 @@
     "screenshots:capture": "tsx scripts/screenshots/capture-save.ts",
     "bookmarklet:check": "tsx scripts/screenshots/bookmarklet-check.ts",
     "fixtures": "tsx scripts/gen-fixtures.ts",
-    "fixtures:screenshots-pg": "bash scripts/screenshots/pg.sh"
+    "fixtures:screenshots-pg": "bash scripts/screenshots/pg.sh",
+    "registry:validate": "bash scripts/registry/refresh-schema.sh",
+    "screenshots:agents": "tsx scripts/screenshots/capture-agents.ts"
   },
   "dependencies": {
     "zod": "^3.24.0"

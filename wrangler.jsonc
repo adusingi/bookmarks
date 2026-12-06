@@ -73,9 +73,18 @@
       "simple": { "limit": 5, "period": 60 }
     }
   ],
+  // Usage metrics (ticket 09): one Workers Analytics Engine data point per
+  // API call (surface, tool, outcome, status, latency; no personal data).
+  // The first write creates the dataset; query it with the SQL API
+  // (docs/RUNBOOK.md, "Usage metrics"). A copy without this binding still
+  // works: the Worker then writes nothing.
+  "analytics_engine_datasets": [
+    { "binding": "BOOKMARKS_USAGE", "dataset": "bookmarks_usage" }
+  ],
   // Plain settings, empty means unset. Secrets (OWNER_EMAIL,
   // ZEPTOMAIL_SEND_MAIL_TOKEN, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
-  // ADMIN_PASSWORD, ANTHROPIC_API_KEY, OPENAI_API_KEY, SUPADATA_API_KEY) are
+  // ADMIN_PASSWORD, ANTHROPIC_API_KEY, OPENAI_API_KEY, SUPADATA_API_KEY,
+  // MCP_REGISTRY_AUTH for the registry's HTTP domain proof) are
   // set with `wrangler secret put`, or in .dev.vars for local dev
   // (.dev.vars.example); never here.
   "vars": {
@@ -128,6 +137,10 @@
           "namespace_id": "1005",
           "simple": { "limit": 5, "period": 60 }
         }
+      ],
+      // Its own dataset, so preview calls never count as real usage.
+      "analytics_engine_datasets": [
+        { "binding": "BOOKMARKS_USAGE", "dataset": "bookmarks_usage_preview" }
       ],
       "vars": {
         "AI_PROVIDER": "",

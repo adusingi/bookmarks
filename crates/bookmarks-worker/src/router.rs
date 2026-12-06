@@ -3,13 +3,25 @@
 //! pages (ticket 03). Static assets (CSS, script, fonts) never reach the
 //! Worker: Workers Static Assets serves every path that is a file in
 //! `web/dist` first.
+//!
+//! Every API call is measured ([`usage::Meter`], ticket 09): one usage data
+//! point with its surface, tool, status and latency, after the response is
+//! built.
 
 use crate::host::Host;
 use crate::http::{Request, Response};
-use crate::{agents, api, auth, legacy, mcp, pages};
+use crate::usage::Meter;
+use crate::{agents, api, auth, legacy, mcp, pages, registry};
 
-/// Answer `req`.
+/// Answer `req`, and record its usage when it is an API call.
 pub async fn handle(host: &dyn Host, req: &Request) -> Response {
+    let meter = Meter::start(host, req);
+    let res = route(host, req).await;
+    meter.finish(host, &res);
+    res
+}
+
+async fn route(host: &dyn Host, req: &Request) -> Response {
     let path = req.url.path();
     if path == api::PREFIX || path.starts_with("/api/v1/") {
         return api::handle(host, req).await;
@@ -39,7 +51,11 @@ pub async fn handle(host: &dyn Host, req: &Request) -> Response {
     if agents::is_document_path(path) {
         return agents::handle(host, req).await;
     }
-    // Pages (ticket 03): `/` and `/admin`.
+    // The MCP Registry's HTTP domain proof (ticket 09).
+    if path == registry::AUTH_PATH {
+        return registry::auth(host, req);
+    }
+    // Pages: `/`, `/admin` (03), `/capture`, `/save` (04), `/agents` (09).
     if let Some(res) = pages::handle(host, req).await {
         return res;
     }

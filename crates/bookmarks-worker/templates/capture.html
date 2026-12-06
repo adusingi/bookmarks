@@ -13,7 +13,7 @@
 <h1 class="admin-heading">Capture</h1>
 <a class="admin-btn admin-nav-link" href="/admin">← Admin</a>
 </div>
-<p class="tokens-intro">Save links while you read: a bookmarklet in the desktop browser, and a Share Sheet Shortcut on the iPhone and iPad.</p>
+<p class="tokens-intro">Save links while you read: a bookmarklet in the desktop browser, and a Share Sheet Shortcut on the iPhone and iPad. To connect an AI assistant or the command line, see <a class="text-link" href="/agents">Use with your AI</a>.</p>
 <section class="admin-section" aria-labelledby="bookmarklet-title">
 <h2 class="admin-section-title" id="bookmarklet-title">Bookmarklet · desktop</h2>
 <div class="capture-drag">
@@ -44,7 +44,7 @@
 <li>Open the <strong>Shortcuts</strong> app, tap <strong>+</strong> and name the Shortcut “Save to Bookmarks”.</li>
 <li>Tap <strong>ⓘ</strong> and turn on <strong>Show in Share Sheet</strong>. In the first line (“Receive … from Share Sheet”), choose <strong>URLs</strong>, <strong>Safari web pages</strong> and <strong>Text</strong>; for “If there’s no input”, choose <strong>Get Clipboard</strong>.</li>
 <li>Add <strong>Get URLs from Input</strong> (input: Shortcut Input), then <strong>Get Item from List</strong> (First Item).</li>
-<li>Add <strong>Get Contents of URL</strong> with the URL <code class="capture-wrap">{{ origin }}/api/v1/bookmarks</code>. Tap <strong>Show More</strong>: Method <code>POST</code>; Headers: <code>Authorization</code> = <code>Bearer bkm_…</code> (your token); Request Body <code>JSON</code> with one Text field <code>url</code> = <strong>Item from List</strong>.</li>
+<li>Add <strong>Get Contents of URL</strong> with the URL <code class="capture-wrap">{{ origin }}/api/v1/bookmarks</code>. Tap <strong>Show More</strong>: Method <code>POST</code>; Headers: <code>Authorization</code> = <code>Bearer bkm_…</code> (your token) and <code>X-Bookmarks-Surface</code> = <code>shortcut</code> (it counts the save as a Shortcut save in the usage numbers); Request Body <code>JSON</code> with one Text field <code>url</code> = <strong>Item from List</strong>.</li>
 <li>Add <strong>Get Dictionary Value</strong>: Value for <code>data.bookmark.title</code> in Contents of URL. Then add <strong>If</strong> Dictionary Value <strong>has any value</strong>: <strong>Show Notification</strong> “Saved: Dictionary Value”; Otherwise: <strong>Show Result</strong> Contents of URL (it holds <code>error.message</code>).</li>
 <li>Try it: in Safari or the X app, tap <strong>Share</strong> → <strong>Save to Bookmarks</strong>. The AI picks the category; change it later in the admin.</li>
 </ol>

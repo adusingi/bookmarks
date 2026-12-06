@@ -5,7 +5,7 @@
  * coordinates.
  */
 
-import { find, h, isRecord, readJson, replaceChildren } from "./dom";
+import { UI_HEADERS, find, h, isRecord, readJson, replaceChildren } from "./dom";
 import { fetchWeather } from "./weather";
 
 export type SavedLocation = { lat: number; lon: number; city: string };
@@ -208,7 +208,9 @@ export function openLocationPicker(onApply: (loc: SavedLocation) => void): void 
     debounce = window.setTimeout(async () => {
       showSuggestions(true, []);
       try {
-        const res = await fetch(`/api/location?type=search&query=${encodeURIComponent(value)}&iso2=${iso2}`);
+        const res = await fetch(`/api/location?type=search&query=${encodeURIComponent(value)}&iso2=${iso2}`, {
+          headers: UI_HEADERS,
+        });
         showSuggestions(false, asCities(await readJson(res)));
       } catch {
         showSuggestions(false, []); // Suggestions are optional.
@@ -218,7 +220,7 @@ export function openLocationPicker(onApply: (loc: SavedLocation) => void): void 
 
   render();
   anchor.after(overlay);
-  fetch("/api/location?type=countries")
+  fetch("/api/location?type=countries", { headers: UI_HEADERS })
     .then(readJson)
     .then((data) => {
       countries = asCountries(data);

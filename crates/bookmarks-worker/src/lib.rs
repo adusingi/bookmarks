@@ -1,4 +1,4 @@
-//! The Cloudflare Worker of Bookmarks (tickets 02, 03 and 05).
+//! The Cloudflare Worker of Bookmarks (tickets 02 to 09).
 //!
 //! - `/api/v1`: the REST view of the tool registry ([`api`],
 //!   [`bookmarks_tools`]), run by [`backend`] over D1 ([`store`]), with
@@ -6,7 +6,9 @@
 //! - The old `/api/*` routes with the same JSON as the Next.js app ([`legacy`]).
 //! - Owner sign-in and sessions, and owner auth for write tools ([`auth`]);
 //!   the rate limit on both APIs.
-//! - The HTML pages `/` and `/admin` ([`pages`], ticket 03).
+//! - The HTML pages ([`pages`], tickets 03, 04 and 09).
+//! - Usage metrics ([`usage`]) and the MCP Registry proof ([`registry`]),
+//!   ticket 09.
 //!
 //! Everything except `glue` is plain Rust over the [`host::Host`] trait and
 //! is tested natively with `cargo test` (SQLite runs the D1 migrations and
@@ -26,8 +28,10 @@ pub mod legacy;
 pub mod mcp;
 pub mod okf;
 pub mod pages;
+pub mod registry;
 pub mod router;
 pub mod store;
+pub mod usage;
 pub mod zip;
 
 #[cfg(target_arch = "wasm32")]
