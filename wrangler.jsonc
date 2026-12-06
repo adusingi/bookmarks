@@ -84,11 +84,14 @@
   },
   // No routes and no public workers.dev URL until the cutover. OWNER, at
   // cutover step 3 (docs/RUNBOOK.md): set "workers_dev": true to check the
-  // first deploy on <name>.<subdomain>.workers.dev; at step 5 add
+  // first deploy on bookmarks.<subdomain>.workers.dev; at step 5 add
   //   "routes": [{ "pattern": "bookmarks.mobayilo.com", "custom_domain": true }]
-  // and set "workers_dev" back to false.
-  // Preview versions (`wrangler versions upload`, deploy.yml on
-  // development) get a workers.dev Version URL only once workers.dev is on.
+  // and set "workers_dev" back to false. Wrangler treats this config as the
+  // source of truth: a deploy without the route removes the domain.
+  // Version URLs stay on: `wrangler versions upload` on development
+  // (deploy.yml) gives development-bookmarks.<subdomain>.workers.dev. Both
+  // are set explicitly: their defaults change once `routes` exist.
   "workers_dev": false,
+  "preview_urls": true,
   "observability": { "enabled": true, "head_sampling_rate": 1 }
 }
