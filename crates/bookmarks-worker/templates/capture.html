@@ -34,8 +34,8 @@
 </section>
 <section class="admin-section" aria-labelledby="shortcut-title">
 <h2 class="admin-section-title" id="shortcut-title">Shortcut · iPhone and iPad</h2>
-{%- if let Some(link) = icloud_link %}
-<p class="capture-icloud"><a class="admin-btn admin-btn-primary admin-nav-link" href="{{ link }}" rel="noreferrer">Add the Shortcut</a> Then do step 1 and paste your token when the Shortcut asks for it. Or build it yourself with steps 2 to 7.</p>
+{%- if let Some(link) = shortcut_link %}
+<p class="capture-icloud"><a class="admin-btn admin-btn-primary admin-nav-link" href="{{ link }}" download="Save to Bookmarks.shortcut">Add the Shortcut</a> Open this page on the iPhone, tap the button, then <strong>Add Shortcut</strong>. It asks for this site&#8217;s address (keep it) and a token: do step 1 and paste it. Or build it yourself with steps 2 to 7.</p>
 {%- else %}
 <p class="capture-icloud capture-icloud-pending" data-icloud-link-pending>A ready-made Shortcut link is not published yet. Build the Shortcut with the steps below; it takes about two minutes.</p>
 {%- endif %}

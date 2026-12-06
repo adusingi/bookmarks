@@ -6,14 +6,12 @@
 use askama::Template;
 use bookmarks_core::limits::{MAX_DESCRIPTION_LEN, MAX_TITLE_LEN};
 
-/// The ready-made iOS Shortcut, shared from an iPhone as an iCloud link.
-///
-/// OWNER: only you can make this link. Build the Shortcut on an iPhone with
-/// the steps on `/capture`, then Share → "Copy iCloud Link", and put the
-/// `https://www.icloud.com/shortcuts/…` URL here. The page then shows an
-/// "Add the Shortcut" button above the steps. Until then it says that the
-/// link is not published yet.
-pub const ICLOUD_SHORTCUT_URL: Option<&str> = None;
+/// The ready-made iOS Shortcut: a signed `.shortcut` file served from this
+/// site's static assets (`web/public/shortcut/`, built and signed on macOS by
+/// `scripts/shortcut/build.sh`). On import it asks for the site address and
+/// a write token, so it also works for self-hosted copies. The page shows an
+/// "Add the Shortcut" button above the manual steps.
+pub const READY_SHORTCUT_URL: Option<&str> = Some("/shortcut/save-to-bookmarks.shortcut");
 
 /// Name of the save window: a second click reuses the open window.
 pub const WINDOW_NAME: &str = "bookmarks-save";
@@ -58,8 +56,8 @@ pub struct CapturePage {
     pub origin: String,
     /// The bookmarklet's `javascript:` URL.
     pub bookmarklet: String,
-    /// The iCloud link of the ready-made Shortcut, once the owner made it.
-    pub icloud_link: Option<&'static str>,
+    /// The ready-made Shortcut file, when one is published.
+    pub shortcut_link: Option<&'static str>,
 }
 
 /// The capture page for the site at `origin` (`https://host[:port]`).
@@ -68,7 +66,7 @@ pub fn page(origin: &str) -> CapturePage {
     CapturePage {
         origin: origin.to_owned(),
         bookmarklet: bookmarklet(origin),
-        icloud_link: ICLOUD_SHORTCUT_URL,
+        shortcut_link: READY_SHORTCUT_URL,
     }
 }
 

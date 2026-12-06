@@ -6,7 +6,7 @@ ticket_type: feature
 status: done
 blocked_by: [05, 06]
 branch: feat/capture
-timestamp: 2026-12-06T14:25:00+09:00
+timestamp: 2026-12-06T17:34:09+09:00
 ---
 
 # 04 — Capture: bookmarklet, /save page, iOS Shortcut
@@ -73,3 +73,11 @@ Part of [the map](/docs/rust-agent/map.md) (D8).
   a too-long one. Title and description are cut to 500 / 1000 UTF-16 units.
 - An already saved URL shows its stored values, not the page's new ones; an empty
   description on Update keeps the stored one (the tool cannot clear it).
+
+## Ready-made Shortcut (2026-12-06)
+
+The owner found the manual build too hard. `scripts/shortcut/build.py` now writes the Shortcut
+(import questions: site address, default https://bookmarks.mobayilo.com, and a write token) and
+`scripts/shortcut/build.sh` signs it with `shortcuts sign --mode anyone`. The Worker serves it at
+`/shortcut/save-to-bookmarks.shortcut`; `/capture` shows "Add the Shortcut" above the manual steps.
+
