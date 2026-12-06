@@ -6,7 +6,7 @@ ticket_type: feature
 status: done
 blocked_by: [05, 06]
 branch: feat/capture
-timestamp: 2026-12-06T17:34:09+09:00
+timestamp: 2026-12-06T19:16:03+09:00
 ---
 
 # 04 — Capture: bookmarklet, /save page, iOS Shortcut
@@ -31,7 +31,7 @@ Part of [the map](/docs/rust-agent/map.md) (D8).
 
 - [x] Bookmarklet works in Chrome, Safari and Firefox on a page with a strict CSP (it opens a window; it does not inject script) — Playwright 1.65 in Chromium, Firefox and WebKit (Safari's engine): pass (`pnpm bookmarklet:check`, see below)
 - [x] CSRF test: a cross-site POST to `/save` fails; a GET to `/save` never writes (`tests/capture.rs`)
-- [ ] Owner confirms the Shortcut saves from the Safari and X share sheets (owner, on a real iPhone)
+- [x] Owner confirms the Shortcut saves from the Safari and X share sheets (2026-12-06, real iPhone, ready-made signed Shortcut)
 - [x] No Telegram code or env var is left (`git grep -i telegram` only in history docs)
 
 ## Result (2026-12-06, branch `feat/capture`)
@@ -81,3 +81,4 @@ The owner found the manual build too hard. `scripts/shortcut/build.py` now write
 `scripts/shortcut/build.sh` signs it with `shortcuts sign --mode anyone`. The Worker serves it at
 `/shortcut/save-to-bookmarks.shortcut`; `/capture` shows "Add the Shortcut" above the manual steps.
 
+Owner test 2026-12-06: the first two builds returned no link (the "Get URLs from Input" action needs the Shortcut Input as a text token, not an attachment); the third build saves from Safari and from X. The "↑ Error" next to the file in Files is only iCloud Drive failing to upload the download; tapping the file still imports it.

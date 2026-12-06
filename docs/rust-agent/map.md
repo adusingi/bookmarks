@@ -3,29 +3,21 @@ type: Map
 title: "Map: Bookmarks — Rust Worker + agent-ready"
 description: Why and how curator-board becomes Bookmarks, one Rust Cloudflare Worker with D1 that people and AI agents can use, with decisions, architecture and ticket order.
 tags: [rust, cloudflare-workers, d1, mcp, utcp, a2a, oauth, agents]
-timestamp: 2026-12-06T16:10:49+09:00
+timestamp: 2026-12-06T19:16:03+09:00
 ---
 
 # Map: Bookmarks — Rust Worker + agent-ready
 
 ## Status (2026-12-06)
 
-- All local work is done and merged into `development`: tickets 00–07 are done; the local
-  parts of 08 (CI, deploy, `preview` env, old stack removed, cutover/rollback runbook, data-move
-  dry run), 09 (usage metrics, `server.json`, `/agents`, launch kit) and 10 (`bookmarks` CLI,
-  `GET /api/v1/token`, release workflow, Homebrew template) are merged.
-- What is left needs the owner (08, 09 and 10 stay `in-progress`):
-  1. Cutover, [docs/runbook/cutover.md](/docs/runbook/cutover.md): D1 + secrets, production
-     export and dry run, push `development` → `main`, final import, DNS + 301, soak.
-  2. Checks: magic link in a real inbox (05); Claude custom connector over OAuth (06/07);
-     iOS Shortcut on a real iPhone and its iCloud link (04).
-  3. After the cutover: MCP Registry publish and analytics token (09), CLI release + Homebrew
-     tap (10), launch posts.
-- **Live at https://bookmarks.mobayilo.com** since 2026-12-06 (cutover steps 1–5; 21 bookmarks moved
-  with identical checksums). The old Dokploy app is deleted (owner: no 301, free infiniwa.com).
-  Published: MCP Registry `com.mobayilo/bookmarks` 0.1.0; CLI `cli-v0.1.0` + Homebrew tap.
-- Left for the owner: `CLOUDFLARE_API_TOKEN` repo secret (CI deploys; until then deploy with
-  local wrangler), the checks below, the Analytics token, launch screenshots and posts.
+- **Live at https://bookmarks.mobayilo.com.** Tickets 00–08 and 10 are done; 21 bookmarks moved
+  with identical checksums; the old Dokploy app is deleted (owner: no 301, free infiniwa.com).
+- Published: MCP Registry `com.mobayilo/bookmarks` 0.1.0; CLI `cli-v0.1.0` + Homebrew tap
+  (`brew install adusingi/tap/bookmarks`); ready-made iOS Shortcut on `/capture`.
+- Owner checks passed: magic link, Claude custom connector, iPhone Shortcut (Safari and X).
+- Ticket 09 stays `in-progress` for items the owner deferred: the `CLOUDFLARE_API_TOKEN` repo
+  secret (until then deploy with local wrangler), the Analytics read token, and the launch
+  posts. Steps: [docs/runbook/owner-guide.md](/docs/runbook/owner-guide.md), sections 5–7.
 
 ## GitHub issues
 
