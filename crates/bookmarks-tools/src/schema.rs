@@ -17,9 +17,14 @@ pub fn schema_settings(base: SchemaSettings) -> SchemaSettings {
 
 /// Make schemars output portable across agent clients: number formats that
 /// are not JSON Schema formats (`int64`, `uint32`, …) are dropped; the
-/// `minimum`/`maximum` keywords carry the limits.
+/// `minimum`/`maximum` keywords carry the limits. `"default": null` (what
+/// an optional field defaults to anyway) is dropped too: the TypeScript UTCP
+/// client refuses `null` values in a manual.
 fn portable(schema: &mut Schema) {
     if let Some(obj) = schema.as_object_mut() {
+        if obj.get("default").is_some_and(Value::is_null) {
+            obj.remove("default");
+        }
         let numeric = |f: &str| f == "double" || f.trim_start_matches('u').starts_with("int");
         if obj
             .get("format")

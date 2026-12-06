@@ -60,7 +60,8 @@ pub fn openapi(origin: &str) -> Value {
     })
 }
 
-fn param_schema(kind: ParamKind) -> Value {
+/// The schema of a path or query parameter.
+pub(crate) fn param_schema(kind: ParamKind) -> Value {
     match kind {
         ParamKind::Text | ParamKind::IdOrSlug => json!({ "type": "string" }),
         ParamKind::Integer => json!({ "type": "integer", "minimum": 0 }),
@@ -69,18 +70,22 @@ fn param_schema(kind: ParamKind) -> Value {
 
 fn operation(tool: &ToolDef, generator: &mut SchemaGenerator) -> Value {
     let output = tool.output_schema_in(generator);
+    let envelope = json!({ "schema": {
+        "type": "object",
+        "required": ["success", "data"],
+        "properties": { "success": { "const": true }, "data": output },
+    } });
     let success = match tool.rest.output {
         RestOutput::Zip => json!({
-            "description": "The bundle as a zip file.",
-            "content": { "application/zip": { "schema": { "type": "string", "contentMediaType": "application/zip" } } },
+            "description": "The bundle as a zip file; with `Accept: application/json`, the files as JSON.",
+            "content": {
+                "application/zip": { "schema": { "type": "string", "contentMediaType": "application/zip" } },
+                "application/json": envelope,
+            },
         }),
         RestOutput::Json | RestOutput::JsonCreated => json!({
             "description": "Success.",
-            "content": { "application/json": { "schema": {
-                "type": "object",
-                "required": ["success", "data"],
-                "properties": { "success": { "const": true }, "data": output },
-            } } },
+            "content": { "application/json": envelope },
         }),
     };
     let error = json!({ "$ref": "#/components/responses/Error" });
@@ -142,6 +147,12 @@ fn body_schema(tool: &ToolDef, generator: &mut SchemaGenerator) -> Value {
     if tool.rest.path_params.is_empty() {
         return tool.input_schema_in(generator).to_value();
     }
+    body_schema_root(tool)
+}
+
+/// The tool's input schema without its path parameters: a self-contained
+/// root schema (`$defs` inside, no `$schema`). The REST request body.
+pub(crate) fn body_schema_root(tool: &ToolDef) -> Value {
     let mut schema = tool.input_schema().to_value();
     if let Some(obj) = schema.as_object_mut() {
         obj.remove("$schema");

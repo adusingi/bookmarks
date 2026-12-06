@@ -7,12 +7,13 @@
 //! - [`TOOLS`] erases them into [`ToolDef`] values. The REST router
 //!   ([`rest::route`]) dispatches through it and the OpenAPI document
 //!   ([`openapi()`]) is generated from it; UTCP, MCP, the A2A card,
-//!   `llms.txt` (ticket 07) and the CLI (ticket 10) are further views.
+//!   `llms.txt` ([`agents`], ticket 07) and the CLI (ticket 10) are further views.
 //! - [`Backend`] runs the tools. It has one method per tool, so a new tool
 //!   without an implementation does not compile.
 //!
 //! No Worker or HTTP types: the Worker, the CLI and tests all use this crate.
 
+pub mod agents;
 mod backend;
 mod catalog;
 mod def;
