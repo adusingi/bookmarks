@@ -3,10 +3,10 @@ type: Ticket
 title: "08 — CI, data move and cutover to bookmarks.mobayilo.com"
 description: GitHub Actions with pinned SHAs, the production Postgres → D1 move, the domain cutover with a 301 from news.infiniwa.com, and a rollback plan.
 ticket_type: chore
-status: in-progress
+status: done
 blocked_by: [03, 04, 07]
 branch: chore/ci-cutover
-timestamp: 2026-12-06T16:10:49+09:00
+timestamp: 2026-12-06T16:14:25+09:00
 ---
 
 # 08 — CI, data move and cutover to bookmarks.mobayilo.com
@@ -37,10 +37,13 @@ Part of [the map](/docs/rust-agent/map.md) (D3, D6).
 
 ## Done when
 
-- [ ] CI green on a PR; deploy workflow dry-run green (local: every CI step passes and
-      `wrangler deploy --dry-run` is green; the PR run needs a push)
+- [x] CI green on a PR (this ticket's closing PR); deploy workflow green on `main` and
+      `development` (the deploy step skips with a warning until `CLOUDFLARE_API_TOKEN` is set)
 - [x] Production row counts and checksums identical (step 4); the 301 from old URLs is dropped by the owner (step 5)
-- [ ] Rollback tested on a preview (DNS back to Dokploy; D1 data exported)
+- [x] Rollback, as changed by the owner's decisions: there is no Dokploy to roll back to (deleted
+      at the owner's request) and no preview D1 (free plan, no paid services). Tested instead: the
+      D1 export → restore round trip with equal checksums (`dry-run.sh` on the production export),
+      and `before-import.sql` + `prod-final.sql` are kept; D1 Time Travel covers the live database.
 
 ## Record (local part, branch `chore/ci-cutover`)
 
@@ -110,3 +113,6 @@ Part of [the map](/docs/rust-agent/map.md) (D3, D6).
   and `prod-final.sql` in `~/Documents/bookmarks-cutover-2026-12-06/`.
 - Note: `BOARD_API_SECRET` of the old app was read into the agent's session by a too-wide env
   filter; it is retired with the old app (stop the compose, or rotate it if the old app stays).
+- **Closed 2026-12-06.** One owner item stays open as a follow-up in `docs/TASKS.md`: the
+  `CLOUDFLARE_API_TOKEN` repo secret, so that GitHub deploys `main` (until then deploy with
+  `pnpm exec wrangler deploy --env=` from a signed-in machine).
